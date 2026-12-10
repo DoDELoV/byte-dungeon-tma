@@ -29,17 +29,22 @@
 
     body {
       margin: 0;
-      padding: 12px;
+      padding: 8px 10px 14px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
         radial-gradient(circle at 50% -10%, rgba(180, 95, 55, 0.16), transparent 50%),
         var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       overflow-x: hidden;
+    }
+
+    body.combat-mode {
+      padding: 6px 8px 10px;
+      gap: 6px;
     }
 
     .crit-flash {
@@ -63,17 +68,17 @@
 
     .toast-banner {
       position: fixed;
-      top: 12px;
+      top: 10px;
       left: 50%;
       transform: translate(-50%, -24px);
-      width: calc(100% - 24px);
+      width: calc(100% - 20px);
       max-width: 460px;
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-radius: 12px;
       background: rgba(20, 22, 32, 0.96);
       border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       text-align: center;
       color: var(--text);
@@ -96,13 +101,18 @@
       position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 13px;
-      animation: fadeSlideUp 0.26s ease;
+      border-radius: 14px;
+      padding: 11px 12px;
+      animation: fadeSlideUp 0.24s ease;
+    }
+
+    body.combat-mode .card {
+      padding: 8px 10px;
+      border-radius: 12px;
     }
 
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(7px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -110,26 +120,30 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       margin: 0;
     }
 
+    body.combat-mode .title {
+      font-size: 14px;
+    }
+
     .badges {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
       align-items: center;
     }
 
     .badge {
-      font-size: 11px;
-      padding: 4px 9px;
+      font-size: 10.5px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: rgba(79, 124, 255, 0.16);
       border: 1px solid rgba(79, 124, 255, 0.35);
@@ -154,8 +168,8 @@
     }
 
     .mini-btn {
-      padding: 4px 10px;
-      font-size: 11.5px;
+      padding: 3px 8px;
+      font-size: 11px;
       border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -168,51 +182,64 @@
     }
 
     .lore-box {
-      margin-top: 9px;
-      padding: 9px 11px;
-      border-radius: 11px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
       background: rgba(230, 180, 34, 0.07);
       border: 1px solid rgba(230, 180, 34, 0.22);
-      font-size: 12px;
-      line-height: 1.48;
+      font-size: 11.5px;
+      line-height: 1.42;
       color: #dcd8ce;
       font-style: italic;
     }
 
+    body.combat-mode .lore-box {
+      display: none !important;
+    }
+
     .room-flavor-box {
-      margin-bottom: 10px;
-      padding: 9px 11px;
-      border-radius: 11px;
+      margin-bottom: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
       background: rgba(155, 109, 255, 0.08);
       border: 1px solid rgba(155, 109, 255, 0.25);
-      font-size: 12.5px;
-      line-height: 1.48;
+      font-size: 12px;
+      line-height: 1.4;
       color: #e4def5;
       font-style: italic;
     }
 
+    body.combat-mode .room-flavor-box {
+      display: none !important;
+    }
+
     .player-hp-wrap {
-      margin-top: 9px;
+      margin-top: 7px;
       background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.18));
-      border-radius: 12px;
-      padding: 9px 11px;
+      border-radius: 10px;
+      padding: 7px 9px;
       border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    body.combat-mode .player-hp-wrap {
+      margin-top: 5px;
+      padding: 6px 8px;
     }
 
     .hp-bar-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .hp-bar-header .hp-label { color: #ff9494; }
 
     .hp-track {
       width: 100%;
-      height: 11px;
+      height: 9px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
@@ -230,18 +257,22 @@
     .hp-fill.low { background: linear-gradient(90deg, #cf3434, #ff6b6b); }
 
     .xp-strip {
-      margin-top: 8px;
+      margin-top: 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 11.5px;
+      gap: 8px;
+      font-size: 11px;
       color: #c5d2ff;
+    }
+
+    body.combat-mode .xp-strip {
+      display: none;
     }
 
     .xp-track {
       flex: 1;
-      height: 6px;
+      height: 5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
@@ -258,40 +289,63 @@
     .stats {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 7px;
-      margin-top: 9px;
+      gap: 6px;
+      margin-top: 7px;
     }
 
     @media (max-width: 560px) {
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .stats .stat:last-child { grid-column: 1 / -1; }
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+      body.combat-mode .stats {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+        margin-top: 5px;
+      }
     }
 
     .stat {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(0, 0, 0, 0.25));
       border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 12px;
-      padding: 8px 9px;
+      border-radius: 10px;
+      padding: 6px 7px;
+    }
+
+    body.combat-mode .stat {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1px;
+      padding: 5px 4px;
+      border-radius: 8px;
     }
 
     .stat-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 12px;
       background: rgba(255, 255, 255, 0.06);
       flex-shrink: 0;
     }
 
+    body.combat-mode .stat-icon {
+      display: none;
+    }
+
     .stat-body { min-width: 0; }
-    .stat-label { font-size: 10px; color: var(--hint); text-transform: uppercase; letter-spacing: 0.35px; }
-    .stat-value { font-size: 13px; font-weight: 700; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-label { font-size: 9.5px; color: var(--hint); text-transform: uppercase; letter-spacing: 0.25px; }
+    .stat-value { font-size: 12px; font-weight: 700; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    body.combat-mode .stat-label { font-size: 8.5px; }
+    body.combat-mode .stat-value { font-size: 11px; margin-top: 0; }
 
     .ac { color: #7fa2ff; }
     .atk { color: #ff9466; }
@@ -303,19 +357,25 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
-      margin-top: 9px;
-      padding-top: 8px;
+      margin-top: 7px;
+      padding-top: 6px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 12px;
+      font-size: 11px;
       color: var(--hint);
     }
 
+    body.combat-mode .sub-strip {
+      margin-top: 5px;
+      padding-top: 5px;
+      font-size: 10.5px;
+    }
+
     .pill-effect {
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 8px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       background: rgba(47, 179, 109, 0.16);
       color: #7ee2ab;
@@ -335,7 +395,7 @@
     }
 
     .section-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--hint);
       text-transform: uppercase;
@@ -371,28 +431,50 @@
     .diff-btn strong { display: block; font-size: 13px; }
     .diff-btn span { display: block; font-size: 11px; color: var(--hint); margin-top: 2px; }
 
-    .scene-title { font-size: 15px; font-weight: 700; margin: 0 0 6px; }
-    .scene-desc { font-size: 13.5px; line-height: 1.5; color: var(--text); margin: 0 0 10px; }
+    .scene-title { font-size: 14.5px; font-weight: 700; margin: 0 0 4px; }
+    .scene-desc { font-size: 13px; line-height: 1.42; color: var(--text); margin: 0 0 8px; }
+
+    body.combat-mode .scene-title { font-size: 13.5px; margin: 0 0 2px; }
+    body.combat-mode .scene-desc {
+      font-size: 11.5px;
+      line-height: 1.3;
+      margin: 0 0 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
 
     .enemies-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    body.combat-mode .enemies-list {
+      gap: 5px;
+      margin-bottom: 7px;
     }
 
     .enemy-box {
       position: relative;
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 10px 11px;
-      border-radius: 12px;
+      gap: 9px;
+      padding: 8px 9px;
+      border-radius: 11px;
       background: linear-gradient(135deg, rgba(229, 83, 83, 0.15), rgba(155, 109, 255, 0.08));
       border: 1px solid rgba(229, 83, 83, 0.34);
-      font-size: 12.5px;
-      line-height: 1.35;
+      font-size: 12px;
+      line-height: 1.3;
       transition: border-color 0.2s ease, transform 0.2s ease;
+      cursor: pointer;
+    }
+
+    body.combat-mode .enemy-box {
+      padding: 6px 8px;
+      gap: 8px;
     }
 
     .enemy-box.target-selected {
@@ -401,10 +483,10 @@
     }
 
     .enemy-avatar-wrap {
-      width: 64px;
-      height: 64px;
+      width: 52px;
+      height: 52px;
       flex-shrink: 0;
-      border-radius: 11px;
+      border-radius: 10px;
       background: rgba(0, 0, 0, 0.3);
       border: 1px solid rgba(255, 255, 255, 0.1);
       display: flex;
@@ -413,15 +495,26 @@
       animation: enemyFloat 2.6s ease-in-out infinite;
     }
 
+    body.combat-mode .enemy-avatar-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+    }
+
     .enemy-avatar-wrap svg {
-      width: 56px;
-      height: 56px;
+      width: 44px;
+      height: 44px;
       overflow: visible;
+    }
+
+    body.combat-mode .enemy-avatar-wrap svg {
+      width: 38px;
+      height: 38px;
     }
 
     @keyframes enemyFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
+      50% { transform: translateY(-2px); }
     }
 
     .enemy-hit { animation: hitShake 0.38s ease !important; }
@@ -443,19 +536,22 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
-    .enemy-name { font-weight: 700; font-size: 13.5px; }
-    .enemy-hp-text { font-size: 12px; font-weight: 700; color: #ff9c9c; white-space: nowrap; }
+    .enemy-name { font-weight: 700; font-size: 13px; }
+    .enemy-hp-text { font-size: 11.5px; font-weight: 700; color: #ff9c9c; white-space: nowrap; }
+
+    body.combat-mode .enemy-name { font-size: 12.5px; }
+    body.combat-mode .enemy-hp-text { font-size: 11px; }
 
     .enemy-hp-track {
       width: 100%;
-      height: 8px;
+      height: 7px;
       border-radius: 999px;
       background: rgba(0, 0, 0, 0.38);
       overflow: hidden;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .enemy-hp-fill {
@@ -466,16 +562,27 @@
       transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .enemy-stats-line { font-size: 11.5px; color: var(--hint); }
+    .enemy-stats-line {
+      font-size: 11px;
+      color: var(--hint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body.combat-mode .enemy-stats-line {
+      font-size: 10.5px;
+    }
 
     .target-pill {
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      font-size: 10.5px;
       font-weight: 700;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: var(--text);
+      flex-shrink: 0;
     }
 
     .enemy-box.target-selected .target-pill {
@@ -499,30 +606,41 @@
       border: 1px solid var(--border);
     }
 
-    .class-card strong { display: block; font-size: 14px; margin-bottom: 3px; }
-    .class-card span { display: block; font-size: 12px; color: var(--hint); line-height: 1.4; }
+    .class-card strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+    .class-card span { display: block; font-size: 11.5px; color: var(--hint); line-height: 1.38; }
 
     .actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 7px;
     }
 
-    @media (max-width: 420px) {
-      .actions { grid-template-columns: 1fr; }
+    body.combat-mode .actions {
+      gap: 6px;
     }
 
     button {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      border-radius: 12px;
-      padding: 11px 10px;
-      font-size: 13.5px;
+      border-radius: 11px;
+      padding: 10px 9px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      line-height: 1.25;
+      line-height: 1.22;
       transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    body.combat-mode button {
+      padding: 9px 8px;
+      font-size: 12.5px;
+      border-radius: 10px;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
 
     button:hover:not(:disabled) { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
@@ -534,21 +652,55 @@
     button.warp-btn { background: rgba(155, 109, 255, 0.22); border-color: rgba(155, 109, 255, 0.55); color: #e2d4ff; }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
 
+    .log-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hint);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+    }
+
+    .log-toggle-btn {
+      padding: 2px 7px;
+      font-size: 10.5px;
+      min-height: 0;
+      border-radius: 7px;
+    }
+
     .log {
-      max-height: 185px;
+      max-height: 150px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      font-size: 12.5px;
+      gap: 5px;
+      font-size: 12px;
       color: var(--hint);
     }
 
+    body.combat-mode .log {
+      max-height: 52px;
+      font-size: 11px;
+      gap: 3px;
+    }
+
+    body.combat-mode .log.expanded {
+      max-height: 150px;
+    }
+
     .log-entry {
-      padding-bottom: 6px;
+      padding-bottom: 4px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      line-height: 1.4;
+      line-height: 1.35;
       animation: fadeSlideUp 0.22s ease;
+    }
+
+    body.combat-mode .log-entry {
+      padding-bottom: 3px;
+      line-height: 1.28;
     }
 
     .log-entry:last-child { border-bottom: none; padding-bottom: 0; }
@@ -588,7 +740,7 @@
     .roll-arena {
       position: relative;
       flex: 1;
-      min-height: 225px;
+      min-height: 210px;
       width: 100%;
       border-radius: 16px;
       border: 1px dashed rgba(255, 255, 255, 0.2);
@@ -693,8 +845,8 @@
     }
 
     .sq-die {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       border-radius: 10px;
       display: flex;
       flex-direction: column;
@@ -755,7 +907,7 @@
     }
 
     .sq-die-num {
-      font-size: 19px;
+      font-size: 18px;
       line-height: 1.05;
     }
 
@@ -773,20 +925,20 @@
     .duel-panel {
       background: var(--surface);
       border: 1px solid rgba(255, 255, 255, 0.13);
-      border-radius: 15px;
-      padding: 11px 12px;
-      min-height: 112px;
+      border-radius: 14px;
+      padding: 10px 12px;
+      min-height: 104px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 5px;
+      gap: 4px;
     }
 
     .duel-panel.player-side { border-top: 3px solid #4f7cff; }
     .duel-panel.enemy-side { border-top: 3px solid #e55353; }
 
     .duel-side-title {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.4px;
@@ -795,7 +947,7 @@
 
     .duel-action-name { font-size: 13px; font-weight: 700; color: var(--text); }
     .duel-roll-line { font-size: 11.5px; color: #c8d2e6; line-height: 1.35; }
-    .duel-outcome-line { font-size: 12.5px; font-weight: 700; color: #ffd454; line-height: 1.35; }
+    .duel-outcome-line { font-size: 12px; font-weight: 700; color: #ffd454; line-height: 1.35; }
     .duel-outcome-line.bad { color: #ff9494; }
     .duel-outcome-line.good { color: #7ee2ab; }
 
@@ -891,15 +1043,15 @@
       <div class="stat">
         <div class="stat-icon">🛡️</div>
         <div class="stat-body">
-          <div class="stat-label">Класс Брони</div>
+          <div class="stat-label">КБ</div>
           <div class="stat-value ac" id="acVal">14</div>
         </div>
       </div>
       <div class="stat">
         <div class="stat-icon">⚔️</div>
         <div class="stat-body">
-          <div class="stat-label">Атака и урон</div>
-          <div class="stat-value atk" id="atkVal">+3 (+2 ур.)</div>
+          <div class="stat-label">Атака</div>
+          <div class="stat-value atk" id="atkVal">+3 (+2)</div>
         </div>
       </div>
       <div class="stat">
@@ -940,7 +1092,11 @@
     <div class="actions" id="actionsBox"></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="logCard">
+    <div class="log-header-row">
+      <span>Журнал</span>
+      <button class="mini-btn log-toggle-btn" id="logExpandBtn" onclick="toggleLogExpand()">Развернуть</button>
+    </div>
     <div class="log" id="logBox"></div>
   </div>
 
@@ -1009,6 +1165,7 @@
     let totalRoomsRun = rollRandomDungeonLength();
     let miniBossRoomRun = 8;
     let warpCooldownRooms = 2;
+    let logExpanded = false;
 
     const STORY_ACTS = {
       1: 'Акт I — «Окраины Пепельного Дола»: за поваленными вехами тянется серый зольник, где болотная гниль и одичавшие мародёры делят кости павших стражей.',
@@ -1124,6 +1281,18 @@
       won: false,
       log: ['Выбери сложность и героя, чтобы ступить за черту Пепельного Дола.']
     };
+
+    function isInCombat() {
+      return state.enemies && state.enemies.length > 0;
+    }
+
+    function toggleLogExpand() {
+      logExpanded = !logExpanded;
+      const logEl = document.getElementById('logBox');
+      const btn = document.getElementById('logExpandBtn');
+      logEl.classList.toggle('expanded', logExpanded);
+      btn.textContent = logExpanded ? 'Свернуть' : 'Развернуть';
+    }
 
     function sanitizeRoomNumber() {
       if (typeof state.room !== 'number' || Number.isNaN(state.room)) {
@@ -1757,7 +1926,7 @@
       outcomeText = '',
       outcomeTone = 'good',
       targetPanel = 'left',
-      durationMs = 1050
+      durationMs = 950
     }) {
       return new Promise((resolve) => {
         const arena = document.getElementById('rollArena');
@@ -1772,14 +1941,14 @@
 
         const size = 96;
         const arenaW = Math.max(220, arena.clientWidth || 320);
-        const arenaH = Math.max(205, arena.clientHeight || 235);
+        const arenaH = Math.max(195, arena.clientHeight || 220);
         const maxX = Math.max(10, arenaW - size);
-        const maxY = Math.max(20, arenaH - size - 86);
+        const maxY = Math.max(20, arenaH - size - 82);
 
         let x = fromSide === 'right' ? maxX : 10;
         let y = Math.random() * maxY;
-        let vx = fromSide === 'right' ? -(240 + Math.random() * 70) : (240 + Math.random() * 70);
-        let vy = (Math.random() < 0.5 ? -1 : 1) * (175 + Math.random() * 75);
+        let vx = fromSide === 'right' ? -(250 + Math.random() * 70) : (250 + Math.random() * 70);
+        let vy = (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 75);
         let rx = Math.random() * 6;
         let ry = Math.random() * 6;
         let rz = Math.random() * 6;
@@ -1818,7 +1987,7 @@
             roaming.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
             renderThreeD20(rx, ry, rz);
 
-            if (now - lastTick > 110) {
+            if (now - lastTick > 105) {
               lastTick = now;
               valEl.textContent = String(Math.floor(Math.random() * 20) + 1);
               SFX.diceTick();
@@ -1827,8 +1996,8 @@
             requestAnimationFrame(step);
           } else {
             const centerX = (arenaW - size) / 2;
-            const centerY = Math.max(8, (arenaH - size - 82) / 2);
-            roaming.style.transition = 'transform 0.25s ease-out';
+            const centerY = Math.max(8, (arenaH - size - 78) / 2);
+            roaming.style.transition = 'transform 0.22s ease-out';
             roaming.style.transform = `translate3d(${centerX.toFixed(1)}px, ${centerY.toFixed(1)}px, 0) scale(1.08)`;
             if (isCritHighlight) {
               setThreeD20Tone('crit', cubeSide);
@@ -1842,7 +2011,7 @@
             valEl.textContent = secondaryNumber !== null ? `${finalNumber}/${secondaryNumber}` : String(finalNumber);
 
             if (strikeCallout) {
-              showStrikeCallout(strikeCallout, strikeCalloutKind, 950);
+              showStrikeCallout(strikeCallout, strikeCalloutKind, 850);
             }
 
             if (targetPanel === 'left') {
@@ -1857,7 +2026,7 @@
               out.className = `duel-outcome-line ${outcomeTone}`;
             }
 
-            setTimeout(resolve, 680);
+            setTimeout(resolve, 560);
           }
         }
 
@@ -1883,7 +2052,7 @@
         });
 
         let ticks = 0;
-        const maxTicks = 7;
+        const maxTicks = 6;
         const timer = setInterval(() => {
           ticks += 1;
           SFX.diceTick();
@@ -1912,9 +2081,9 @@
                 o.className = `duel-outcome-line ${outcomeTone}`;
               }
             }
-            setTimeout(resolve, 780);
+            setTimeout(resolve, 640);
           }
-        }, 95);
+        }, 85);
       });
     }
 
@@ -2066,7 +2235,6 @@
       return Math.floor(Math.random() * sides) + 1;
     }
 
-    // --- ЕСТЕСТВЕННЫЕ КАРМИЧЕСКИЕ КУБЫ И ИЛЛЮЗИЯ 1 HP ---
     function getPlayerAvgRecentD20() {
       if (!state.recentPlayerD20.length) return 10.5;
       const sum = state.recentPlayerD20.reduce((a, b) => a + b, 0);
@@ -2149,23 +2317,6 @@
       }
 
       return { raw: a, other: null, isTwoDice: false, detail: `1d20 → ${a}` };
-    }
-
-    function rollD20(mode = 'normal') {
-      if (mode === 'advantage') {
-        const a = rollDie(20);
-        const b = rollDie(20);
-        const chosen = Math.max(a, b);
-        return { raw: chosen, other: Math.min(a, b), isTwoDice: true, detail: `2d20(${a}, ${b}) → макс ${chosen}` };
-      }
-      if (mode === 'disadvantage') {
-        const a = rollDie(20);
-        const b = rollDie(20);
-        const chosen = Math.min(a, b);
-        return { raw: chosen, other: Math.max(a, b), isTwoDice: true, detail: `2d20(${a}, ${b}) → мин ${chosen}` };
-      }
-      const r = rollDie(20);
-      return { raw: r, other: null, isTwoDice: false, detail: `1d20 → ${r}` };
     }
 
     function savingThrow(dc, bonus = 0) {
@@ -2378,7 +2529,7 @@
       if (customTitle) {
         state.currentRoom = { type: 'combat', title: customTitle, desc: customDesc };
         showToast(customTitle, 'bad', 120, 2100);
-        addLog(`Комната №${state.room}: ${customTitle} — ${names}.`);
+        addLog(`Этап ${state.room}: ${customTitle} — ${names}.`);
       } else if (state.surprisedEnemies) {
         state.currentRoom = {
           type: 'combat',
@@ -2386,7 +2537,7 @@
           desc: `Ты бесшумно вышел на ${names} прежде, чем те подняли оружие.`
         };
         showToast(`${names} застигнуты врасплох`, 'crit', 120, 2100);
-        addLog(`Комната №${state.room}: ты застал врасплох ${names}.`);
+        addLog(`Этап ${state.room}: ты застал врасплох ${names}.`);
       } else {
         state.currentRoom = {
           type: 'combat',
@@ -2394,7 +2545,7 @@
           desc: `Из-за обгорелых колонн выходят ${names}, преграждая дорогу дальше.`
         };
         showToast(`Встреча: ${names}!`, 'bad', 120, 2100);
-        addLog(`Комната №${state.room}: схватка с ${names}.`);
+        addLog(`Этап ${state.room}: схватка с ${names}.`);
       }
       syncMusicState(true);
     }
@@ -2417,7 +2568,7 @@
         outcomeText: save.ok ? successText : failText,
         outcomeTone: save.ok ? 'good' : 'bad',
         targetPanel: 'left',
-        durationMs: 1100
+        durationMs: 1000
       });
 
       document.getElementById('rightRollLine').textContent = `Порог испытания: ${dc}`;
@@ -2610,7 +2761,7 @@
           title: '🔥 Походный костёр',
           desc: 'Сухие ветки потрескивают среди золы, позволяя перевести дух и залечить раны.'
         };
-        addLog(`Комната №${state.room}: найден тёплый костёр.`);
+        addLog(`Этап ${state.room}: найден тёплый костёр.`);
         render();
         return;
       }
@@ -2638,7 +2789,7 @@
           title: '🗝️ Старый сундук',
           desc: 'В полумраке притаился тяжёлый сундук с потемневшей оковкой.'
         };
-        addLog(`Комната №${state.room}: в тени замечен старый сундук.`);
+        addLog(`Этап ${state.room}: в тени замечен старый сундук.`);
       } else if (pick.type === 'shrine') {
         state.phase = 'room';
         state.currentRoom = {
@@ -2646,7 +2797,7 @@
           title: '⛩️ Храм Дола',
           desc: 'Перед тобой возвышается древний храм с высеченными на плитах ликами.'
         };
-        addLog(`Комната №${state.room}: перед путником открылся Храм Дола.`);
+        addLog(`Этап ${state.room}: перед путником открылся Храм Дола.`);
       } else {
         const eventRoll = Math.floor(Math.random() * 4);
         if (eventRoll === 0) {
@@ -2683,7 +2834,7 @@
             title: '⛓️ Проклятый ларец',
             desc: 'Тёмные цепи обвивают ларец, от которого веет тяжёлым, тревожным холодом.'
           };
-          addLog(`Комната №${state.room}: найден закованный в цепи ларец.`);
+          addLog(`Этап ${state.room}: найден закованный в цепи ларец.`);
         }
       }
 
@@ -2831,7 +2982,7 @@
         document.getElementById('rightOutcomeLine').textContent = 'Урона нет';
         document.getElementById('rightOutcomeLine').className = 'duel-outcome-line good';
         addLog('⚡ Противники растерялись от внезапного натиска и не нанесли ответного удара.');
-        await new Promise((r) => setTimeout(r, 700));
+        await new Promise((r) => setTimeout(r, 550));
         return;
       }
 
@@ -2865,7 +3016,7 @@
             outcomeText: escaped ? `${actor.name} скрылся в дыму!` : `${actor.name} не отступил`,
             outcomeTone: escaped ? 'good' : 'bad',
             targetPanel: 'right',
-            durationMs: 950
+            durationMs: 850
           });
           if (escaped) {
             const idx = state.enemies.indexOf(actor);
@@ -2893,7 +3044,7 @@
             outcomeText: save.ok ? 'Часть жара удалось отвести' : 'Огненный вихрь обжёг в полную силу!',
             outcomeTone: 'bad',
             targetPanel: 'right',
-            durationMs: 1000
+            durationMs: 900
           });
 
           const dVal = rollDie(actor.dmgDice);
@@ -2937,7 +3088,7 @@
               SFX.hit();
               addLog(`🛡️ Панцирь «${actor.name}» уже на пределе (КБ ${actor.ac}) — камень залечил ${wardHeal} HP (КД 3 хода).`);
             }
-            await new Promise((r) => setTimeout(r, 700));
+            await new Promise((r) => setTimeout(r, 550));
             continue;
           }
 
@@ -2984,7 +3135,7 @@
           outcomeText: isMiss ? 'Удар прошёл мимо!' : isCrit ? 'Сокрушительный удар врага!' : 'Враг задел тебя!',
           outcomeTone: isMiss ? 'good' : 'bad',
           targetPanel: 'right',
-          durationMs: 1000
+          durationMs: 900
         });
 
         if (isMiss) {
@@ -3127,7 +3278,7 @@
             outcomeText: miss ? 'Клинок скользнул мимо' : crit ? 'Точный удар в уязвимое место!' : 'Удар достиг цели!',
             outcomeTone: miss ? 'bad' : 'good',
             targetPanel: 'left',
-            durationMs: 950
+            durationMs: 850
           });
 
           if (!miss) {
@@ -3178,7 +3329,7 @@
         openOverlayShell('🔥 Огненный вихрь');
         document.getElementById('leftActionName').textContent = 'Волна пламени по врагам';
         document.getElementById('rightActionName').textContent = 'Жар и искры';
-        showStrikeCallout('ПОПАДАНИЕ!', 'hit', 900);
+        showStrikeCallout('ПОПАДАНИЕ!', 'hit', 850);
 
         const bonus = getDamageBonus();
         state.enemyDisadvantage = true;
@@ -3238,7 +3389,7 @@
       document.getElementById('leftOutcomeLine').className = 'duel-outcome-line good';
       addLog(`🛡️ Ты встал в глухую оборону, готовясь отразить удар и ответить.`);
 
-      await new Promise((r) => setTimeout(r, 650));
+      await new Promise((r) => setTimeout(r, 550));
       await runEnemiesTurnSequentially();
       cleanupDefeatedEnemies();
       checkPlayerDeath();
@@ -3319,7 +3470,7 @@
         outcomeText: missed ? 'Удар не нашёл бреши!' : isCrit ? '💥 Сокрушительный удар!' : 'Клинок вошёл в цель!',
         outcomeTone: missed ? 'bad' : 'good',
         targetPanel: 'left',
-        durationMs: 1100
+        durationMs: 950
       });
 
       if (missed) {
@@ -3386,6 +3537,7 @@
     function restartToClassSelect() {
       SFX.click();
       oneShotPlayedKey = null;
+      logExpanded = false;
       totalRoomsRun = rollRandomDungeonLength();
       miniBossRoomRun = Math.max(5, Math.min(totalRoomsRun - 3, Math.round(totalRoomsRun * 0.5)));
       warpCooldownRooms = 2;
@@ -3485,7 +3637,7 @@
         if (enemy.isMimic) tags.push('мимик');
         if (enemy.isMiniBoss) tags.push('мини-босс');
         if (enemy.isFinalBoss) tags.push(`босс • ход ${enemy.turnCount || 0}`);
-        if (enemy.canFlee) tags.push('может сбежать');
+        if (enemy.canFlee) tags.push('бежит');
         const cdText = getEnemyCooldownLabel(enemy);
         return `
           <div class="enemy-box ${selected ? 'target-selected' : ''}" onclick="selectEnemyTarget(${idx})">
@@ -3498,9 +3650,9 @@
               <div class="enemy-hp-track">
                 <div class="enemy-hp-fill" style="width:${ratio}%"></div>
               </div>
-              <div class="enemy-stats-line">КБ: ${enemy.ac} • Атака: +${enemy.atkMod} (d${enemy.dmgDice}+${enemy.dmgBonus}) • ${enemy.xp} XP${tags.length ? ` • ${tags.join(', ')}` : ''}${cdText}</div>
+              <div class="enemy-stats-line">КБ ${enemy.ac} • Атк +${enemy.atkMod} (d${enemy.dmgDice}+${enemy.dmgBonus}) • ${enemy.xp} XP${tags.length ? ` • ${tags.join(', ')}` : ''}${cdText}</div>
             </div>
-            <span class="target-pill">${selected ? '🎯 Цель' : 'Выбрать'}</span>
+            <span class="target-pill">${selected ? '🎯 Цель' : 'Цель'}</span>
           </div>
         `;
       }).join('');
@@ -3509,14 +3661,18 @@
     function render() {
       sanitizeRoomNumber();
       syncMusicState();
+
+      const combat = isInCombat();
+      document.body.classList.toggle('combat-mode', combat);
+
       const zone = getZone();
       const diff = getDiff();
       const effAtk = getEffectiveAtkMod();
 
-      document.getElementById('diffBadge').textContent = `Сложность: ${diff.short} (×${diff.scoreMult})`;
+      document.getElementById('diffBadge').textContent = `${diff.short} ×${diff.scoreMult}`;
       document.getElementById('zoneBadge').textContent = `Акт ${zone}/3`;
       document.getElementById('roomBadge').textContent = state.phase === 'end' || state.phase === 'camp'
-        ? `Этап ${state.room}/${totalRoomsRun}`
+        ? `${state.room}/${totalRoomsRun}`
         : state.room > 0 ? `Этап ${state.room}` : 'Порог';
       document.getElementById('scoreBadge').textContent = `Очки: ${getScore()}`;
       document.getElementById('loreBox').textContent = STORY_ACTS[zone];
@@ -3525,7 +3681,7 @@
 
       document.getElementById('acVal').textContent = state.ac;
       const totalDmgBonus = getDamageBonus();
-      document.getElementById('atkVal').textContent = `+${effAtk} (+${totalDmgBonus} ур.)`;
+      document.getElementById('atkVal').textContent = `+${effAtk} (+${totalDmgBonus})`;
       document.getElementById('goldVal').textContent = state.gold;
       document.getElementById('potVal').textContent = state.potions;
       document.getElementById('hdVal').textContent = `${state.hitDice}d${state.hitDieSize}`;
@@ -3534,13 +3690,13 @@
       document.getElementById('classLabel').textContent = c ? `${c.name} • Ур. ${state.level}` : 'Странник не избран';
 
       const effects = [];
-      if (state.enemies.length && state.ashHeat > 0) {
+      if (combat && state.ashHeat > 0) {
         effects.push(`<span class="pill-effect heat">🔥 Жар ${state.ashHeat}/5</span>`);
       }
       if (state.killStreak >= 2) {
         effects.push(`<span class="pill-effect">⚡ Серия ×${state.killStreak}</span>`);
       }
-      if (state.surprisedEnemies && state.enemies.length) effects.push(`<span class="pill-effect">⚡ Врасплох</span>`);
+      if (state.surprisedEnemies && combat) effects.push(`<span class="pill-effect">⚡ Врасплох</span>`);
       if (state.skillReady && c) effects.push(`<span class="pill-effect">✨ Приём готов</span>`);
       if (state.advantageNext) effects.push(`<span class="pill-effect">🎲 Преимущество</span>`);
       if (state.disadvantageNext) effects.push(`<span class="pill-effect warn">🎲 Помеха</span>`);
@@ -3555,7 +3711,7 @@
       const extraBox = document.getElementById('extraBox');
       const actionsBox = document.getElementById('actionsBox');
 
-      if (state.phase !== 'select_class' && state.roomFlavor) {
+      if (!combat && state.phase !== 'select_class' && state.roomFlavor) {
         flavorEl.style.display = 'block';
         flavorEl.textContent = state.roomFlavor;
       } else {
@@ -3744,9 +3900,12 @@
         actionsBox.appendChild(restartBtn);
       }
 
-      document.getElementById('logBox').innerHTML = state.log
+      const logEl = document.getElementById('logBox');
+      logEl.innerHTML = state.log
         .map((entry) => `<div class="log-entry">${entry}</div>`)
         .join('');
+      logEl.classList.toggle('expanded', logExpanded);
+      document.getElementById('logExpandBtn').textContent = logExpanded ? 'Свернуть' : 'Развернуть';
 
       openLevelUpModalIfNeeded();
     }
@@ -3758,12 +3917,12 @@
 
       const atkBtn = document.createElement('button');
       atkBtn.className = 'primary';
-      atkBtn.textContent = target ? `⚔️ Ударить «${target.name}»` : '⚔️ Атаковать';
+      atkBtn.textContent = target ? `⚔️ Атака (${target.name})` : '⚔️ Атака';
       atkBtn.onclick = handleAttack;
 
       const skillBtn = document.createElement('button');
       skillBtn.className = 'ok';
-      skillBtn.textContent = state.skillReady ? `✨ ${c.skillName}` : '✨ Сила исчерпана';
+      skillBtn.textContent = state.skillReady ? `✨ ${c.skillName}` : '✨ Нет заряда';
       skillBtn.disabled = !state.skillReady;
       skillBtn.onclick = useClassSkill;
 
