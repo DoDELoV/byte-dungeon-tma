@@ -63,6 +63,7 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .badge {
@@ -77,6 +78,14 @@
     .badge.zone {
       background: rgba(155, 109, 255, 0.16);
       border-color: rgba(155, 109, 255, 0.35);
+    }
+
+    .sound-btn {
+      padding: 4px 10px;
+      font-size: 11.5px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
     }
 
     .stats {
@@ -221,6 +230,11 @@
       font-weight: 600;
       cursor: pointer;
       line-height: 1.25;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
     }
 
     button.primary {
@@ -269,6 +283,87 @@
       border-bottom: none;
       padding-bottom: 0;
     }
+
+    /* Оверлей анимации броска кубика */
+    .dice-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 9, 14, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .dice-overlay.active {
+      display: flex;
+    }
+
+    .dice-modal {
+      width: 100%;
+      max-width: 290px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .dice-context {
+      font-size: 12px;
+      color: var(--hint);
+      margin-bottom: 14px;
+      min-height: 16px;
+    }
+
+    .dice-cube {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(79, 124, 255, 0.28), rgba(155, 109, 255, 0.22));
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .dice-cube.rolling {
+      animation: diceSpin 0.42s linear infinite;
+    }
+
+    .dice-cube.crit {
+      border-color: var(--gold);
+      background: rgba(230, 180, 34, 0.22);
+      color: #ffe07d;
+    }
+
+    .dice-cube.fail {
+      border-color: var(--danger);
+      background: rgba(229, 83, 83, 0.22);
+      color: #ff9c9c;
+    }
+
+    @keyframes diceSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(12deg) scale(1.08); }
+      50% { transform: rotate(0deg) scale(0.96); }
+      75% { transform: rotate(-12deg) scale(1.08); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .dice-detail {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      min-height: 18px;
+    }
   </style>
 </head>
 <body>
@@ -276,8 +371,9 @@
     <div class="header">
       <h1 class="title">🌑 Подземелье байтов</h1>
       <div class="badges">
-        <span class="badge zone" id="zoneBadge">Этап 1/3</span>
+        <span class="badge zone" id="zoneBadge">Подготовка</span>
         <span class="badge" id="roomBadge">Комната 0/12</span>
+        <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔊 Звук</button>
       </div>
     </div>
 
@@ -309,13 +405,13 @@
     </div>
 
     <div class="sub-strip" id="subStrip">
-      <span id="classLabel">Класс: —</span>
+      <span id="classLabel">Класс: не выбран</span>
       <span id="effectsBox"></span>
     </div>
   </div>
 
   <div class="card">
-    <h2 class="scene-title" id="sceneTitle">Выбор пути</h2>
+    <h2 class="scene-title" id="sceneTitle">Выбор класса</h2>
     <p class="scene-desc" id="sceneDesc"></p>
     <div class="enemy-box" id="enemyBox" style="display: none;"></div>
     <div id="extraBox"></div>
@@ -326,11 +422,154 @@
     <div class="log" id="logBox"></div>
   </div>
 
+  <div class="dice-overlay" id="diceOverlay" aria-hidden="true">
+    <div class="dice-modal">
+      <div class="dice-context" id="diceContext">Бросок кубика...</div>
+      <div class="dice-cube rolling" id="diceCube">🎲</div>
+      <div class="dice-detail" id="diceDetail"></div>
+    </div>
+  </div>
+
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
+    }
+
+    // --- ЗВУКИ (Web Audio API) ---
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.12, type = 'sine', delay = 0, gainPeak = 0.12, endFreq = null) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const start = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), start + duration);
+      }
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(gainPeak, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    const SFX = {
+      click() {
+        playTone(520, 0.06, 'triangle', 0, 0.08);
+      },
+      diceTick() {
+        playTone(300 + Math.random() * 260, 0.045, 'square', 0, 0.045);
+      },
+      hit() {
+        playTone(190, 0.14, 'sawtooth', 0, 0.12, 75);
+      },
+      crit() {
+        playTone(587.33, 0.1, 'triangle', 0, 0.14);
+        playTone(880, 0.18, 'triangle', 0.08, 0.15);
+      },
+      miss() {
+        playTone(240, 0.11, 'sine', 0, 0.08, 150);
+      },
+      hurt() {
+        playTone(150, 0.18, 'sawtooth', 0, 0.14, 60);
+      },
+      heal() {
+        playTone(440, 0.11, 'sine', 0, 0.1);
+        playTone(587.33, 0.14, 'sine', 0.09, 0.1);
+      },
+      coin() {
+        playTone(987.77, 0.08, 'sine', 0, 0.09);
+        playTone(1318.51, 0.14, 'sine', 0.07, 0.1);
+      },
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+          playTone(n, 0.18, 'triangle', i * 0.11, 0.13);
+        });
+      },
+      defeat() {
+        [330, 293.66, 246.94, 196].forEach((n, i) => {
+          playTone(n, 0.2, 'sawtooth', i * 0.14, 0.1);
+        });
+      }
+    };
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      btn.textContent = soundEnabled ? '🔊 Звук' : '🔇 Без звука';
+      if (soundEnabled) {
+        getAudioCtx();
+        SFX.click();
+      }
+      render();
+    }
+
+    // --- АНИМАЦИЯ БРОСКА КУБИКА ---
+    let isRollingAnim = false;
+
+    function playDiceAnimation({ context = 'Бросок 1d20', finalValue = 10, detail = '', tone = 'normal' } = {}) {
+      return new Promise((resolve) => {
+        const overlay = document.getElementById('diceOverlay');
+        const ctxEl = document.getElementById('diceContext');
+        const cubeEl = document.getElementById('diceCube');
+        const detailEl = document.getElementById('diceDetail');
+
+        isRollingAnim = true;
+        ctxEl.textContent = context;
+        detailEl.textContent = 'Кубик катится...';
+        cubeEl.className = 'dice-cube rolling';
+        cubeEl.textContent = '🎲';
+        overlay.classList.add('active');
+        overlay.setAttribute('aria-hidden', 'false');
+
+        let ticks = 0;
+        const maxTicks = 8;
+        const interval = setInterval(() => {
+          ticks += 1;
+          cubeEl.textContent = String(Math.floor(Math.random() * 20) + 1);
+          SFX.diceTick();
+
+          if (ticks >= maxTicks) {
+            clearInterval(interval);
+            cubeEl.classList.remove('rolling');
+            if (tone === 'crit') cubeEl.classList.add('crit');
+            if (tone === 'fail') cubeEl.classList.add('fail');
+            cubeEl.textContent = String(finalValue);
+            detailEl.textContent = detail || `Результат: ${finalValue}`;
+
+            setTimeout(() => {
+              overlay.classList.remove('active');
+              overlay.setAttribute('aria-hidden', 'true');
+              isRollingAnim = false;
+              resolve();
+            }, 520);
+          }
+        }, 65);
+      });
     }
 
     const TOTAL_ROOMS = 12;
@@ -409,7 +648,7 @@
     };
 
     const state = {
-      phase: 'select_class', // select_class | choose_path | room | rest | camp | boss | end
+      phase: 'select_class',
       classKey: null,
       room: 0,
       hp: 36,
@@ -472,6 +711,7 @@
     }
 
     function startClass(key) {
+      SFX.click();
       const c = CLASSES[key];
       state.classKey = key;
       state.room = 0;
@@ -512,7 +752,6 @@
         { type: 'event', label: '🎲 Загадочный зал', hint: 'Проверка и событие' }
       ];
 
-      // Перемешиваем и берём 2 варианта пути (на 4-й и 8-й комнате один из путей ведёт к привалу)
       const shuffled = [...pool].sort(() => Math.random() - 0.5);
       const picks = [shuffled[0], shuffled[1]];
 
@@ -528,9 +767,12 @@
       state.phase = 'choose_path';
     }
 
-    function choosePath(idx) {
+    async function choosePath(idx) {
+      if (isRollingAnim) return;
       const pick = state.choices[idx];
       if (!pick) return;
+
+      SFX.click();
       state.room = pick.targetRoom;
       state.dodging = false;
       const zone = getZone();
@@ -562,20 +804,32 @@
         addLog(`Комната ${state.room}/${TOTAL_ROOMS}: бой с «${state.enemy.name}» (КБ ${state.enemy.ac}, HP ${state.enemy.hp}).`);
       } else if (pick.type === 'treasure') {
         const dc = 11 + zone;
-        const save = savingThrow(dc, Math.floor(state.atkMod / 2));
+        const mod = Math.floor(state.atkMod / 2);
+        const save = savingThrow(dc, mod);
         const goldFound = 16 + zone * 10;
+
+        await playDiceAnimation({
+          context: `Спасбросок от ловушки (СЛ ${dc})`,
+          finalValue: save.sum,
+          detail: `1d20(${save.roll}) + ${mod} = ${save.sum} vs СЛ ${dc}`,
+          tone: save.ok ? 'crit' : 'fail'
+        });
+
         if (save.ok) {
           state.gold += goldFound;
           if (Math.random() < 0.55) {
             state.potions += 1;
-            addLog(`Спасбросок (1d20+${Math.floor(state.atkMod/2)}=${save.sum} vs СЛ ${dc}) пройден! Найдено ${goldFound} золота и зелье.`);
+            SFX.heal();
+            addLog(`Спасбросок (${save.sum} vs СЛ ${dc}) пройден! Найдено ${goldFound} золота и зелье.`);
           } else {
+            SFX.coin();
             addLog(`Спасбросок (${save.sum} vs СЛ ${dc}) пройден! Обезврежен механизм, получено ${goldFound} золота.`);
           }
         } else {
           const trapDmg = rollDie(6) + zone * 2;
           state.hp = Math.max(1, state.hp - trapDmg);
           state.gold += Math.floor(goldFound / 2);
+          SFX.hurt();
           addLog(`Спасбросок провален (${save.sum} vs СЛ ${dc})! Ловушка нанесла ${trapDmg} урона, подобрано ${Math.floor(goldFound / 2)} золота.`);
         }
         state.phase = 'room';
@@ -589,18 +843,20 @@
         };
         addLog(`Комната ${state.room}/${TOTAL_ROOMS}: найден древний алтарь.`);
       } else {
-        // Загадочный зал
         const r = Math.random();
         if (r < 0.45) {
           state.hitDice += 1;
           state.gold += 15;
+          SFX.coin();
           addLog(`В зале найден свиток выносливости: +1 Кость хитов и +15 золота.`);
         } else if (r < 0.78) {
           state.advantageNext = true;
+          SFX.heal();
           addLog(`Тёмный резонанс дарует Преимущество на твой следующий бросок атаки!`);
         } else {
           const heal = 8 + zone * 3;
           state.hp = Math.min(state.maxHp, state.hp + heal);
+          SFX.heal();
           addLog(`Источник чистой воды восстановил ${heal} HP.`);
         }
         state.phase = 'room';
@@ -611,6 +867,7 @@
     }
 
     function takeShrine(mode) {
+      SFX.heal();
       if (mode === 'atk') {
         state.atkMod += 1;
         state.dmgBonus += 2;
@@ -630,6 +887,7 @@
 
     function spendHitDie() {
       if (state.hitDice <= 0 || state.hp >= state.maxHp) return;
+      SFX.heal();
       state.hitDice -= 1;
       const rolled = rollDie(state.hitDieSize);
       const mod = Math.max(1, state.atkMod);
@@ -651,27 +909,32 @@
         state.gold -= 30;
         state.atkMod += 1;
         state.dmgBonus += 2;
+        SFX.coin();
         addLog('Куплено масло заточки (-30 зол.): +1 к атаке и +2 к урону.');
       } else if (item === 'armor' && state.gold >= 35) {
         state.gold -= 35;
         state.ac += 1;
         state.maxHp += 8;
         state.hp = Math.min(state.maxHp, state.hp + 8);
+        SFX.coin();
         addLog('Усилена броня (-35 зол.): +1 к КБ и +8 к макс. HP.');
       } else if (item === 'potion' && state.gold >= 20) {
         state.gold -= 20;
         state.potions += 1;
+        SFX.coin();
         addLog('Куплено зелье лечения (-20 зол.): +1 зелье.');
       } else if (item === 'rest_full' && state.gold >= 25) {
         state.gold -= 25;
         state.hp = state.maxHp;
         state.hitDice += 1;
+        SFX.heal();
         addLog('Полный отдых у костра (-25 зол.): здоровье восстановлено до максимума, +1 кость хитов.');
       }
       render();
     }
 
     function startBossFight() {
+      SFX.hit();
       state.enemy = {
         ...BOSS,
         hp: BOSS.maxHp,
@@ -684,13 +947,14 @@
       render();
     }
 
-    function useClassSkill() {
-      if (!state.skillReady || !state.enemy) return;
+    async function useClassSkill() {
+      if (isRollingAnim || !state.skillReady || !state.enemy) return;
       state.skillReady = false;
 
       if (state.classKey === 'fighter') {
         state.advantageNext = true;
-        state.sneakBonusDice = 1; // +1d6 бонус урона
+        state.sneakBonusDice = 1;
+        SFX.heal();
         addLog('Приём «Удар с плеча»: следующая атака с Преимуществом и +1d6 урона.');
         render();
         return;
@@ -698,7 +962,8 @@
 
       if (state.classKey === 'rogue') {
         state.advantageNext = true;
-        state.sneakBonusDice = 2; // +2d6 скрытого урона
+        state.sneakBonusDice = 2;
+        SFX.heal();
         addLog('Приём «Скрытый выпад»: следующая атака с Преимуществом, крит на 19–20 и +2d6 урона.');
         render();
         return;
@@ -708,35 +973,44 @@
         const d1 = rollDie(6);
         const d2 = rollDie(6);
         const dmg = d1 + d2 + state.atkMod + state.dmgBonus;
+        await playDiceAnimation({
+          context: 'Цепной разряд (2d6 + бонус)',
+          finalValue: dmg,
+          detail: `2d6(${d1}+${d2}) + ${state.atkMod + state.dmgBonus} = ${dmg} урона`,
+          tone: 'crit'
+        });
         state.enemy.hp -= dmg;
         state.enemyDisadvantage = true;
+        SFX.crit();
         addLog(`«Цепной разряд» бьёт на ${dmg} урона (2d6=${d1}+${d2} + ${state.atkMod + state.dmgBonus}) и накладывает Помеху на врага!`);
         if (state.enemy.hp <= 0) {
           onEnemyDefeated();
           return;
         }
-        enemyTurn();
+        await enemyTurn();
       }
     }
 
-    function useDodge() {
-      if (!state.enemy) return;
+    async function useDodge() {
+      if (isRollingAnim || !state.enemy) return;
+      SFX.click();
       state.dodging = true;
       addLog('Ты встал в стойку Уклонения: атаки по тебе пойдут с Помехой до твоего хода.');
-      enemyTurn();
+      await enemyTurn();
     }
 
-    function usePotionInCombat() {
-      if (state.potions <= 0 || state.hp >= state.maxHp || !state.enemy) return;
+    async function usePotionInCombat() {
+      if (isRollingAnim || state.potions <= 0 || state.hp >= state.maxHp || !state.enemy) return;
       state.potions -= 1;
       const heal = 16 + Math.max(0, state.atkMod);
       state.hp = Math.min(state.maxHp, state.hp + heal);
+      SFX.heal();
       addLog(`Выпито зелье: +${heal} HP.`);
-      enemyTurn();
+      await enemyTurn();
     }
 
-    function handleAttack() {
-      if (!state.enemy) return;
+    async function handleAttack() {
+      if (isRollingAnim || !state.enemy) return;
 
       const mode = state.advantageNext ? 'advantage' : 'normal';
       state.advantageNext = false;
@@ -750,9 +1024,19 @@
       const bonusDiceCount = state.sneakBonusDice;
       state.sneakBonusDice = 0;
 
-      if (isNat1 || (!isCrit && totalToHit < state.enemy.ac)) {
+      const missed = isNat1 || (!isCrit && totalToHit < state.enemy.ac);
+
+      await playDiceAnimation({
+        context: `Атака против КБ ${state.enemy.ac}`,
+        finalValue: totalToHit,
+        detail: `${roll.detail} + ${state.atkMod} = ${totalToHit} ${missed ? '(Промах)' : isCrit ? '(КРИТ!)' : '(Попадание)'}`,
+        tone: missed ? 'fail' : isCrit ? 'crit' : 'normal'
+      });
+
+      if (missed) {
+        SFX.miss();
         addLog(`Промах! ${roll.detail} + ${state.atkMod} = ${totalToHit} против КБ ${state.enemy.ac}.`);
-        enemyTurn();
+        await enemyTurn();
         return;
       }
 
@@ -772,6 +1056,9 @@
       dmg += state.atkMod + state.dmgBonus;
 
       state.enemy.hp -= dmg;
+      if (isCrit) SFX.crit();
+      else SFX.hit();
+
       addLog(
         `${isCrit ? '💥 КРИТ! ' : '⚔️ Попадание! '} ${roll.detail} + ${state.atkMod} = ${totalToHit} (КБ ${state.enemy.ac}) → ${dmg} урона [${diceParts.join(' + ')} + ${state.atkMod + state.dmgBonus}].`
       );
@@ -781,10 +1068,10 @@
         return;
       }
 
-      enemyTurn();
+      await enemyTurn();
     }
 
-    function enemyTurn() {
+    async function enemyTurn() {
       if (!state.enemy) return;
       const e = state.enemy;
       e.turnCount = (e.turnCount || 0) + 1;
@@ -796,15 +1083,24 @@
       state.dodging = false;
       state.enemyDisadvantage = false;
 
-      // Особая атака босса каждый 3-й ход — спасбросок Ловкости/Телосложения (СЛ 14)
       if (e.isBoss && e.turnCount % 3 === 0) {
         const dc = 14;
-        const save = savingThrow(dc, Math.floor(state.atkMod / 2));
+        const mod = Math.floor(state.atkMod / 2);
+        const save = savingThrow(dc, mod);
         const raw = rollDie(e.dmgDice) + e.dmgBonus + 2;
         const finalDmg = save.ok ? Math.max(2, Math.floor(raw / 2)) : raw;
+
+        await playDiceAnimation({
+          context: `Перегрузка босса — Спасбросок (СЛ ${dc})`,
+          finalValue: save.sum,
+          detail: `1d20(${save.roll}) + ${mod} = ${save.sum} → ${finalDmg} урона`,
+          tone: save.ok ? 'normal' : 'fail'
+        });
+
         state.hp -= finalDmg;
+        SFX.hurt();
         addLog(
-          `🔥 «Хранитель Ядра» запускает Перегрузку! Спасбросок: 1d20+${Math.floor(state.atkMod/2)}=${save.sum} vs СЛ ${dc} (${save.ok ? 'успех, пол-урона' : 'провал'}) → ${finalDmg} урона.`
+          `🔥 «Хранитель Ядра» запускает Перегрузку! Спасбросок: 1d20+${mod}=${save.sum} vs СЛ ${dc} (${save.ok ? 'успех, пол-урона' : 'провал'}) → ${finalDmg} урона.`
         );
         checkPlayerDeath();
         render();
@@ -815,7 +1111,15 @@
       const isCrit = roll.total === 20;
       const isMiss = roll.total === 1 || (!isCrit && roll.total + e.atkMod < state.ac);
 
+      await playDiceAnimation({
+        context: `Ход «${e.name}» против твоего КБ ${state.ac}`,
+        finalValue: roll.total + e.atkMod,
+        detail: `${roll.detail} + ${e.atkMod} = ${roll.total + e.atkMod} ${isMiss ? '(Промах)' : isCrit ? '(КРИТ!)' : '(Попадание)'}`,
+        tone: isMiss ? 'normal' : 'fail'
+      });
+
       if (isMiss) {
+        SFX.miss();
         addLog(`«${e.name}» промахнулся (${roll.detail} + ${e.atkMod} vs твой КБ ${state.ac}).`);
         render();
         return;
@@ -827,6 +1131,7 @@
         dmg += rollDie(e.dmgDice);
       }
       state.hp -= dmg;
+      SFX.hurt();
       addLog(`${isCrit ? '💀 КРИТ ВРАГА! ' : ''}«${e.name}» наносит ${dmg} урона (${roll.detail} + ${e.atkMod} vs КБ ${state.ac}).`);
 
       checkPlayerDeath();
@@ -839,6 +1144,7 @@
         state.enemy = null;
         state.won = false;
         state.phase = 'end';
+        SFX.defeat();
         addLog('💀 Твоё здоровье упало до 0. Поход завершён.');
       }
     }
@@ -847,16 +1153,19 @@
       const defeatedBoss = state.enemy.isBoss;
       const reward = state.enemy.gold;
       state.gold += reward;
-      addLog(`🏆 «${state.enemy.name}» повержен! Получено +${reward} золота.`);
       state.enemy = null;
 
       if (defeatedBoss) {
         state.won = true;
         state.phase = 'end';
-        addLog('🎉 Победа! Ядро подземелья освобождено, забег пройден!');
+        SFX.victory();
+        addLog(`🏆 «Хранитель Ядра» повержен! Получено +${reward} золота. Забег пройден!`);
         render();
         return;
       }
+
+      SFX.coin();
+      addLog(`🏆 Враг повержен! Получено +${reward} золота.`);
 
       if (state.room >= TOTAL_ROOMS) {
         enterCamp();
@@ -867,6 +1176,7 @@
     }
 
     function restartToClassSelect() {
+      SFX.click();
       state.phase = 'select_class';
       state.classKey = null;
       state.room = 0;
@@ -880,6 +1190,7 @@
       const zone = getZone();
       document.getElementById('zoneBadge').textContent = state.phase === 'select_class' ? 'Подготовка' : `Этап ${zone}/3`;
       document.getElementById('roomBadge').textContent = `Комната ${Math.min(state.room, TOTAL_ROOMS)}/${TOTAL_ROOMS}`;
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 Звук' : '🔇 Без звука';
 
       document.getElementById('hpVal').textContent = `${state.hp}/${state.maxHp}`;
       document.getElementById('acVal').textContent = state.ac;
@@ -948,6 +1259,7 @@
         nextBtn.className = 'primary';
         nextBtn.textContent = '➡️ Продолжить путь';
         nextBtn.onclick = () => {
+          SFX.click();
           preparePathChoices();
           render();
         };
@@ -982,6 +1294,7 @@
           nextBtn.className = 'primary';
           nextBtn.textContent = '➡️ Дальше';
           nextBtn.onclick = () => {
+            SFX.click();
             preparePathChoices();
             render();
           };
