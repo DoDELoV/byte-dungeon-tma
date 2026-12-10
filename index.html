@@ -174,8 +174,9 @@
       background: rgba(230, 180, 34, 0.07);
       border: 1px solid rgba(230, 180, 34, 0.22);
       font-size: 12px;
-      line-height: 1.42;
+      line-height: 1.48;
       color: #dcd8ce;
+      font-style: italic;
     }
 
     .room-flavor-box {
@@ -185,8 +186,9 @@
       background: rgba(155, 109, 255, 0.08);
       border: 1px solid rgba(155, 109, 255, 0.25);
       font-size: 12.5px;
-      line-height: 1.42;
-      color: #dfd9f2;
+      line-height: 1.48;
+      color: #e4def5;
+      font-style: italic;
     }
 
     .player-hp-wrap {
@@ -326,6 +328,12 @@
       border-color: rgba(229, 83, 83, 0.35);
     }
 
+    .pill-effect.heat {
+      background: rgba(230, 180, 34, 0.16);
+      color: #ffd86b;
+      border-color: rgba(230, 180, 34, 0.35);
+    }
+
     .section-sub {
       font-size: 12px;
       font-weight: 700;
@@ -364,7 +372,7 @@
     .diff-btn span { display: block; font-size: 11px; color: var(--hint); margin-top: 2px; }
 
     .scene-title { font-size: 15px; font-weight: 700; margin: 0 0 6px; }
-    .scene-desc { font-size: 13.5px; line-height: 1.45; color: var(--text); margin: 0 0 10px; }
+    .scene-desc { font-size: 13.5px; line-height: 1.5; color: var(--text); margin: 0 0 10px; }
 
     .enemies-list {
       display: flex;
@@ -492,7 +500,7 @@
     }
 
     .class-card strong { display: block; font-size: 14px; margin-bottom: 3px; }
-    .class-card span { display: block; font-size: 12px; color: var(--hint); line-height: 1.35; }
+    .class-card span { display: block; font-size: 12px; color: var(--hint); line-height: 1.4; }
 
     .actions {
       display: grid;
@@ -539,7 +547,7 @@
     .log-entry {
       padding-bottom: 6px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      line-height: 1.35;
+      line-height: 1.4;
       animation: fadeSlideUp 0.22s ease;
     }
 
@@ -854,7 +862,7 @@
       <div class="badges">
         <span class="badge diff" id="diffBadge">Сложность: Искатель</span>
         <span class="badge zone" id="zoneBadge">Акт 1/3</span>
-        <span class="badge" id="roomBadge">Комната 0</span>
+        <span class="badge" id="roomBadge">Порог</span>
         <span class="badge score" id="scoreBadge">Очки: 0</span>
         <button class="mini-btn active-toggle" id="musicToggleBtn" onclick="toggleMusic()">🎵 Музыка</button>
         <button class="mini-btn active-toggle" id="soundToggleBtn" onclick="toggleSound()">🔊 Звук</button>
@@ -862,12 +870,12 @@
     </div>
 
     <div class="lore-box" id="loreBox">
-      <strong>Хроника Пепельного Дола:</strong> Древний Пепельный Якорь расколот, и угасающее Пламя Дола сдерживает орден Прах-Ткачей лишь ценой живых душ. Пройди сквозь разломы дола, свали Костяного Прелата и срази Повелителя Пепла.
+      Когда Пепельный Якорь раскололся надвое, в долине погасли сторожевые маяки, а из обугленного торфа поднялись те, кому давно надлежало остаться прахом.
     </div>
 
     <div class="player-hp-wrap">
       <div class="hp-bar-header">
-        <span class="hp-label">❤️ Здоровье героя</span>
+        <span class="hp-label">❤️ Жизненная сила</span>
         <span id="hpVal">44/44</span>
       </div>
       <div class="hp-track">
@@ -891,7 +899,7 @@
         <div class="stat-icon">⚔️</div>
         <div class="stat-body">
           <div class="stat-label">Атака и урон</div>
-          <div class="stat-value atk" id="atkVal">+3 (+3 ур.)</div>
+          <div class="stat-value atk" id="atkVal">+3 (+2 ур.)</div>
         </div>
       </div>
       <div class="stat">
@@ -904,7 +912,7 @@
       <div class="stat">
         <div class="stat-icon">🧪</div>
         <div class="stat-body">
-          <div class="stat-label">Зелья</div>
+          <div class="stat-label">Склянки</div>
           <div class="stat-value pot" id="potVal">2</div>
         </div>
       </div>
@@ -918,13 +926,13 @@
     </div>
 
     <div class="sub-strip" id="subStrip">
-      <span id="classLabel">Класс: не выбран</span>
+      <span id="classLabel">Странник не избран</span>
       <span id="effectsBox"></span>
     </div>
   </div>
 
   <div class="card" id="sceneCard">
-    <h2 class="scene-title" id="sceneTitle">Выбор сложности и класса</h2>
+    <h2 class="scene-title" id="sceneTitle">У порога Пепельного Дола</h2>
     <div class="room-flavor-box" id="roomFlavorBox" style="display: none;"></div>
     <p class="scene-desc" id="sceneDesc"></p>
     <div class="enemies-list" id="enemiesList" style="display: none;"></div>
@@ -937,7 +945,7 @@
   </div>
 
   <div class="dice-overlay" id="diceOverlay" aria-hidden="true">
-    <div class="dice-top-bar" id="diceTopTitle">Бросок кубиков</div>
+    <div class="dice-top-bar" id="diceTopTitle">Судьба кости</div>
 
     <div class="roll-arena" id="rollArena">
       <div class="roaming-d20" id="roamingD20">
@@ -953,14 +961,14 @@
 
     <div class="duel-blocks">
       <div class="duel-panel player-side">
-        <div class="duel-side-title">⚔️ Действие героя</div>
+        <div class="duel-side-title">⚔️ Выпад странника</div>
         <div class="duel-action-name" id="leftActionName">Ожидание...</div>
         <div class="duel-roll-line" id="leftRollLine">—</div>
         <div class="duel-outcome-line good" id="leftOutcomeLine"></div>
       </div>
 
       <div class="duel-panel enemy-side">
-        <div class="duel-side-title">👹 Ответ противников</div>
+        <div class="duel-side-title">👹 Ярость теней</div>
         <div class="duel-action-name" id="rightActionName">Ожидание ответа...</div>
         <div class="duel-roll-line" id="rightRollLine">—</div>
         <div class="duel-outcome-line bad" id="rightOutcomeLine"></div>
@@ -971,18 +979,18 @@
   <div class="levelup-modal" id="levelupModal" aria-hidden="true">
     <div class="levelup-box">
       <h3 class="levelup-title" id="levelupTitle">⬆️ Новый уровень!</h3>
-      <p class="levelup-desc">Выбери одно улучшение для героя:</p>
+      <p class="levelup-desc">Кровь и пепел закалили волю — выбери черту:</p>
       <button class="perk-btn" onclick="applyLevelUpPerk('vitality')">
-        <strong>❤️ Закалка тела: +8 Макс. HP и +10 HP сейчас</strong>
-        <span>Повышает стойкость против тяжёлых ударов и шторма босса.</span>
+        <strong>❤️ Закалка плоти: +8 Макс. HP и +10 HP сейчас</strong>
+        <span>Дыхание становится ровнее среди удушливой золы.</span>
       </button>
       <button class="perk-btn" onclick="applyLevelUpPerk('might')">
-        <strong>⚔️ Мастерство клинка: +1 Атака и +1 Бонус урона</strong>
-        <span>Точнее попадания и стабильный прирост без перекача в ваншот.</span>
+        <strong>⚔️ Острие воли: +1 Атака и +1 Бонус урона</strong>
+        <span>Клинок ложится точнее в сочленения панцирей и костей.</span>
       </button>
       <button class="perk-btn" onclick="applyLevelUpPerk('ward')">
-        <strong>🛡️ Стойкость стража: +1 КБ и +1 Кость хитов</strong>
-        <span>Сложнее пробить броню и больше костей HP на привалах.</span>
+        <strong>🛡️ Железный обет: +1 КБ и +1 Кость хитов</strong>
+        <span>Доспех держит удар, а на привале легче вернуть силы.</span>
       </button>
     </div>
   </div>
@@ -995,16 +1003,17 @@
     }
 
     function rollRandomDungeonLength() {
-      return 15 + Math.floor(Math.random() * 7); // 15..21 комнат, скрыто до старта
+      return 15 + Math.floor(Math.random() * 7);
     }
 
     let totalRoomsRun = rollRandomDungeonLength();
     let miniBossRoomRun = 8;
+    let warpCooldownRooms = 2;
 
     const STORY_ACTS = {
-      1: 'Акт I — «Окраины Пепельного Дола»: когда Пепельный Якорь треснул, тлеющие угли подняли из торфа болотную нечисть и мародёров у старых вех.',
-      2: 'Акт II — «Склепы Прах-Ткачей»: под плитами дола жрецы Костяного Прелата сплетают кости и золу в живых стражей, охраняя ключи от Тронного зала.',
-      3: 'Акт III — «Трон Выжженных Земель»: воздух гудит от раскалённого пепла — здесь ждёт Повелитель Пепла, обративший долину в вечный пожар.'
+      1: 'Акт I — «Окраины Пепельного Дола»: за поваленными вехами тянется серый зольник, где болотная гниль и одичавшие мародёры делят кости павших стражей.',
+      2: 'Акт II — «Склепы Прах-Ткачей»: под холодными сводами жрецы Костяного Прелата сплетают тёмный прах в безмолвных стражей, оберегая ключи от глубинного зала.',
+      3: 'Акт III — «Трон Выжженных Земель»: воздух гудит от раскалённого жара, а в центре оплавленного круга ждёт Повелитель Пепла, обративший долину в вечную гарь.'
     };
 
     const ROOM_FLAVORS = [
@@ -1013,7 +1022,9 @@
       'В нишах стоят оплавленные жаровни — кто-то пытался удержать здесь свет совсем недавно.',
       'Тёплый пепел кружится медленными вихрями, словно дыша в такт далёкому сердцебиению под землёй.',
       'На стене процарапаны знаки прежних путников: стрела вперёд, череп и короткая молитва.',
-      'Тишину нарушает лишь глухой звон остывающего металла где-то за поворотом.'
+      'Тишину нарушает лишь глухой звон остывающего металла где-то за поворотом.',
+      'Потрескавшиеся плиты пола покрыты тонкой коркой белой золы, не тронутой ни единым следом.',
+      'В тёмном углу мерцают остатки чьего-то костра, отбрасывая на стены длинные дрожащие тени.'
     ];
 
     const DIFFICULTIES = {
@@ -1022,7 +1033,7 @@
         short: 'Новичок',
         nightmareTier: 0,
         scoreMult: 1.0,
-        desc: 'Спокойная мелодия странствий. Множитель ×1.0. Враги слабее, +4 стартовых HP.',
+        desc: 'Тихая мелодия странствий. Множитель ×1.0. Враги слабее, +4 стартовых HP.',
         enemyHpMult: 0.9,
         enemyDmgMult: 0.85,
         enemyAcOffset: -1,
@@ -1035,9 +1046,9 @@
         short: 'Искатель',
         nightmareTier: 1,
         scoreMult: 1.35,
-        desc: 'Напряжённый тёмный ритм. Множитель ×1.35. Сбалансированная кривая боёв и боссов.',
-        enemyHpMult: 1.1,
-        enemyDmgMult: 1.05,
+        desc: 'Тревожный ритм в тумане. Множитель ×1.35. Ровная поступь опасностей.',
+        enemyHpMult: 1.05,
+        enemyDmgMult: 1.0,
         enemyAcOffset: 0,
         goldMult: 1.0,
         dcOffset: 0,
@@ -1048,9 +1059,9 @@
         short: 'Ветеран',
         nightmareTier: 2,
         scoreMult: 1.8,
-        desc: 'Тяжёлый диссонансный рифф и давящий бас. Множитель ×1.8. Жёсткие противники.',
-        enemyHpMult: 1.32,
-        enemyDmgMult: 1.22,
+        desc: 'Тяжёлый диссонансный гул и глухой бас. Множитель ×1.8. Суровые схватки.',
+        enemyHpMult: 1.24,
+        enemyDmgMult: 1.16,
         enemyAcOffset: 1,
         goldMult: 1.1,
         dcOffset: 1,
@@ -1061,12 +1072,12 @@
         short: 'Кошмар',
         nightmareTier: 3,
         scoreMult: 2.4,
-        desc: 'Кошмарный тритоновый шквал и молот бочки. Множитель ×2.4. Максимальная ярость врагов.',
-        enemyHpMult: 1.55,
-        enemyDmgMult: 1.4,
-        enemyAcOffset: 2,
+        desc: 'Кошмарный тритоновый шквал и молот бездны. Множитель ×2.4. Безжалостные враги.',
+        enemyHpMult: 1.44,
+        enemyDmgMult: 1.32,
+        enemyAcOffset: 1,
         goldMult: 1.25,
-        dcOffset: 2,
+        dcOffset: 1,
         playerBonusHp: 0
       }
     };
@@ -1101,13 +1112,17 @@
       riposteReady: false,
       enemyDisadvantage: false,
       surprisedEnemies: false,
+      ashHeat: 0,
+      killStreak: 0,
+      recentPlayerD20: [],
+      playerMissStreak: 0,
       selectedEnemyIdx: 0,
       choices: [],
       currentRoom: null,
       roomFlavor: '',
       enemies: [],
       won: false,
-      log: ['Выбери сложность и героя, чтобы войти в Пепельный Дол. Длина пути скрыта до начала похода.']
+      log: ['Выбери сложность и героя, чтобы ступить за черту Пепельного Дола.']
     };
 
     function sanitizeRoomNumber() {
@@ -1122,9 +1137,18 @@
       return DIFFICULTIES[state.difficultyKey] || DIFFICULTIES.adventurer;
     }
 
-    // Сбалансированный бонус урона без перекача в ваншот боссов
+    function getLevelProficiencyBonus() {
+      return Math.floor((Math.max(1, state.level) - 1) / 2);
+    }
+
+    function getEffectiveAtkMod() {
+      return state.atkMod + getLevelProficiencyBonus();
+    }
+
     function getDamageBonus() {
-      return Math.max(1, Math.floor(state.atkMod * 0.5) + state.dmgBonus);
+      const heatBonus = state.ashHeat >= 4 ? 1 : 0;
+      const streakBonus = state.killStreak >= 2 ? 1 : 0;
+      return Math.max(1, Math.floor(getEffectiveAtkMod() * 0.5) + state.dmgBonus + heatBonus + streakBonus);
     }
 
     function getScore() {
@@ -1139,7 +1163,7 @@
       const gained = Math.max(1, Math.round(amount));
       state.xp += gained;
       addScorePoints(gained * 4);
-      addLog(`✨ Получено +${gained} опыта (XP).`);
+      addLog(`✨ Опыт прибавился (+${gained} XP).`);
       while (state.xp >= state.xpToNext) {
         state.xp -= state.xpToNext;
         state.level += 1;
@@ -1147,14 +1171,14 @@
         state.pendingLevelUps += 1;
         addScorePoints(120);
         SFX.levelUp();
-        addLog(`⬆️ Достигнут Уровень ${state.level}! Выбери улучшение прокачки.`);
+        addLog(`⬆️ Достигнут ${state.level}-й уровень.`);
       }
     }
 
     function openLevelUpModalIfNeeded() {
       const modal = document.getElementById('levelupModal');
       if (state.pendingLevelUps > 0 && !isRollingAnim) {
-        document.getElementById('levelupTitle').textContent = `⬆️ Уровень ${state.level}! Выбор прокачки`;
+        document.getElementById('levelupTitle').textContent = `⬆️ Уровень ${state.level}! Новая черта`;
         modal.classList.add('active');
         modal.setAttribute('aria-hidden', 'false');
       } else {
@@ -1171,18 +1195,18 @@
       if (perk === 'vitality') {
         state.maxHp += 8;
         state.hp = Math.min(state.maxHp, state.hp + 10);
-        showToast('Прокачка: +8 Макс. HP и +10 HP сейчас', 'good', 100, 1800);
-        addLog('❤️ Прокачка уровня: +8 Макс. HP и восстановлено 10 HP.');
+        showToast('+8 Макс. HP и +10 HP', 'good', 100, 1800);
+        addLog('❤️ Закалка плоти: +8 к пределу жизни и +10 HP.');
       } else if (perk === 'might') {
         state.atkMod += 1;
         state.dmgBonus += 1;
-        showToast('Прокачка: +1 Атака и +1 Бонус урона', 'good', 100, 1800);
-        addLog('⚔️ Прокачка уровня: +1 к попаданию и +1 к бонусу урона.');
+        showToast('+1 Атака и +1 Бонус урона', 'good', 100, 1800);
+        addLog('⚔️ Острие воли: +1 к точности и +1 к силе удара.');
       } else if (perk === 'ward') {
         state.ac += 1;
         state.hitDice += 1;
-        showToast('Прокачка: +1 КБ и +1 Кость HP', 'good', 100, 1800);
-        addLog('🛡️ Прокачка уровня: +1 к Классу Брони и +1 Кость хитов.');
+        showToast('+1 КБ и +1 Кость HP', 'good', 100, 1800);
+        addLog('🛡️ Железный обет: +1 к Классу Брони и +1 кость хитов.');
       }
 
       openLevelUpModalIfNeeded();
@@ -1195,7 +1219,8 @@
 
     function rechargeSkillAfterRest(reasonLabel) {
       state.skillReady = true;
-      addLog(`✨ Классовый приём перезаряжен (${reasonLabel}).`);
+      state.ashHeat = 0;
+      addLog(`✨ Силы восстановлены (${reasonLabel}).`);
     }
 
     // --- УВЕДОМЛЕНИЯ И ЭФФЕКТ КРИТА ---
@@ -1236,13 +1261,14 @@
       if (el) el.classList.remove('show');
     }
 
-    // --- МУЗЫКАЛЬНЫЙ ДВИЖОК (ЧЕМ ВЫШЕ СЛОЖНОСТЬ, ТЕМ КОШМАРНЕЕ) ---
+    // --- МУЗЫКАЛЬНЫЙ ДВИЖОК ---
     let audioCtx = null;
     let soundEnabled = true;
     let musicEnabled = true;
     let musicTimer = null;
     let musicTick = 0;
     let activeMusicMode = null;
+    let oneShotPlayedKey = null;
 
     const MENU_TRACK = [
       [293.66, 369.99, 440.0, 587.33, 440.0, 369.99, 329.63, 440.0],
@@ -1292,19 +1318,70 @@
       [73.42, 77.78, 110.0, 73.42, 69.3, 73.42, 103.83, 77.78]
     ];
 
-    const VICTORY_TRACK = [
-      [523.25, 659.25, 783.99, 1046.5, 783.99, 880.0, 1046.5, 1318.5],
-      [587.33, 739.99, 880.0, 1174.66, 987.77, 880.0, 783.99, 1046.5]
-    ];
+    function playOneShotEnding(isVictory) {
+      if (!musicEnabled) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx || ctx.state !== 'running') return;
+      const key = `${isVictory ? 'win' : 'lose'}_${state.room}_${state.rawScore}`;
+      if (oneShotPlayedKey === key) return;
+      oneShotPlayedKey = key;
 
-    const GAMEOVER_TRACK = [
-      [146.83, 138.59, 130.81, 116.54, 110.0, 98.0, 92.5, 82.41],
-      [130.81, 123.47, 116.54, 110.0, 98.0, 92.5, 87.31, 82.41]
-    ];
+      stopMusicLoop();
+      const now = ctx.currentTime;
+
+      if (isVictory) {
+        const notes = [
+          { f: 392.0, t: 0.0, d: 0.45, type: 'triangle', g: 0.06 },
+          { f: 493.88, t: 0.45, d: 0.45, type: 'triangle', g: 0.065 },
+          { f: 587.33, t: 0.9, d: 0.55, type: 'triangle', g: 0.07 },
+          { f: 783.99, t: 1.45, d: 0.85, type: 'sine', g: 0.075 },
+          { f: 659.25, t: 2.3, d: 0.65, type: 'triangle', g: 0.06 },
+          { f: 783.99, t: 2.95, d: 2.35, type: 'sine', g: 0.07 }
+        ];
+        notes.forEach((n) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = n.type;
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          gain.gain.setValueAtTime(0.0001, now + n.t);
+          gain.gain.linearRampToValueAtTime(n.g, now + n.t + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.04);
+        });
+      } else {
+        const notes = [
+          { f: 220.0, t: 0.0, d: 0.75, type: 'sawtooth', g: 0.045 },
+          { f: 196.0, t: 0.75, d: 0.75, type: 'sawtooth', g: 0.045 },
+          { f: 174.61, t: 1.5, d: 0.85, type: 'triangle', g: 0.05 },
+          { f: 146.83, t: 2.35, d: 0.9, type: 'sawtooth', g: 0.042 },
+          { f: 110.0, t: 3.25, d: 2.15, type: 'sine', g: 0.055 }
+        ];
+        notes.forEach((n) => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          osc.type = n.type;
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(620, now + n.t);
+          gain.gain.setValueAtTime(0.0001, now + n.t);
+          gain.gain.linearRampToValueAtTime(n.g, now + n.t + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.04);
+        });
+      }
+    }
 
     function computeDesiredMusicMode() {
       if (state.phase === 'end') {
-        return state.won ? 'victory' : 'gameover';
+        return state.won ? 'victory_oneshot' : 'gameover_oneshot';
       }
       if (state.phase === 'select_class') return 'menu';
       if (state.phase === 'boss') return 'boss';
@@ -1369,6 +1446,11 @@
         stopMusicLoop();
         return;
       }
+      if (mode === 'victory_oneshot' || mode === 'gameover_oneshot') {
+        stopMusicLoop();
+        playOneShotEnding(mode === 'victory_oneshot');
+        return;
+      }
 
       const ctx = ensureAudioCtx();
       if (!ctx || ctx.state !== 'running') return;
@@ -1398,42 +1480,6 @@
         g.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.31);
-        return;
-      }
-
-      if (mode === 'gameover') {
-        const note = GAMEOVER_TRACK[phraseIdx][noteIdx];
-        const osc = ctx.createOscillator();
-        const filter = ctx.createBiquadFilter();
-        const g = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(note, now);
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(640, now);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.042, now + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
-        osc.connect(filter);
-        filter.connect(g);
-        g.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.4);
-        return;
-      }
-
-      if (mode === 'victory') {
-        const note = VICTORY_TRACK[phraseIdx][noteIdx];
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(note, now);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.045, now + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.25);
         return;
       }
 
@@ -1501,7 +1547,6 @@
 
     function getTempoForMode(mode) {
       const tier = getDiff().nightmareTier;
-      if (mode === 'gameover') return 360;
       if (mode === 'menu') return 260;
       if (mode === 'boss') return 155;
       if (mode === 'battle') return tier === 3 ? 168 : tier === 2 ? 195 : 225;
@@ -1512,6 +1557,11 @@
       const desired = computeDesiredMusicMode();
       if (!musicEnabled) {
         stopMusicLoop();
+        return;
+      }
+      if (desired === 'victory_oneshot' || desired === 'gameover_oneshot') {
+        stopMusicLoop();
+        playOneShotEnding(desired === 'victory_oneshot');
         return;
       }
       ensureAudioCtx();
@@ -1540,6 +1590,7 @@
       btn.textContent = musicEnabled ? '🎵 Музыка' : '🔇 Без музыки';
       btn.classList.toggle('active-toggle', musicEnabled);
       if (musicEnabled) {
+        oneShotPlayedKey = null;
         ensureAudioCtx();
         syncMusicState(true);
         playTone(659.25, 0.11, 'triangle', 0, 0.09, null, true);
@@ -1609,7 +1660,7 @@
       setTimeout(() => el.classList.remove(animClass), duration);
     }
 
-    // --- THREE.JS 3D D20 (СИНИЙ У ИГРОКА, КРАСНЫЙ У ВРАГОВ) ---
+    // --- THREE.JS 3D D20 ---
     let threeRenderer = null;
     let threeScene = null;
     let threeCamera = null;
@@ -1738,10 +1789,10 @@
         const startTime = lastTime;
 
         if (targetPanel === 'left') {
-          document.getElementById('leftRollLine').textContent = 'Бросок кубика...';
+          document.getElementById('leftRollLine').textContent = 'Грань ищет исход...';
           document.getElementById('leftOutcomeLine').textContent = '';
         } else {
-          document.getElementById('rightRollLine').textContent = 'Бросок кубика...';
+          document.getElementById('rightRollLine').textContent = 'Грань ищет исход...';
           document.getElementById('rightOutcomeLine').textContent = '';
         }
 
@@ -1904,7 +1955,7 @@
         gold: 25,
         potions: 2,
         skillName: 'Сокрушающий взмах',
-        skillDesc: 'Следующая атака с Преимуществом (2d20) + 1d6 урона и ослабляет цель (−2 к атаке).'
+        skillDesc: 'Тяжёлый удар, от которого сотрясается земля и сбивается замах врага.'
       },
       rogue: {
         name: 'Тёмный следопыт',
@@ -1917,8 +1968,8 @@
         hitDieSize: 8,
         gold: 35,
         potions: 2,
-        skillName: 'Двойной выпад (2 атаки)',
-        skillDesc: 'Две отдельные атаки подряд с Преимуществом (крит на 19–20, +1d6 урона к каждому попаданию).'
+        skillName: 'Двойной выпад',
+        skillDesc: 'Два стремительных удара из тени прежде, чем враг успеет моргнуть.'
       },
       mage: {
         name: 'Чародей пепла',
@@ -1931,8 +1982,8 @@
         hitDieSize: 6,
         gold: 30,
         potions: 3,
-        skillName: 'Фаербол (по всем врагам)',
-        skillDesc: 'Огненный шар накрывает всех живых врагов (2d6 + бонус каждому) и даёт им Помеху.'
+        skillName: 'Огненный вихрь',
+        skillDesc: 'Пламя охватывает всех противников разом и ослепляет их ярость.'
       }
     };
 
@@ -1944,20 +1995,20 @@
       ],
       2: [
         { name: 'Культист Скверны', hp: 31, ac: 14, atkMod: 4, dmgDice: 8, dmgBonus: 3, gold: 27, xp: 34, spell: 'shadow_bolt', canFlee: true },
-        { name: 'Каменный горгул', hp: 38, ac: 15, atkMod: 4, dmgDice: 8, dmgBonus: 3, gold: 31, xp: 38, spell: 'stone_hide', canFlee: false },
+        { name: 'Каменный горгул', hp: 36, ac: 14, atkMod: 4, dmgDice: 8, dmgBonus: 3, gold: 31, xp: 38, spell: 'stone_hide', canFlee: false },
         { name: 'Кровавый упырь', hp: 33, ac: 14, atkMod: 5, dmgDice: 8, dmgBonus: 3, gold: 29, xp: 36, spell: 'life_siphon', canFlee: true }
       ],
       3: [
-        { name: 'Инквизитор Пепла', hp: 44, ac: 16, atkMod: 6, dmgDice: 10, dmgBonus: 4, gold: 38, xp: 50, spell: 'hellfire_lance', canFlee: false },
-        { name: 'Пожиратель душ', hp: 42, ac: 16, atkMod: 6, dmgDice: 8, dmgBonus: 5, gold: 40, xp: 52, spell: 'life_siphon', canFlee: true },
-        { name: 'Виверна Дола', hp: 50, ac: 16, atkMod: 6, dmgDice: 10, dmgBonus: 4, gold: 44, xp: 58, spell: 'hellfire_lance', canFlee: false }
+        { name: 'Инквизитор Пепла', hp: 42, ac: 15, atkMod: 6, dmgDice: 10, dmgBonus: 4, gold: 38, xp: 50, spell: 'hellfire_lance', canFlee: false },
+        { name: 'Пожиратель душ', hp: 40, ac: 15, atkMod: 6, dmgDice: 8, dmgBonus: 4, gold: 40, xp: 52, spell: 'life_siphon', canFlee: true },
+        { name: 'Виверна Дола', hp: 48, ac: 15, atkMod: 6, dmgDice: 10, dmgBonus: 4, gold: 44, xp: 58, spell: 'hellfire_lance', canFlee: false }
       ]
     };
 
     const MINI_BOSS_TPL = {
       name: 'Костяной Прелат',
-      hp: 84,
-      ac: 15,
+      hp: 78,
+      ac: 14,
       atkMod: 5,
       dmgDice: 8,
       dmgBonus: 4,
@@ -1971,8 +2022,8 @@
 
     const MIMIC_TPL = {
       name: 'Сундук-мимик',
-      hp: 36,
-      ac: 14,
+      hp: 34,
+      ac: 13,
       atkMod: 4,
       dmgDice: 8,
       dmgBonus: 3,
@@ -1986,11 +2037,11 @@
 
     const FINAL_BOSS_TPL = {
       name: 'Повелитель Пепла',
-      hp: 195,
-      ac: 17,
+      hp: 175,
+      ac: 16,
       atkMod: 7,
       dmgDice: 10,
-      dmgBonus: 6,
+      dmgBonus: 5,
       gold: 180,
       xp: 220,
       canFlee: false,
@@ -1998,9 +2049,8 @@
       turnCount: 0
     };
 
-    function pickRoomFlavor(labelText) {
-      const base = ROOM_FLAVORS[Math.floor(Math.random() * ROOM_FLAVORS.length)];
-      return `Комната №${state.room} (${labelText}): ${base}`;
+    function pickRoomFlavor() {
+      return ROOM_FLAVORS[Math.floor(Math.random() * ROOM_FLAVORS.length)];
     }
 
     function setDifficulty(key) {
@@ -2014,6 +2064,91 @@
 
     function rollDie(sides) {
       return Math.floor(Math.random() * sides) + 1;
+    }
+
+    // --- ЕСТЕСТВЕННЫЕ КАРМИЧЕСКИЕ КУБЫ И ИЛЛЮЗИЯ 1 HP ---
+    function getPlayerAvgRecentD20() {
+      if (!state.recentPlayerD20.length) return 10.5;
+      const sum = state.recentPlayerD20.reduce((a, b) => a + b, 0);
+      return sum / state.recentPlayerD20.length;
+    }
+
+    function rollKarmaAwarePlayerD20(mode = 'normal', allowCritBoost = true) {
+      let baseRoll;
+      if (mode === 'advantage') {
+        const a = rollDie(20);
+        const b = rollDie(20);
+        baseRoll = { raw: Math.max(a, b), other: Math.min(a, b), isTwoDice: true };
+      } else if (mode === 'disadvantage') {
+        const a = rollDie(20);
+        const b = rollDie(20);
+        baseRoll = { raw: Math.min(a, b), other: Math.max(a, b), isTwoDice: true };
+      } else {
+        baseRoll = { raw: rollDie(20), other: null, isTwoDice: false };
+      }
+
+      const avg = getPlayerAvgRecentD20();
+      const deeplyBelowAvg = state.recentPlayerD20.length >= 2 && avg <= 7.2;
+      const onStreak = state.playerMissStreak >= 2 || deeplyBelowAvg;
+
+      let chosen = baseRoll.raw;
+      if (onStreak && mode !== 'disadvantage') {
+        const extra = rollDie(20);
+        const karmaWeight = Math.min(0.82, 0.35 + state.playerMissStreak * 0.16 + (deeplyBelowAvg ? 0.18 : 0));
+        if (Math.random() < karmaWeight) {
+          chosen = Math.max(chosen, extra);
+          if (allowCritBoost && state.playerMissStreak >= 3 && Math.random() < 0.38) {
+            chosen = Math.max(chosen, 19 + Math.floor(Math.random() * 2));
+          }
+        }
+      }
+
+      const detail = baseRoll.isTwoDice
+        ? `2d20(${baseRoll.raw}, ${baseRoll.other}) → ${chosen}`
+        : `1d20 → ${chosen}`;
+
+      return { raw: chosen, other: baseRoll.other, isTwoDice: baseRoll.isTwoDice, detail };
+    }
+
+    function recordPlayerAttackOutcome(d20Val, hitLanded) {
+      state.recentPlayerD20.push(d20Val);
+      if (state.recentPlayerD20.length > 5) {
+        state.recentPlayerD20.shift();
+      }
+      if (hitLanded) {
+        state.playerMissStreak = 0;
+      } else {
+        state.playerMissStreak += 1;
+      }
+    }
+
+    function isPlayerNearOneHitKO(actor) {
+      if (!actor) return false;
+      const diff = getDiff();
+      const expectedMaxHit = Math.round((actor.dmgDice + actor.dmgBonus) * diff.enemyDmgMult);
+      const threshold = Math.max(6, Math.min(Math.round(state.maxHp * 0.22), expectedMaxHit + 2));
+      return state.hp <= threshold;
+    }
+
+    function rollNaturalEnemyD20(actor, forceDisadv = false) {
+      const a = rollDie(20);
+      const b = rollDie(20);
+      const nearDeath = isPlayerNearOneHitKO(actor);
+
+      if (forceDisadv) {
+        const chosen = Math.min(a, b);
+        return { raw: chosen, other: Math.max(a, b), isTwoDice: true, detail: `2d20(${a}, ${b}) → мин ${chosen}` };
+      }
+
+      if (nearDeath) {
+        const rollPenaltyChance = state.hp <= Math.max(3, Math.ceil(state.maxHp * 0.08)) ? 0.72 : 0.54;
+        if (Math.random() < rollPenaltyChance) {
+          const chosen = Math.min(a, b);
+          return { raw: chosen, other: Math.max(a, b), isTwoDice: true, detail: `2d20(${a}, ${b}) → мин ${chosen}` };
+        }
+      }
+
+      return { raw: a, other: null, isTwoDice: false, detail: `1d20 → ${a}` };
     }
 
     function rollD20(mode = 'normal') {
@@ -2062,7 +2197,10 @@
         name: suffix ? `${tpl.name} ${suffix}` : tpl.name,
         hp: scaledHp,
         maxHp: scaledHp,
+        baseAc: Math.max(10, tpl.ac + diff.enemyAcOffset),
         ac: Math.max(10, tpl.ac + diff.enemyAcOffset),
+        armorBuffStacks: 0,
+        maxArmorBuffStacks: tpl.isFinalBoss || tpl.isMiniBoss ? 2 : 2,
         atkMod: tpl.atkMod,
         dmgDice: tpl.dmgDice,
         dmgBonus: scaledDmgBonus,
@@ -2074,7 +2212,12 @@
         isFinalBoss: Boolean(tpl.isFinalBoss),
         isMimic: Boolean(tpl.isMimic),
         turnCount: 0,
-        weakenTurns: 0
+        weakenTurns: 0,
+        cooldowns: {
+          armor: 0,
+          siphon: 0,
+          storm: 0
+        }
       };
     }
 
@@ -2111,8 +2254,10 @@
 
     function startClass(key) {
       SFX.click();
+      oneShotPlayedKey = null;
       totalRoomsRun = rollRandomDungeonLength();
       miniBossRoomRun = Math.max(5, Math.min(totalRoomsRun - 3, Math.round(totalRoomsRun * 0.5)));
+      warpCooldownRooms = 2;
 
       const c = CLASSES[key];
       const diff = getDiff();
@@ -2145,12 +2290,16 @@
       state.riposteReady = false;
       state.enemyDisadvantage = false;
       state.surprisedEnemies = false;
+      state.ashHeat = 0;
+      state.killStreak = 0;
+      state.recentPlayerD20 = [];
+      state.playerMissStreak = 0;
       state.selectedEnemyIdx = 0;
       state.roomFlavor = '';
       state.won = false;
       state.enemies = [];
       state.log = [
-        `Сложность «${diff.name}» (×${diff.scoreMult} к счёту). Герой: «${c.name}». Дол пробудился — протяжённость пути скрыта в пепле.`
+        `Сложность «${diff.name}» (×${diff.scoreMult} к счёту). В путь выступает ${c.name}.`
       ];
       preparePathChoices();
       render();
@@ -2168,40 +2317,44 @@
 
       if (nextRoom === miniBossRoomRun) {
         state.choices = [
-          { type: 'mini_boss', label: '💀 Врата Костяного Прелата', hint: 'Мини-босс долины', targetRoom: nextRoom },
-          { type: 'mini_boss', label: '🕯️ Обходной путь к алтарю Прелата', hint: 'Стража не пропустит', targetRoom: nextRoom }
+          { type: 'mini_boss', label: '💀 Врата Костяного Прелата', hint: 'Сквозь костяной заслон', targetRoom: nextRoom },
+          { type: 'mini_boss', label: '🕯️ Обходной путь к святилищу', hint: 'Узкая галерея в темноте', targetRoom: nextRoom }
         ];
         state.phase = 'choose_path';
         return;
       }
 
       const pool = [
-        { type: 'ambush_path', label: '🌲 Тёмная чаща', hint: 'Тропа сквозь пепельный лес' },
-        { type: 'treasure', label: '🗝️ Старый сундук', hint: 'Можно вскрыть или обойти' },
-        { type: 'shrine', label: '⛩️ Храм Дола', hint: 'Судьба храма или пропуск' },
-        { type: 'event', label: '✨ Странствие в доле', hint: 'Знамения и находки' }
+        { type: 'ambush_path', label: '🌲 Тёмная чаща', hint: 'Тропа сквозь зольник и корни' },
+        { type: 'treasure', label: '🗝️ Старый сундук', hint: 'Окованный железом ящик в тени' },
+        { type: 'shrine', label: '⛩️ Храм Дола', hint: 'Древние плиты и курильницы' },
+        { type: 'event', label: '✨ Знамение Дола', hint: 'Шёпот камней и старых следов' }
       ];
 
       const shuffled = [...pool].sort(() => Math.random() - 0.5);
-      const hasThreeBranches = Math.random() < 0.52;
+      const hasThreeBranches = Math.random() < 0.42;
       const picks = [shuffled[0], shuffled[1]];
 
-      if (hasThreeBranches && nextRoom < totalRoomsRun - 1) {
-        const jumpRooms = nextRoom + 2 <= totalRoomsRun && Math.random() < 0.5 ? 2 : 1;
+      const canSpawnWarp = warpCooldownRooms <= 0 && nextRoom < totalRoomsRun - 2 && Math.random() < 0.22;
+      if (canSpawnWarp) {
+        const jumpRooms = nextRoom + 2 <= totalRoomsRun && Math.random() < 0.35 ? 2 : 1;
         picks.push({
           type: 'warp',
-          label: `🌀 Варп-разлом (+${jumpRooms} комн.)`,
-          hint: 'Перескочить через комнаты',
+          label: '🌀 Дрожащий разлом',
+          hint: 'Воздух скручивается в тугую воронку',
           targetRoom: Math.min(totalRoomsRun, nextRoom + jumpRooms),
           skippedCount: jumpRooms
         });
+        warpCooldownRooms = 5;
+      } else if (hasThreeBranches) {
+        picks.push(shuffled[2]);
       }
 
       if (nextRoom === Math.max(2, miniBossRoomRun - 2) || nextRoom === Math.min(totalRoomsRun - 1, miniBossRoomRun + 3)) {
         picks[1] = {
           type: 'rest_shrine',
           label: '🔥 Походный костёр',
-          hint: 'Кости хитов + отдых',
+          hint: 'Тёплый огонь среди холодной золы',
           targetRoom: nextRoom
         };
       }
@@ -2217,7 +2370,8 @@
       state.dodging = false;
       state.blockAmount = 0;
       state.riposteReady = false;
-      state.roomFlavor = flavorText || pickRoomFlavor(customTitle || 'Схватка');
+      state.ashHeat = 0;
+      state.roomFlavor = flavorText || pickRoomFlavor();
       state.phase = 'room';
 
       const names = enemies.map((e) => `«${e.name}»`).join(' и ');
@@ -2228,19 +2382,19 @@
       } else if (state.surprisedEnemies) {
         state.currentRoom = {
           type: 'combat',
-          title: '⚡ Засада! Враги застигнуты врасплох',
-          desc: `Ты бесшумно вышел на ${names}. Противники растеряны и пропускают первый ответный ход!`
+          title: '⚡ Тень из-за уступа',
+          desc: `Ты бесшумно вышел на ${names} прежде, чем те подняли оружие.`
         };
-        showToast(`Врасплох! ${names} не готовы к бою`, 'crit', 120, 2100);
-        addLog(`Комната №${state.room}: ты застал врасплох ${names}!`);
+        showToast(`${names} застигнуты врасплох`, 'crit', 120, 2100);
+        addLog(`Комната №${state.room}: ты застал врасплох ${names}.`);
       } else {
         state.currentRoom = {
           type: 'combat',
-          title: '⚔️ Схватка на тропе! Путь закрыт',
-          desc: `Перед тобой встали ${names}. Обойти или пропустить бой нельзя — придётся сражаться!`
+          title: '⚔️ Преграды на пути',
+          desc: `Из-за обгорелых колонн выходят ${names}, преграждая дорогу дальше.`
         };
-        showToast(`Встреча: ${names}! Бой обязателен`, 'bad', 120, 2100);
-        addLog(`Комната №${state.room}: встреча с ${names}.`);
+        showToast(`Встреча: ${names}!`, 'bad', 120, 2100);
+        addLog(`Комната №${state.room}: схватка с ${names}.`);
       }
       syncMusicState(true);
     }
@@ -2249,7 +2403,7 @@
       isRollingAnim = true;
       openOverlayShell(title);
       document.getElementById('leftActionName').textContent = actionLabel;
-      document.getElementById('rightActionName').textContent = `Сложность проверки (СЛ ${dc})`;
+      document.getElementById('rightActionName').textContent = `Испытание судьбы (СЛ ${dc})`;
 
       const save = savingThrow(dc, bonus);
       await rollSingleAnimatedD20({
@@ -2266,8 +2420,8 @@
         durationMs: 1100
       });
 
-      document.getElementById('rightRollLine').textContent = `Требовалось не меньше ${dc}`;
-      document.getElementById('rightOutcomeLine').textContent = save.ok ? 'Проверка пройдена' : 'Проверка провалена';
+      document.getElementById('rightRollLine').textContent = `Порог испытания: ${dc}`;
+      document.getElementById('rightOutcomeLine').textContent = save.ok ? 'Судьба склонилась к страннику' : 'Судьба нанесла удар';
       document.getElementById('rightOutcomeLine').className = `duel-outcome-line ${save.ok ? 'good' : 'bad'}`;
 
       if (save.ok && onSuccess) {
@@ -2283,30 +2437,30 @@
     function resolveAutomaticTemple() {
       const zone = getZone();
       const diff = getDiff();
+      const effAtk = getEffectiveAtkMod();
       const expectedAtk = 3 + zone + Math.floor(state.level * 0.6);
       const expectedAc = 13 + zone + diff.enemyAcOffset;
 
-      // Балансируем героя под будущих врагов: если отстаёт или удача благоволит — бафф, если слишком силён или проклятие — дебафф
-      const overgearedScore = (state.atkMod - expectedAtk) + (state.ac - expectedAc) + (state.dmgBonus * 2);
+      const overgearedScore = (effAtk - expectedAtk) + (state.ac - expectedAc) + (state.dmgBonus * 2);
       const curseChance = overgearedScore >= 4 ? 0.65 : 0.36;
       const isCurse = Math.random() < curseChance;
 
       if (!isCurse) {
         SFX.heal();
         addScorePoints(45);
-        if (state.atkMod < expectedAtk || Math.random() < 0.5) {
+        if (effAtk < expectedAtk || Math.random() < 0.5) {
           state.atkMod += 1;
           state.dmgBonus += 1;
-          const msg = `Ты подошёл к Храму Дола и коснулся тёплой руны. Алтарь оценил твою готовность к грядущим битвам и даровал благословение: +1 к атаке и +1 к бонусу урона.`;
-          showToast('Храм благословил: +1 Атака, +1 Бонус урона', 'good', 100, 2100);
-          addLog(`⛩️ ${msg}`);
+          const msg = 'Ты возложил ладонь на холодный камень храма. Золотые искры пробежали по лезвию, оттачивая сталь для грядущих схваток, а руку наполнила ярость предков.';
+          showToast('Храм отозвался золотым светом', 'good', 100, 2100);
+          addLog(`⛩️ ${msg} (+1 к атаке, +1 к силе удара).`);
           return msg;
         } else {
           state.ac += 1;
           state.hp = Math.min(state.maxHp, state.hp + 8);
-          const msg = `Ты зажёг ритуальную свечу у Храма Дола. Каменный страж укрепил твою защиту под будущие удары: +1 к КБ и восстановлено 8 HP.`;
-          showToast('Храм укрепил: +1 КБ и +8 HP', 'good', 100, 2100);
-          addLog(`⛩️ ${msg}`);
+          const msg = 'Пламя в чаше вспыхнуло ровным сиянием, окутав твои плечи невидимой кольчугой и залечив свежие ссадины.';
+          showToast('Храм укрепил твой доспех', 'good', 100, 2100);
+          addLog(`⛩️ ${msg} (+1 к КБ, +8 HP).`);
           return msg;
         }
       } else {
@@ -2314,17 +2468,17 @@
         addScorePoints(20);
         if (state.ac >= expectedAc + 1 && Math.random() < 0.55) {
           state.ac = Math.max(10, state.ac - 1);
-          const msg = `Ты дотронулся до осквернённого алтаря. Тёмный шепот истончил твою броню, сбив лишнюю самоуверенность: −1 к КБ.`;
-          showToast('Проклятие храма: −1 КБ', 'bad', 100, 2100);
-          addLog(`🩸 ${msg}`);
+          const msg = 'Камень храма почернел от прикосновения: глухой шёпот разъел застёжки на броне, сделав её менее надёжной перед тяжестью дола.';
+          showToast('Тёмный шёпот разъел броню', 'bad', 100, 2100);
+          addLog(`🩸 ${msg} (−1 к КБ).`);
           return msg;
         } else {
           const hpLoss = Math.max(4, 5 + zone * 2);
           state.hp = Math.max(1, state.hp - hpLoss);
           state.disadvantageNext = true;
-          const msg = `Ты прикоснулся к проклятому храму — тени вытянули часть жизненных сил (${hpLoss} HP) и наложили Помеху на следующий бросок атаки.`;
-          showToast(`Проклятие храма: −${hpLoss} HP и Помеха`, 'bad', 100, 2100);
-          addLog(`🩸 ${msg}`);
+          const msg = `Из трещин алтаря пахнуло могильным холодом — скверна вытянула часть жизненных сил (${hpLoss} HP) и затуманила взгляд перед следующим ударом.`;
+          showToast('Храм обжёг ледяным проклятием', 'bad', 100, 2100);
+          addLog(`🩸 ${msg} (−${hpLoss} HP, следующий удар с помехой).`);
           return msg;
         }
       }
@@ -2335,51 +2489,50 @@
       const diff = getDiff();
       const zone = getZone();
 
-      // Часть сундуков — мимики с отдельным звуком!
       if (!isCursedVariant && Math.random() < 0.34) {
         SFX.mimicAmbush();
         const mimic = buildEnemyInstance(MIMIC_TPL, zone);
-        state.roomFlavor = pickRoomFlavor('Сундук-мимик');
+        state.roomFlavor = pickRoomFlavor();
         beginEncounter(
           [mimic],
-          '🦷 Мимик! Сундук ожил и атаковал',
-          'Окованный железом сундук распахнул зубастую пасть! Пропустить схватку нельзя — побей мимика, чтобы забрать добычу.'
+          '🦷 Сундук ожил и оскалился',
+          'Окованная железом крышка распахнулась в ряд острых клыков — это вовсе не сокровище, а голодный мимик.'
         );
         render();
         return;
       }
 
       const dc = Math.max(9, (isCursedVariant ? 12 : 11) + zone + diff.dcOffset);
-      const mod = Math.floor(state.atkMod / 2);
+      const mod = Math.floor(getEffectiveAtkMod() / 2);
       const goldFound = Math.round(((isCursedVariant ? 26 : 16) + zone * (isCursedVariant ? 11 : 8)) * diff.goldMult);
 
       await runCheckWithAnimatedDice({
-        title: `${isCursedVariant ? 'Вскрытие проклятого ларца' : 'Спасбросок от ловушки'} (СЛ ${dc})`,
-        actionLabel: isCursedVariant ? 'Взлом замка ларца' : 'Обезвреживание сундука',
+        title: `${isCursedVariant ? 'Тёмный ларец' : 'Окованный сундук'} (СЛ ${dc})`,
+        actionLabel: isCursedVariant ? 'Попытка взломать печать' : 'Осмотр замка и створок',
         dc,
         bonus: mod,
-        successText: `Успех! Найдено ${goldFound} золота`,
-        failText: isCursedVariant ? 'Проклятие сработало!' : 'Ловушка сработала!',
-        onSuccess: async (save) => {
+        successText: `Среди золы нашлось ${goldFound} монет`,
+        failText: isCursedVariant ? 'Тёмная печать обожгла!' : 'Скрытый механизм сработал!',
+        onSuccess: async () => {
           state.gold += goldFound;
           addScorePoints(isCursedVariant ? 60 : 45);
           if (isCursedVariant || Math.random() < 0.55) {
             state.potions += 1;
             SFX.heal();
-            addLog(`Сундук открыт (${save.sum} vs СЛ ${dc}): ты забрал ${goldFound} золота и зелье исцеления.`);
+            addLog(`Замок поддался: внутри нашлось ${goldFound} золота и склянка с целебным настоем.`);
           } else {
             SFX.coin();
-            addLog(`Сундук открыт (${save.sum} vs СЛ ${dc}): ты забрал ${goldFound} золота.`);
+            addLog(`Замок поддался: ты собрал ${goldFound} золотых монет со дна сундука.`);
           }
         },
-        onFail: async (save) => {
+        onFail: async () => {
           const dVal = rollDie(isCursedVariant ? 8 : 6);
           const trapDmg = Math.max(2, Math.round((dVal + zone * 2) * diff.enemyDmgMult));
           await rollBottomDamageDice(
             [{ color: 'enemy-dmg', label: isCursedVariant ? 'd8' : 'd6', sides: isCursedVariant ? 8 : 6, finalVal: dVal }],
             `Удар ловушки: ${dVal} + ${zone * 2} = ${trapDmg}`,
             'right',
-            `-${trapDmg} HP герою`,
+            `-${trapDmg} HP`,
             'bad'
           );
           state.hp = Math.max(1, state.hp - trapDmg);
@@ -2387,15 +2540,15 @@
           state.gold += halfGold;
           SFX.hurt();
           triggerAnimClass('playerCard', 'player-hit');
-          addLog(`Проверка провалена (${save.sum} vs СЛ ${dc}): сработала ловушка (${trapDmg} урона), но ты успел выхватить ${halfGold} золота.`);
+          addLog(`Ловушка ударила на ${trapDmg} урона, но ты успел выхватить ${halfGold} золота из-под обломков.`);
         }
       });
 
       state.phase = 'room';
       state.currentRoom = {
         type: 'resolved',
-        title: isCursedVariant ? '⛓️ Ларец исследован' : '🗝️ Сундук исследован',
-        desc: 'Содержимое проверено. Выбирай следующий шаг.'
+        title: isCursedVariant ? '⛓️ Ларец опустел' : '🗝️ Сундук открыт',
+        desc: 'Крышка оставлена позади, впереди — новые тропы дола.'
       };
       render();
     }
@@ -2410,18 +2563,20 @@
       const prevRoom = state.room;
       state.room = Math.min(totalRoomsRun, Number(pick.targetRoom) || (state.room + 1));
       const jumpedRooms = Math.max(1, state.room - prevRoom);
+      if (warpCooldownRooms > 0) warpCooldownRooms -= jumpedRooms;
+
       addScorePoints(25 * jumpedRooms);
       state.dodging = false;
       state.blockAmount = 0;
       state.riposteReady = false;
       const zone = getZone();
       const diff = getDiff();
+      state.roomFlavor = pickRoomFlavor();
 
       if (pick.type === 'warp') {
         SFX.warp();
-        state.roomFlavor = pickRoomFlavor(`Варп-разлом (перескочено комнат: ${jumpedRooms})`);
-        showToast(`Варп-скачок: +${jumpedRooms} комнат!`, 'crit', 100, 1900);
-        addLog(`🌀 Ты шагнул в варп-разлом и перескочил через ${jumpedRooms} комнат(ы) вглубь дола.`);
+        showToast('Пространство сдвинулось!', 'crit', 100, 1900);
+        addLog('🌀 Воздух со свистом сомкнулся вокруг тебя — когда пепел осел, пейзаж вокруг уже переменился.');
         if (state.room >= totalRoomsRun) {
           enterCamp();
           return;
@@ -2429,8 +2584,8 @@
         state.phase = 'room';
         state.currentRoom = {
           type: 'resolved',
-          title: '🌀 Выход из варп-разлома',
-          desc: 'Пространство сдвинулось — ты обошёл часть опасного пути. Продолжай движение.'
+          title: '🌀 За гранью разлома',
+          desc: 'В ушах ещё звенит от перенесённого пространства, а впереди уже виднеются иные своды.'
         };
         render();
         return;
@@ -2440,9 +2595,8 @@
         const mb = buildEnemyInstance(MINI_BOSS_TPL, zone);
         beginEncounter(
           [mb],
-          '💀 Мини-босс: Костяной Прелат',
-          'Древний жрец Прах-Ткачей преграждает дальнейший путь. Одолей его, чтобы пробиться к финалу.',
-          pickRoomFlavor('Святилище Костяного Прелата')
+          '💀 Костяной Прелат',
+          'Из-за алтаря поднимается облачённый в почерневшие кости жрец, чьи глазницы тлеют багровым углём.'
         );
         render();
         return;
@@ -2450,21 +2604,20 @@
 
       if (pick.type === 'rest_shrine') {
         state.phase = 'rest';
-        state.roomFlavor = pickRoomFlavor('Походный костёр');
-        rechargeSkillAfterRest('привал у походного костра');
-        showToast('Приём перезаряжен у костра', 'good', 100, 1700);
+        rechargeSkillAfterRest('привал у огня');
+        showToast('Тепло костра вернуло силы', 'good', 100, 1700);
         state.currentRoom = {
           title: '🔥 Походный костёр',
-          desc: 'Тихий привал среди пепла. Классовый приём восстановлен — можно потратить кости хитов и идти дальше.'
+          desc: 'Сухие ветки потрескивают среди золы, позволяя перевести дух и залечить раны.'
         };
-        addLog(`Комната №${state.room}: найден походный костёр.`);
+        addLog(`Комната №${state.room}: найден тёплый костёр.`);
         render();
         return;
       }
 
       const ambushChance = pick.type === 'ambush_path' ? 0.58 : 0.34;
       if (Math.random() < ambushChance) {
-        beginEncounter(spawnEnemyEncounter(zone), null, null, pickRoomFlavor(pick.label));
+        beginEncounter(spawnEnemyEncounter(zone));
         render();
         return;
       }
@@ -2474,67 +2627,63 @@
         state.gold += bonusGold;
         addScorePoints(30);
         SFX.coin();
-        state.roomFlavor = pickRoomFlavor('Тёмная чаща');
-        showToast(`+${bonusGold} золота в чаще`, 'good', 120, 1800);
-        addLog(`В тёмной чаще ты избежал засады и нашёл ${bonusGold} золота среди корней.`);
+        showToast(`+${bonusGold} золота среди корней`, 'good', 120, 1800);
+        addLog(`Среди обугленных корней в чаще блеснуло ${bonusGold} монет.`);
         state.phase = 'room';
-        state.currentRoom = { type: 'resolved', title: '🌲 Тёмная чаща', desc: 'Тропа тиха, но среди обгорелых корней нашлись монеты.' };
+        state.currentRoom = { type: 'resolved', title: '🌲 Тёмная чаща', desc: 'Лишь ветер шелестит в сухих ветвях над тропой.' };
       } else if (pick.type === 'treasure') {
-        state.roomFlavor = pickRoomFlavor('Старый сундук');
         state.phase = 'room';
         state.currentRoom = {
           type: 'chest_offer',
           title: '🗝️ Старый сундук',
-          desc: 'В углу комнаты стоит окованный сундук. Можешь попытать счастья и вскрыть его или скипнуть и идти дальше.'
+          desc: 'В полумраке притаился тяжёлый сундук с потемневшей оковкой.'
         };
-        addLog(`Комната №${state.room}: найден старый сундук.`);
+        addLog(`Комната №${state.room}: в тени замечен старый сундук.`);
       } else if (pick.type === 'shrine') {
-        state.roomFlavor = pickRoomFlavor('Храм Дола');
         state.phase = 'room';
         state.currentRoom = {
           type: 'shrine_offer',
           title: '⛩️ Храм Дола',
-          desc: 'Перед тобой древний храм. У тебя нет ручного выбора дара — храм сам определит благословение или проклятие под твой путь, либо ты можешь скипнуть его.'
+          desc: 'Перед тобой возвышается древний храм с высеченными на плитах ликами.'
         };
-        addLog(`Комната №${state.room}: обнаружен Храм Дола.`);
+        addLog(`Комната №${state.room}: перед путником открылся Храм Дола.`);
       } else {
         const eventRoll = Math.floor(Math.random() * 4);
-        state.roomFlavor = pickRoomFlavor('Знамение Дола');
         if (eventRoll === 0) {
           state.hitDice += 1;
           const g = Math.round(15 * diff.goldMult);
           state.gold += g;
           addScorePoints(40);
           SFX.coin();
-          showToast(`Свиток стойкости: +1 кость HP и +${g} зол.`, 'good', 120, 2000);
-          addLog(`Ты подобрал свиток стойкости: +1 Кость хитов и +${g} золота.`);
+          showToast(`Свиток предков и +${g} золота`, 'good', 120, 2000);
+          addLog(`На каменном выступе сохранён свиток предков и кошель с ${g} золотыми.`);
           state.phase = 'room';
-          state.currentRoom = { type: 'resolved', title: '📜 Свиток стойкости', desc: 'Ты укрепил закалку перед дальнейшими боями.' };
+          state.currentRoom = { type: 'resolved', title: '📜 Свиток предков', desc: 'Старые письмена придают уверенности в каждом шаге.' };
         } else if (eventRoll === 1) {
           state.advantageNext = true;
           addScorePoints(30);
           SFX.heal();
-          showToast('Лунный камень: Преимущество на атаку!', 'crit', 120, 2000);
-          addLog(`Лунный камень наполнил клинок точностью — Преимущество на следующую атаку!`);
+          showToast('Лунный камень отозвался', 'crit', 120, 2000);
+          addLog('Лунный камень в руке тихо загудел, направляя будущий удар в самую уязвимую точку.');
           state.phase = 'room';
-          state.currentRoom = { type: 'resolved', title: '🔮 Лунный камень', desc: 'Камень мягко светится, предвещая точный удар.' };
+          state.currentRoom = { type: 'resolved', title: '🔮 Лунный камень', desc: 'Холодный свет камня ложится на остриё.' };
         } else if (eventRoll === 2) {
           const heal = 8 + zone * 3;
           state.hp = Math.min(state.maxHp, state.hp + heal);
           addScorePoints(25);
           SFX.heal();
-          showToast(`Родник жизни: +${heal} HP`, 'good', 120, 1900);
-          addLog(`Ты напился из родника чистой воды и восстановил ${heal} HP.`);
+          showToast(`Студёный родник (+${heal} HP)`, 'good', 120, 1900);
+          addLog(`Из расщелины пробивается чистый родник, утоляя жажду и боль.`);
           state.phase = 'room';
-          state.currentRoom = { type: 'resolved', title: '💧 Родник жизни', desc: 'Студёная вода смывает усталость и пепел.' };
+          state.currentRoom = { type: 'resolved', title: '💧 Родник среди золы', desc: 'Прозрачная вода кажется здесь настоящим чудом.' };
         } else {
           state.phase = 'room';
           state.currentRoom = {
             type: 'cursed_chest',
             title: '⛓️ Проклятый ларец',
-            desc: 'Ларец окован тёмным железом. Можно рискнуть открыть его или скипнуть и пройти мимо.'
+            desc: 'Тёмные цепи обвивают ларец, от которого веет тяжёлым, тревожным холодом.'
           };
-          addLog(`Комната №${state.room}: найден Проклятый ларец.`);
+          addLog(`Комната №${state.room}: найден закованный в цепи ларец.`);
         }
       }
 
@@ -2545,7 +2694,7 @@
       const outcomeText = resolveAutomaticTemple();
       state.currentRoom = {
         type: 'resolved',
-        title: '⛩️ Храм Дола отозвался',
+        title: '⛩️ Голос храма',
         desc: outcomeText
       };
       render();
@@ -2561,16 +2710,16 @@
     async function spendHitDie() {
       if (isRollingAnim || state.hitDice <= 0 || state.hp >= state.maxHp) return;
       isRollingAnim = true;
-      openOverlayShell('Привал у костра — кость хитов');
-      document.getElementById('leftActionName').textContent = `Бросок кости 1d${state.hitDieSize}`;
-      document.getElementById('rightActionName').textContent = 'Отдых в безопасности';
-      document.getElementById('rightRollLine').textContent = 'Угроз нет';
+      openOverlayShell('Отдых у костра');
+      document.getElementById('leftActionName').textContent = 'Передышка у огня';
+      document.getElementById('rightActionName').textContent = 'Тишина вокруг';
+      document.getElementById('rightRollLine').textContent = 'Никто не потревожит';
 
       SFX.heal();
       state.hitDice -= 1;
-      rechargeSkillAfterRest('отдых у костра');
+      rechargeSkillAfterRest('отдых у огня');
       const rolled = rollDie(state.hitDieSize);
-      const mod = Math.max(1, state.atkMod);
+      const mod = Math.max(1, getEffectiveAtkMod());
       const totalHeal = rolled + mod;
       state.hp = Math.min(state.maxHp, state.hp + totalHeal);
 
@@ -2578,11 +2727,11 @@
         [{ color: 'green', label: `d${state.hitDieSize}`, sides: state.hitDieSize, finalVal: rolled }],
         `1d${state.hitDieSize}(${rolled}) + ${mod} = +${totalHeal} HP`,
         'left',
-        `Здоровье: ${state.hp}/${state.maxHp} • Приём готов`,
+        `Здоровье: ${state.hp}/${state.maxHp}`,
         'good'
       );
 
-      addLog(`Привал: потрачена 1 кость хитов (1d${state.hitDieSize}=${rolled} + ${mod} = +${totalHeal} HP).`);
+      addLog(`У костра удалось восстановить ${totalHeal} HP и вернуть бодрость.`);
       closeOverlayShell();
       isRollingAnim = false;
       render();
@@ -2590,10 +2739,10 @@
 
     function enterCamp() {
       state.phase = 'camp';
-      state.roomFlavor = `Порог Тронного зала (пройдено комнат: ${state.room}): горят последние факелы перед владениями Повелителя Пепла.`;
-      rechargeSkillAfterRest('вход в Лагерь');
+      state.roomFlavor = 'Перед высокими вратами Тронного зала тлеют сторожевые костры последних уцелевших дозорных.';
+      rechargeSkillAfterRest('вход в лагерь');
       addScorePoints(150);
-      addLog(`Достигнут Лагерь перед Повелителем Пепла! Всего пройдено комнат: ${state.room}.`);
+      addLog('Впереди — врата Тронного зала, где вершится судьба Пепельного Дола.');
       render();
       syncMusicState(true);
     }
@@ -2604,30 +2753,30 @@
         state.atkMod += 1;
         state.dmgBonus += 1;
         SFX.coin();
-        showToast('Заточка: +1 Атака, +1 Бонус урона', 'good', 100, 1700);
-        addLog('Куплено точильное масло (-30 зол.): +1 к атаке и +1 к бонусу урона.');
+        showToast('Лезвие наточено', 'good', 100, 1700);
+        addLog('Куплено точильное масло (-30 зол.): сталь поёт чище, удары вернее и тяжелее.');
       } else if (item === 'armor' && state.gold >= 35) {
         state.gold -= 35;
         state.ac += 1;
         state.maxHp += 8;
         state.hp = Math.min(state.maxHp, state.hp + 8);
         SFX.coin();
-        showToast('Броня усилена: +1 КБ, +8 Макс. HP', 'good', 100, 1700);
-        addLog('Усилена броня (-35 зол.): +1 к КБ и +8 к макс. HP.');
+        showToast('Доспех подтянут и укреплён', 'good', 100, 1700);
+        addLog('Пластины доспеха подтянуты (-35 зол.): защита стала крепче.');
       } else if (item === 'potion' && state.gold >= 20) {
         state.gold -= 20;
         state.potions += 1;
         SFX.coin();
-        showToast('+1 Зелье лечения', 'good', 100, 1700);
-        addLog('Куплено зелье исцеления (-20 зол.): +1 зелье.');
+        showToast('+1 Целебная склянка', 'good', 100, 1700);
+        addLog('Приобретена склянка с настоем (-20 зол.).');
       } else if (item === 'rest_full' && state.gold >= 25) {
         state.gold -= 25;
         state.hp = state.maxHp;
         state.hitDice += 1;
-        rechargeSkillAfterRest('полный отдых в Лагере');
+        rechargeSkillAfterRest('полный отдых');
         SFX.heal();
-        showToast('Полный отдых: HP на максимуме, приём готов', 'good', 100, 1700);
-        addLog('Полный отдых у костра (-25 зол.): здоровье восстановлено до максимума, +1 кость хитов, приём готов.');
+        showToast('Силы полностью восстановлены', 'good', 100, 1700);
+        addLog('Долгий сон у костра (-25 зол.) полностью вернул силы перед решающим боем.');
       }
       render();
     }
@@ -2642,10 +2791,11 @@
       state.riposteReady = false;
       state.enemyDisadvantage = false;
       state.surprisedEnemies = false;
-      state.roomFlavor = 'Тронный зал Повелителя Пепла: раскалённая земля дрожит под тяжёлыми шагами владыки.';
+      state.ashHeat = 0;
+      state.roomFlavor = 'Оплавленный камень Тронного зала раскаляется докрасна, когда владыка пепла поднимается с престола.';
       state.phase = 'boss';
-      showToast('Повелитель Пепла пробудился!', 'bad', 120, 2100);
-      addLog(`👑 ФИНАЛ: «Повелитель Пепла» пробудился! (КБ ${boss.ac}, HP ${boss.hp})`);
+      showToast('Повелитель Пепла выступает вперёд!', 'bad', 120, 2100);
+      addLog(`👑 Повелитель Пепла вышел навстречу в пламени и золе.`);
       render();
       syncMusicState(true);
     }
@@ -2659,16 +2809,28 @@
       return { actual: rawDmg, blocked: 0 };
     }
 
+    function tickEnemyCooldowns(actor) {
+      if (!actor.cooldowns) {
+        actor.cooldowns = { armor: 0, siphon: 0, storm: 0 };
+        return;
+      }
+      if (actor.cooldowns.armor > 0) actor.cooldowns.armor -= 1;
+      if (actor.cooldowns.siphon > 0) actor.cooldowns.siphon -= 1;
+      if (actor.cooldowns.storm > 0) actor.cooldowns.storm -= 1;
+    }
+
     async function runEnemiesTurnSequentially() {
       if (!state.enemies.length) return;
+
+      state.ashHeat = Math.min(5, (state.ashHeat || 0) + 1);
 
       if (state.surprisedEnemies) {
         state.surprisedEnemies = false;
         document.getElementById('rightActionName').textContent = 'Застигнуты врасплох';
-        document.getElementById('rightRollLine').textContent = 'Противники пропускают ответный ход';
-        document.getElementById('rightOutcomeLine').textContent = 'Урона герою нет';
+        document.getElementById('rightRollLine').textContent = 'Противники не успевают ответить';
+        document.getElementById('rightOutcomeLine').textContent = 'Урона нет';
         document.getElementById('rightOutcomeLine').className = 'duel-outcome-line good';
-        addLog('⚡ Противники были застигнуты врасплох и не смогли ответить на этом ходу!');
+        addLog('⚡ Противники растерялись от внезапного натиска и не нанесли ответного удара.');
         await new Promise((r) => setTimeout(r, 700));
         return;
       }
@@ -2685,11 +2847,13 @@
       for (const actor of snapshot) {
         if (actor.hp <= 0 || state.hp <= 0) continue;
         actor.turnCount = (actor.turnCount || 0) + 1;
+        tickEnemyCooldowns(actor);
+
         const effectiveAtkMod = Math.max(0, actor.atkMod - (actor.weakenTurns > 0 ? 2 : 0));
         if (actor.weakenTurns > 0) actor.weakenTurns -= 1;
 
         if (!actor.isMiniBoss && !actor.isFinalBoss && !actor.isMimic && actor.canFlee && actor.hp <= Math.ceil(actor.maxHp * 0.35) && Math.random() < 0.42) {
-          document.getElementById('rightActionName').textContent = `${actor.name}: попытка побега`;
+          document.getElementById('rightActionName').textContent = `${actor.name}: отступление`;
           const fleeRoll = rollDie(20);
           const escaped = fleeRoll + 2 >= 11;
           await rollSingleAnimatedD20({
@@ -2698,7 +2862,7 @@
             isCritHighlight: false,
             finalNumber: fleeRoll,
             displayText: `1d20(${fleeRoll}) + 2 = ${fleeRoll + 2} vs СЛ 11`,
-            outcomeText: escaped ? `${actor.name} сбежал!` : `${actor.name} остался в бою`,
+            outcomeText: escaped ? `${actor.name} скрылся в дыму!` : `${actor.name} не отступил`,
             outcomeTone: escaped ? 'good' : 'bad',
             targetPanel: 'right',
             durationMs: 950
@@ -2707,15 +2871,16 @@
             const idx = state.enemies.indexOf(actor);
             if (idx !== -1) state.enemies.splice(idx, 1);
             if (state.selectedEnemyIdx >= state.enemies.length) state.selectedEnemyIdx = Math.max(0, state.enemies.length - 1);
-            addLog(`💨 «${actor.name}» испугался и сбежал с поля боя!`);
+            addLog(`💨 «${actor.name}» в страхе отступил в пепельный туман.`);
           }
           continue;
         }
 
-        if (actor.isFinalBoss && actor.turnCount % 3 === 0) {
-          document.getElementById('rightActionName').textContent = `${actor.name}: Пепельный шторм`;
+        if (actor.isFinalBoss && actor.cooldowns.storm <= 0 && actor.turnCount >= 3 && actor.turnCount % 3 === 0) {
+          actor.cooldowns.storm = 3;
+          document.getElementById('rightActionName').textContent = `${actor.name}: Пепельный шторм (КД 3х)`;
           const dc = Math.max(12, 14 + diff.dcOffset);
-          const mod = Math.floor(state.atkMod / 2);
+          const mod = Math.floor(getEffectiveAtkMod() / 2);
           const save = savingThrow(dc, mod);
           await rollSingleAnimatedD20({
             fromSide: 'right',
@@ -2725,7 +2890,7 @@
             strikeCalloutKind: 'miss',
             finalNumber: save.raw,
             displayText: `Спасбросок 1d20(${save.raw})+${mod}=${save.sum} vs СЛ ${dc}`,
-            outcomeText: save.ok ? 'Половинный урон от шторма' : 'Полный урон от шторма!',
+            outcomeText: save.ok ? 'Часть жара удалось отвести' : 'Огненный вихрь обжёг в полную силу!',
             outcomeTone: 'bad',
             targetPanel: 'right',
             durationMs: 1000
@@ -2740,32 +2905,45 @@
             [{ color: 'enemy-dmg', label: `d${actor.dmgDice}`, sides: actor.dmgDice, finalVal: dVal }],
             `Шторм: d${actor.dmgDice}(${dVal}) + ${actor.dmgBonus + 2}${save.ok ? ' (пополам)' : ''} = ${actual} урона`,
             'right',
-            blocked > 0 ? `-${actual} HP (блок −${blocked})` : `-${actual} HP герою`,
+            blocked > 0 ? `-${actual} HP (блок −${blocked})` : `-${actual} HP`,
             'bad'
           );
 
           state.hp -= actual;
           SFX.hurt();
           triggerAnimClass('playerCard', 'player-hit');
-          addLog(`🔥 «Повелитель Пепла» обрушил Пепельный шторм! Спасбросок ${save.sum} vs СЛ ${dc} → ${actual} урона${blocked > 0 ? ` (блок −${blocked})` : ''}.`);
+          addLog(`🔥 Пепельный шторм обрушился на зал, причинив ${actual} урона${blocked > 0 ? ` (заслон смягчил на ${blocked})` : ''}.`);
           continue;
         }
 
         if (!actor.isFinalBoss && Math.random() < 0.34) {
-          if (actor.spell === 'stone_hide' || actor.spell === 'bone_ward') {
-            document.getElementById('rightActionName').textContent = `${actor.name}: Защитные чары`;
-            document.getElementById('rightRollLine').textContent = 'Укрепление брони';
-            document.getElementById('rightOutcomeLine').textContent = `${actor.name}: КБ +1`;
-            document.getElementById('rightOutcomeLine').className = 'duel-outcome-line bad';
-            actor.ac += 1;
-            SFX.hit();
-            addLog(`🛡️ «${actor.name}» наложил защитные чары: КБ вырос на +1 (теперь ${actor.ac}).`);
+          if ((actor.spell === 'stone_hide' || actor.spell === 'bone_ward') && actor.cooldowns.armor <= 0) {
+            actor.cooldowns.armor = 3;
+            document.getElementById('rightActionName').textContent = `${actor.name}: Каменный покров (КД 3х)`;
+            if (actor.armorBuffStacks < actor.maxArmorBuffStacks) {
+              actor.armorBuffStacks += 1;
+              actor.ac = actor.baseAc + actor.armorBuffStacks;
+              document.getElementById('rightRollLine').textContent = `Панцирь твердеет (${actor.armorBuffStacks}/${actor.maxArmorBuffStacks})`;
+              document.getElementById('rightOutcomeLine').textContent = `${actor.name}: КБ ${actor.ac} (КД 3х)`;
+              document.getElementById('rightOutcomeLine').className = 'duel-outcome-line bad';
+              SFX.hit();
+              addLog(`🛡️ На коже «${actor.name}» уплотнился панцирь (КБ ${actor.ac}, перезарядка 3 хода).`);
+            } else {
+              const wardHeal = 3;
+              actor.hp = Math.min(actor.maxHp, actor.hp + wardHeal);
+              document.getElementById('rightRollLine').textContent = `Панцирь на пределе (${actor.armorBuffStacks}/${actor.maxArmorBuffStacks})`;
+              document.getElementById('rightOutcomeLine').textContent = `${actor.name} восстановил ${wardHeal} HP (КД 3х)`;
+              document.getElementById('rightOutcomeLine').className = 'duel-outcome-line bad';
+              SFX.hit();
+              addLog(`🛡️ Панцирь «${actor.name}» уже на пределе (КБ ${actor.ac}) — камень залечил ${wardHeal} HP (КД 3 хода).`);
+            }
             await new Promise((r) => setTimeout(r, 700));
             continue;
           }
 
-          if (actor.spell === 'life_siphon') {
-            document.getElementById('rightActionName').textContent = `${actor.name}: Вытягивание жизни`;
+          if (actor.spell === 'life_siphon' && actor.cooldowns.siphon <= 0) {
+            actor.cooldowns.siphon = 3;
+            document.getElementById('rightActionName').textContent = `${actor.name}: Вытягивание жизни (КД 3х)`;
             const dVal = rollDie(6);
             const rawDrain = Math.max(2, Math.round((dVal + Math.floor(actor.dmgBonus / 2) + 1) * diff.enemyDmgMult));
             const { actual: drain, blocked } = applyBlockedDamage(rawDrain);
@@ -2775,7 +2953,7 @@
               [{ color: 'enemy-dmg', label: 'd6', sides: 6, finalVal: dVal }],
               `Жнец: d6(${dVal}) + ${Math.floor(actor.dmgBonus / 2) + 1} → ${drain} урона`,
               'right',
-              `-${drain} HP герою${blocked > 0 ? ` (блок −${blocked})` : ''}, +${healAmt} HP врагу`,
+              `-${drain} HP${blocked > 0 ? ` (блок −${blocked})` : ''}, враг восстановил ${healAmt} HP`,
               'bad'
             );
 
@@ -2783,13 +2961,13 @@
             actor.hp = Math.min(actor.maxHp, actor.hp + healAmt);
             SFX.hurt();
             triggerAnimClass('playerCard', 'player-hit');
-            addLog(`🧛 «${actor.name}» применил Вытягивание жизни: ${drain} урона герою${blocked > 0 ? ` (блок −${blocked})` : ''}, +${healAmt} HP врагу.`);
+            addLog(`🧛 «${actor.name}» вытянул ${drain} сил и залечил раны на ${healAmt} HP (перезарядка 3 хода).`);
             continue;
           }
         }
 
-        document.getElementById('rightActionName').textContent = `${actor.name}: Атака`;
-        const r = rollD20(useDisadv ? 'disadvantage' : 'normal');
+        document.getElementById('rightActionName').textContent = `${actor.name}: Выпад`;
+        const r = rollNaturalEnemyD20(actor, useDisadv);
         const totalHit = r.raw + effectiveAtkMod;
         const isCrit = r.raw === 20;
         const isMiss = r.raw === 1 || (!isCrit && totalHit < state.ac);
@@ -2803,7 +2981,7 @@
           finalNumber: r.raw,
           secondaryNumber: r.isTwoDice ? r.other : null,
           displayText: `${r.detail} + ${effectiveAtkMod} = ${totalHit} vs КБ ${state.ac}`,
-          outcomeText: isMiss ? 'Промах врага!' : isCrit ? 'КРИТ ВРАГА!' : 'Попадание врага!',
+          outcomeText: isMiss ? 'Удар прошёл мимо!' : isCrit ? 'Сокрушительный удар врага!' : 'Враг задел тебя!',
           outcomeTone: isMiss ? 'good' : 'bad',
           targetPanel: 'right',
           durationMs: 1000
@@ -2818,13 +2996,13 @@
               [{ color: 'dmg', label: 'd6', sides: 6, finalVal: ripDie }],
               `Контрудар: d6(${ripDie}) + ${Math.max(1, getDamageBonus())} = ${ripDmg}`,
               'left',
-              `Контрудар нанёс ${ripDmg} урона «${actor.name}»!`,
+              `Ответный выпад нанёс ${ripDmg} урона`,
               'good'
             );
             actor.hp -= ripDmg;
-            addLog(`⚡ «${actor.name}» промахнулся и получил контрудар на ${ripDmg} урона!`);
+            addLog(`⚡ Ты ушёл от выпада «${actor.name}» и тут же нанёс контрудар на ${ripDmg} урона.`);
           } else {
-            addLog(`«${actor.name}» промахнулся (${r.detail} + ${effectiveAtkMod} vs КБ ${state.ac}).`);
+            addLog(`«${actor.name}» промахнулся, не сумев пробить оборону.`);
           }
         } else {
           const mult = isCrit ? 2 : 1;
@@ -2842,36 +3020,42 @@
             diceSpecs,
             `Урон врага: ${sumDice} + ${actor.dmgBonus} = ${rawDmg}${blocked > 0 ? ` (блок −${blocked} → ${dmg})` : ''}`,
             'right',
-            `-${dmg} HP герою`,
+            `-${dmg} HP`,
             'bad'
           );
 
           state.hp -= dmg;
           SFX.hurt();
           triggerAnimClass('playerCard', 'player-hit');
-          addLog(`${isCrit ? '💀 КРИТ ВРАГА! ' : ''}«${actor.name}» наносит ${dmg} урона (${r.detail} + ${effectiveAtkMod} vs КБ ${state.ac})${blocked > 0 ? ` [блок −${blocked}]` : ''}.`);
+          addLog(`${isCrit ? '💀 Тяжёлый удар врага! ' : ''}«${actor.name}» наносит ${dmg} урона${blocked > 0 ? ` (заслон погасил ${blocked})` : ''}.`);
         }
       }
     }
 
     function cleanupDefeatedEnemies() {
       const survivors = [];
+      let defeatedAny = false;
       for (const e of state.enemies) {
         if (e.hp <= 0) {
+          defeatedAny = true;
+          state.killStreak = (state.killStreak || 0) + 1;
           state.gold += e.gold;
           addScorePoints(e.gold * 2 + (e.isFinalBoss ? 500 : e.isMiniBoss ? 220 : 40));
-          addLog(`🏆 «${e.name}» повержен! Получено +${e.gold} золота.`);
+          addLog(`🏆 «${e.name}» повержен в прах (+${e.gold} золота).`);
           grantXp(e.xp || 20);
           if (e.isFinalBoss) {
             state.won = true;
             state.phase = 'end';
-            showToast(`Повелитель Пепла повержен! Счёт: ${getScore()}`, 'crit', 120, 2500);
+            showToast(`Повелитель Пепла пал! Счёт: ${getScore()}`, 'crit', 120, 2500);
             return true;
           }
           SFX.coin();
         } else {
           survivors.push(e);
         }
+      }
+      if (!defeatedAny && state.enemies.length > 0) {
+        state.killStreak = 0;
       }
       state.enemies = survivors;
       if (state.selectedEnemyIdx >= state.enemies.length) {
@@ -2893,7 +3077,7 @@
         state.enemies = [];
         state.won = false;
         state.phase = 'end';
-        addLog(`💀 Твоё здоровье упало до 0. Итоговый счёт: ${getScore()}.`);
+        addLog(`💀 Пламя жизни угасло на пепельном камне. Итоговый счёт: ${getScore()}.`);
         return true;
       }
       return false;
@@ -2903,14 +3087,16 @@
       const target = getActiveEnemy();
       if (isRollingAnim || !state.skillReady || !target) return;
       state.skillReady = false;
+      const effAtk = getEffectiveAtkMod();
 
       if (state.classKey === 'fighter') {
         state.advantageNext = true;
         state.sneakBonusDice = 1;
         target.weakenTurns = Math.max(target.weakenTurns || 0, 1);
+        target.ac = Math.max(9, target.ac - 1);
         SFX.heal();
-        showToast('Сокрушающий взмах: 2d20 + 1d6 и ослабление цели', 'good', 100, 1800);
-        addLog(`Приём «Сокрушающий взмах»: следующая атака с Преимуществом + 1d6 урона, а «${target.name}» получит −2 к атаке.`);
+        showToast('Клинок налит тяжестью, броня врага треснула', 'good', 100, 1800);
+        addLog(`Сокрушающий взмах: удар выверен, «${target.name}» сбит с ритма, а его защита просела (КБ ${target.ac}).`);
         render();
         return;
       }
@@ -2918,15 +3104,16 @@
       if (state.classKey === 'rogue') {
         isRollingAnim = true;
         openOverlayShell(`Двойной выпад по «${target.name}»`);
-        document.getElementById('leftActionName').textContent = `Атака 1 по «${target.name}»`;
+        document.getElementById('leftActionName').textContent = `Первый выпад по «${target.name}»`;
         document.getElementById('rightActionName').textContent = `«${target.name}» (КБ ${target.ac})`;
 
         for (let strike = 1; strike <= 2; strike++) {
           if (target.hp <= 0) break;
-          document.getElementById('leftActionName').textContent = `Удар ${strike}/2 по «${target.name}»`;
-          const hit = rollD20('advantage');
+          document.getElementById('leftActionName').textContent = `Выпад ${strike}/2 по «${target.name}»`;
+          const hit = rollKarmaAwarePlayerD20('advantage', true);
           const crit = hit.raw === 20 || (hit.raw >= state.critRange && hit.raw !== 1);
-          const miss = hit.raw === 1 || (!crit && hit.raw + state.atkMod < target.ac);
+          const miss = hit.raw === 1 || (!crit && hit.raw + effAtk < target.ac);
+          recordPlayerAttackOutcome(hit.raw, !miss);
 
           await rollSingleAnimatedD20({
             fromSide: 'left',
@@ -2936,8 +3123,8 @@
             strikeCalloutKind: miss ? 'miss' : crit ? 'crit' : 'hit',
             finalNumber: hit.raw,
             secondaryNumber: hit.isTwoDice ? hit.other : null,
-            displayText: `${hit.detail} + ${state.atkMod} = ${hit.raw + state.atkMod} vs КБ ${target.ac}`,
-            outcomeText: miss ? 'Промах!' : crit ? 'КРИТ!' : 'Попадание!',
+            displayText: `${hit.detail} + ${effAtk} = ${hit.raw + effAtk} vs КБ ${target.ac}`,
+            outcomeText: miss ? 'Клинок скользнул мимо' : crit ? 'Точный удар в уязвимое место!' : 'Удар достиг цели!',
             outcomeTone: miss ? 'bad' : 'good',
             targetPanel: 'left',
             durationMs: 950
@@ -2958,16 +3145,16 @@
             const dmg = sum + flat;
             await rollBottomDamageDice(
               specs,
-              `Удар ${strike}: ${sum} + ${flat} = ${dmg} урона`,
+              `Выпад ${strike}: ${sum} + ${flat} = ${dmg} урона`,
               'left',
               `-${dmg} HP «${target.name}»`,
               'good'
             );
             target.hp -= dmg;
             triggerAnimClass(`enemyAvatar_${state.selectedEnemyIdx}`, 'enemy-hit');
-            addLog(`🗡️ Удар ${strike}/2 по «${target.name}»: ${dmg} урона.`);
+            addLog(`🗡️ Выпад ${strike}/2 по «${target.name}» причинил ${dmg} урона.`);
           } else {
-            addLog(`🗡️ Удар ${strike}/2 по «${target.name}» — промах.`);
+            addLog(`🗡️ Выпад ${strike}/2 по «${target.name}» пришёлся впустую.`);
           }
         }
 
@@ -2988,9 +3175,9 @@
 
       if (state.classKey === 'mage') {
         isRollingAnim = true;
-        openOverlayShell(`🔥 Фаербол по всем врагам (${state.enemies.length})`);
-        document.getElementById('leftActionName').textContent = 'Фаербол по всем противникам';
-        document.getElementById('rightActionName').textContent = 'Огненный взрыв';
+        openOverlayShell('🔥 Огненный вихрь');
+        document.getElementById('leftActionName').textContent = 'Волна пламени по врагам';
+        document.getElementById('rightActionName').textContent = 'Жар и искры';
         showStrikeCallout('ПОПАДАНИЕ!', 'hit', 900);
 
         const bonus = getDamageBonus();
@@ -3012,13 +3199,13 @@
 
         await rollBottomDamageDice(
           allFireDice,
-          `Фаербол (2d6+${bonus} каждому): ${logs.join(', ')}`,
+          `Пламя (2d6+${bonus} каждому): ${logs.join(', ')}`,
           'left',
-          'Всем врагам — Помеха!',
+          'Враги ослеплены дымом',
           'good'
         );
 
-        addLog(`🔥 «Фаербол» накрыл всех врагов (${logs.join(', ')}) и наложил Помеху!`);
+        addLog(`🔥 Волна пламени охватила противников (${logs.join(', ')}) и сбила их натиск.`);
 
         if (cleanupDefeatedEnemies()) {
           closeOverlayShell();
@@ -3044,12 +3231,12 @@
       state.riposteReady = true;
       const blk = state.blockAmount;
 
-      openOverlayShell('Стойка блока, уклонения и контрудара');
-      document.getElementById('leftActionName').textContent = `Блок −${blk} + Уклон + Контрудар`;
-      document.getElementById('leftRollLine').textContent = `КБ ${state.ac} • Враги с Помехой`;
-      document.getElementById('leftOutcomeLine').textContent = `Заблокирует до ${blk} урона, контрудар при промахе`;
+      openOverlayShell('Глухая оборона и ответный выпад');
+      document.getElementById('leftActionName').textContent = `Заслон −${blk} + Уклон + Ответ`;
+      document.getElementById('leftRollLine').textContent = `Стойка готова встретить натиск`;
+      document.getElementById('leftOutcomeLine').textContent = `Стойка примет на себя до ${blk} урона`;
       document.getElementById('leftOutcomeLine').className = 'duel-outcome-line good';
-      addLog(`🛡️ Стойка защиты: враги с Помехой, блок ${blk} урона, готов контрудар.`);
+      addLog(`🛡️ Ты встал в глухую оборону, готовясь отразить удар и ответить.`);
 
       await new Promise((r) => setTimeout(r, 650));
       await runEnemiesTurnSequentially();
@@ -3071,9 +3258,9 @@
       state.hp = Math.min(state.maxHp, state.hp + heal);
       SFX.heal();
 
-      openOverlayShell('Зелье исцеления (2d6 + бонус)');
-      document.getElementById('leftActionName').textContent = 'Выпить зелье исцеления';
-      document.getElementById('rightActionName').textContent = 'Ход противников';
+      openOverlayShell('Целебный настой');
+      document.getElementById('leftActionName').textContent = 'Глоток из склянки';
+      document.getElementById('rightActionName').textContent = 'Натиск врагов';
 
       await rollBottomDamageDice(
         [
@@ -3082,11 +3269,11 @@
         ],
         `2d6(${h1} + ${h2}) + ${healMod} = +${heal} HP`,
         'left',
-        `Здоровье героя: ${state.hp}/${state.maxHp}`,
+        `Здоровье: ${state.hp}/${state.maxHp}`,
         'good'
       );
 
-      addLog(`🧪 Выпито зелье: 2d6(${h1}+${h2}) + ${healMod} = +${heal} HP.`);
+      addLog(`🧪 Тепло настоя разлилось по жилам, вернув ${heal} HP.`);
       await runEnemiesTurnSequentially();
       checkPlayerDeath();
       closeOverlayShell();
@@ -3105,17 +3292,19 @@
       state.advantageNext = false;
       state.disadvantageNext = false;
 
-      const roll = rollD20(mode);
+      const effAtk = getEffectiveAtkMod();
+      const roll = rollKarmaAwarePlayerD20(mode, true);
       const isNat20 = roll.raw === 20;
       const isNat1 = roll.raw === 1;
       const isCrit = isNat20 || (roll.raw >= state.critRange && !isNat1);
-      const totalToHit = roll.raw + state.atkMod;
+      const totalToHit = roll.raw + effAtk;
       const bonusDiceCount = state.sneakBonusDice;
       state.sneakBonusDice = 0;
       const missed = isNat1 || (!isCrit && totalToHit < target.ac);
+      recordPlayerAttackOutcome(roll.raw, !missed);
 
-      openOverlayShell(`Атака по «${target.name}» (КБ ${target.ac})`);
-      document.getElementById('leftActionName').textContent = `Атака по «${target.name}»`;
+      openOverlayShell(`Выпад по «${target.name}»`);
+      document.getElementById('leftActionName').textContent = `Удар по «${target.name}»`;
       document.getElementById('rightActionName').textContent = `Защита «${target.name}» (КБ ${target.ac})`;
 
       await rollSingleAnimatedD20({
@@ -3126,15 +3315,15 @@
         strikeCalloutKind: missed ? 'miss' : isCrit ? 'crit' : 'hit',
         finalNumber: roll.raw,
         secondaryNumber: roll.isTwoDice ? roll.other : null,
-        displayText: `${roll.detail} + ${state.atkMod} = ${totalToHit} vs КБ ${target.ac}`,
-        outcomeText: missed ? 'Промах!' : isCrit ? '💥 КРИТИЧЕСКОЕ ПОПАДАНИЕ!' : 'Попадание! Бросаем урон...',
+        displayText: `${roll.detail} + ${effAtk} = ${totalToHit} vs КБ ${target.ac}`,
+        outcomeText: missed ? 'Удар не нашёл бреши!' : isCrit ? '💥 Сокрушительный удар!' : 'Клинок вошёл в цель!',
         outcomeTone: missed ? 'bad' : 'good',
         targetPanel: 'left',
         durationMs: 1100
       });
 
       if (missed) {
-        addLog(`Промах по «${target.name}» (${roll.detail} + ${state.atkMod} = ${totalToHit} vs КБ ${target.ac}).`);
+        addLog(`Удар по «${target.name}» пришёлся мимо цели.`);
       } else {
         const mult = isCrit ? 2 : 1;
         const dmgDiceSpecs = [];
@@ -3177,7 +3366,7 @@
         target.hp -= dmg;
         addScorePoints(dmg * 3 + (isCrit ? 35 : 10));
         triggerAnimClass(`enemyAvatar_${state.selectedEnemyIdx}`, 'enemy-hit');
-        addLog(`${isCrit ? '💥 КРИТ! ' : '⚔️ Попадание! '} ${roll.detail} + ${state.atkMod} = ${totalToHit} → ${dmg} урона по «${target.name}».`);
+        addLog(`${isCrit ? '💥 Сокрушительный удар! ' : '⚔️ Удар по «' + target.name + '» '}причинил ${dmg} урона.`);
       }
 
       if (cleanupDefeatedEnemies()) {
@@ -3196,8 +3385,10 @@
 
     function restartToClassSelect() {
       SFX.click();
+      oneShotPlayedKey = null;
       totalRoomsRun = rollRandomDungeonLength();
       miniBossRoomRun = Math.max(5, Math.min(totalRoomsRun - 3, Math.round(totalRoomsRun * 0.5)));
+      warpCooldownRooms = 2;
       state.phase = 'select_class';
       state.classKey = null;
       state.room = 0;
@@ -3206,21 +3397,24 @@
       state.xpToNext = 50;
       state.pendingLevelUps = 0;
       state.rawScore = 0;
+      state.ashHeat = 0;
+      state.killStreak = 0;
+      state.recentPlayerD20 = [];
+      state.playerMissStreak = 0;
       state.roomFlavor = '';
       state.enemies = [];
       state.won = false;
-      state.log = ['Выбери сложность и героя, чтобы начать новый поход. Длина пути скрыта в пепле.'];
+      state.log = ['Выбери сложность и героя, чтобы ступить за черту Пепельного Дола.'];
       render();
       syncMusicState(true);
     }
 
-    // Эмуляция боёв и прокачки для проверки кривой баланса (без перекача в 2 удара по боссу)
     function simulateBalanceRun(runs = 20, diffKey = 'adventurer') {
       const diff = DIFFICULTIES[diffKey] || DIFFICULTIES.adventurer;
       let totalBossTurns = 0;
       let wins = 0;
       for (let r = 0; r < runs; r++) {
-        let atkMod = 6;
+        let atkMod = 7;
         let dmgDice = 8;
         let dmgBonus = 3;
         let hp = 72;
@@ -3264,6 +3458,15 @@
       document.getElementById('lvlXpLabel').textContent = `Ур. ${state.level} • Опыт: ${state.xp}/${state.xpToNext} XP`;
     }
 
+    function getEnemyCooldownLabel(enemy) {
+      if (!enemy.cooldowns) return '';
+      const cdParts = [];
+      if (enemy.cooldowns.armor > 0) cdParts.push(`покров КД ${enemy.cooldowns.armor}х`);
+      if (enemy.cooldowns.siphon > 0) cdParts.push(`жнец КД ${enemy.cooldowns.siphon}х`);
+      if (enemy.cooldowns.storm > 0) cdParts.push(`шторм КД ${enemy.cooldowns.storm}х`);
+      return cdParts.length ? ` • ${cdParts.join(', ')}` : '';
+    }
+
     function renderEnemiesList(container) {
       if (!state.enemies.length) {
         container.style.display = 'none';
@@ -3277,11 +3480,13 @@
         const ratio = enemy.maxHp > 0 ? Math.max(0, Math.min(100, (curHp / enemy.maxHp) * 100)) : 0;
         const selected = idx === state.selectedEnemyIdx;
         const tags = [];
+        if (enemy.armorBuffStacks > 0) tags.push(`броня +${enemy.armorBuffStacks}/${enemy.maxArmorBuffStacks}`);
         if (enemy.weakenTurns > 0) tags.push('ослаблен');
         if (enemy.isMimic) tags.push('мимик');
         if (enemy.isMiniBoss) tags.push('мини-босс');
         if (enemy.isFinalBoss) tags.push(`босс • ход ${enemy.turnCount || 0}`);
         if (enemy.canFlee) tags.push('может сбежать');
+        const cdText = getEnemyCooldownLabel(enemy);
         return `
           <div class="enemy-box ${selected ? 'target-selected' : ''}" onclick="selectEnemyTarget(${idx})">
             <div class="enemy-avatar-wrap" id="enemyAvatar_${idx}">${getEnemySvg(enemy)}</div>
@@ -3293,7 +3498,7 @@
               <div class="enemy-hp-track">
                 <div class="enemy-hp-fill" style="width:${ratio}%"></div>
               </div>
-              <div class="enemy-stats-line">КБ: ${enemy.ac} • Атака: +${enemy.atkMod} (d${enemy.dmgDice}+${enemy.dmgBonus}) • ${enemy.xp} XP${tags.length ? ` • ${tags.join(', ')}` : ''}</div>
+              <div class="enemy-stats-line">КБ: ${enemy.ac} • Атака: +${enemy.atkMod} (d${enemy.dmgDice}+${enemy.dmgBonus}) • ${enemy.xp} XP${tags.length ? ` • ${tags.join(', ')}` : ''}${cdText}</div>
             </div>
             <span class="target-pill">${selected ? '🎯 Цель' : 'Выбрать'}</span>
           </div>
@@ -3306,34 +3511,41 @@
       syncMusicState();
       const zone = getZone();
       const diff = getDiff();
+      const effAtk = getEffectiveAtkMod();
 
       document.getElementById('diffBadge').textContent = `Сложность: ${diff.short} (×${diff.scoreMult})`;
       document.getElementById('zoneBadge').textContent = `Акт ${zone}/3`;
       document.getElementById('roomBadge').textContent = state.phase === 'end' || state.phase === 'camp'
-        ? `Комната ${state.room}/${totalRoomsRun}`
-        : `Комната №${state.room}`;
+        ? `Этап ${state.room}/${totalRoomsRun}`
+        : state.room > 0 ? `Этап ${state.room}` : 'Порог';
       document.getElementById('scoreBadge').textContent = `Очки: ${getScore()}`;
-      document.getElementById('loreBox').innerHTML = `<strong>Хроника Пепельного Дола:</strong> ${STORY_ACTS[zone]}`;
+      document.getElementById('loreBox').textContent = STORY_ACTS[zone];
 
       updatePlayerHpBar();
 
       document.getElementById('acVal').textContent = state.ac;
       const totalDmgBonus = getDamageBonus();
-      document.getElementById('atkVal').textContent = `+${state.atkMod} (+${totalDmgBonus} ур.)`;
+      document.getElementById('atkVal').textContent = `+${effAtk} (+${totalDmgBonus} ур.)`;
       document.getElementById('goldVal').textContent = state.gold;
       document.getElementById('potVal').textContent = state.potions;
       document.getElementById('hdVal').textContent = `${state.hitDice}d${state.hitDieSize}`;
 
       const c = state.classKey ? CLASSES[state.classKey] : null;
-      document.getElementById('classLabel').textContent = c ? `Класс: ${c.name} (Ур. ${state.level}, урон 1d${state.dmgDice}+${totalDmgBonus})` : 'Класс: не выбран';
+      document.getElementById('classLabel').textContent = c ? `${c.name} • Ур. ${state.level}` : 'Странник не избран';
 
       const effects = [];
-      if (state.surprisedEnemies && state.enemies.length) effects.push(`<span class="pill-effect">⚡ Враг врасплох</span>`);
+      if (state.enemies.length && state.ashHeat > 0) {
+        effects.push(`<span class="pill-effect heat">🔥 Жар ${state.ashHeat}/5</span>`);
+      }
+      if (state.killStreak >= 2) {
+        effects.push(`<span class="pill-effect">⚡ Серия ×${state.killStreak}</span>`);
+      }
+      if (state.surprisedEnemies && state.enemies.length) effects.push(`<span class="pill-effect">⚡ Врасплох</span>`);
       if (state.skillReady && c) effects.push(`<span class="pill-effect">✨ Приём готов</span>`);
-      if (state.advantageNext) effects.push(`<span class="pill-effect">🎲 Преимущество (2d20)</span>`);
-      if (state.disadvantageNext) effects.push(`<span class="pill-effect warn">🎲 Помеха (2d20)</span>`);
-      if (state.dodging || state.blockAmount > 0) effects.push(`<span class="pill-effect">🛡️ Блок −${state.blockAmount} + Уклон</span>`);
-      if (state.enemyDisadvantage) effects.push(`<span class="pill-effect warn">💫 Враг с помехой</span>`);
+      if (state.advantageNext) effects.push(`<span class="pill-effect">🎲 Преимущество</span>`);
+      if (state.disadvantageNext) effects.push(`<span class="pill-effect warn">🎲 Помеха</span>`);
+      if (state.dodging || state.blockAmount > 0) effects.push(`<span class="pill-effect">🛡️ Заслон −${state.blockAmount}</span>`);
+      if (state.enemyDisadvantage) effects.push(`<span class="pill-effect warn">💫 Враг ослаблен</span>`);
       document.getElementById('effectsBox').innerHTML = effects.join(' ');
 
       const titleEl = document.getElementById('sceneTitle');
@@ -3358,11 +3570,11 @@
 
       if (state.phase === 'select_class') {
         titleEl.textContent = 'Выбор сложности и героя';
-        descEl.textContent = 'Выбери сложность (множитель очков и степень кошмарности музыки) и героя. Количество комнат в походе скрыто до старта.';
+        descEl.textContent = 'Над долиной сгущается зола. Выбери тяжесть пути и того, кто пойдёт сквозь пепел.';
 
         const diffTitle = document.createElement('div');
         diffTitle.className = 'section-sub';
-        diffTitle.textContent = '1. Уровень сложности';
+        diffTitle.textContent = '1. Тяжесть пути';
         extraBox.appendChild(diffTitle);
 
         const diffGrid = document.createElement('div');
@@ -3378,7 +3590,7 @@
 
         const classTitle = document.createElement('div');
         classTitle.className = 'section-sub';
-        classTitle.textContent = '2. Герой';
+        classTitle.textContent = '2. Странник';
         extraBox.appendChild(classTitle);
 
         const grid = document.createElement('div');
@@ -3394,9 +3606,8 @@
         });
         extraBox.appendChild(grid);
       } else if (state.phase === 'choose_path') {
-        const nextRoom = state.room + 1;
-        titleEl.textContent = `Выбор пути — Комната №${nextRoom}`;
-        descEl.textContent = 'Куда свернёшь дальше? Число оставшихся комнат скрыто в пепле дола.';
+        titleEl.textContent = 'Развилка в пепле';
+        descEl.textContent = 'Тропы расходятся в густом тумане — куда направить шаги дальше?';
 
         state.choices.forEach((ch, idx) => {
           const btn = document.createElement('button');
@@ -3412,13 +3623,13 @@
 
         const restBtn = document.createElement('button');
         restBtn.className = 'ok';
-        restBtn.textContent = `🎲 Бросить кость HP (${state.hitDice} осталось)`;
+        restBtn.textContent = `🎲 Передохнуть (${state.hitDice})`;
         restBtn.disabled = state.hitDice <= 0 || state.hp >= state.maxHp;
         restBtn.onclick = spendHitDie;
 
         const nextBtn = document.createElement('button');
         nextBtn.className = 'primary';
-        nextBtn.textContent = '➡️ Продолжить путь';
+        nextBtn.textContent = '➡️ Выступить дальше';
         nextBtn.onclick = () => {
           SFX.click();
           rechargeSkillAfterRest('отдых у костра');
@@ -3437,40 +3648,40 @@
         } else if (state.currentRoom.type === 'shrine_offer') {
           const enterTempleBtn = document.createElement('button');
           enterTempleBtn.className = 'primary';
-          enterTempleBtn.textContent = '⛩️ Войти в храм (судьба алтаря)';
+          enterTempleBtn.textContent = '⛩️ Ступить к алтарю';
           enterTempleBtn.onclick = activateTemple;
 
           const skipTempleBtn = document.createElement('button');
-          skipTempleBtn.textContent = '⏭️ Скипнуть храм';
-          skipTempleBtn.onclick = () => skipCurrentFeature(`Ты решил скипнуть Храм Дола в комнате №${state.room} и пошёл дальше.`);
+          skipTempleBtn.textContent = '➡️ Пройти мимо';
+          skipTempleBtn.onclick = () => skipCurrentFeature('Ты прошёл мимо храма, не тревожа его древних камней.');
 
           actionsBox.append(enterTempleBtn, skipTempleBtn);
         } else if (state.currentRoom.type === 'chest_offer') {
           const openBtn = document.createElement('button');
           openBtn.className = 'gold-btn';
-          openBtn.textContent = '🗝️ Вскрыть сундук';
+          openBtn.textContent = '🗝️ Приподнять крышку';
           openBtn.onclick = () => openChestInteractive(false);
 
           const skipBtn = document.createElement('button');
-          skipBtn.textContent = '⏭️ Скипнуть сундук';
-          skipBtn.onclick = () => skipCurrentFeature(`Ты скипнул сундук в комнате №${state.room}, не став испытывать судьбу.`);
+          skipBtn.textContent = '➡️ Оставить в тени';
+          skipBtn.onclick = () => skipCurrentFeature('Ты оставил сундук нетронутым и пошёл своей дорогой.');
 
           actionsBox.append(openBtn, skipBtn);
         } else if (state.currentRoom.type === 'cursed_chest') {
           const openBtn = document.createElement('button');
           openBtn.className = 'gold-btn';
-          openBtn.textContent = '⛓️ Вскрыть ларец (Спасбросок)';
+          openBtn.textContent = '⛓️ Разорвать цепи';
           openBtn.onclick = () => openChestInteractive(true);
 
           const skipBtn = document.createElement('button');
-          skipBtn.textContent = '⏭️ Скипнуть ларец';
-          skipBtn.onclick = () => skipCurrentFeature(`Ты скипнул проклятый ларец в комнате №${state.room} и пошёл дальше.`);
+          skipBtn.textContent = '➡️ Не касаться';
+          skipBtn.onclick = () => skipCurrentFeature('Ты обошёл закованный ларец стороной, не притрагиваясь к цепям.');
 
           actionsBox.append(openBtn, skipBtn);
         } else {
           const nextBtn = document.createElement('button');
           nextBtn.className = 'primary';
-          nextBtn.textContent = '➡️ Дальше';
+          nextBtn.textContent = '➡️ Идти дальше';
           nextBtn.onclick = () => {
             SFX.click();
             preparePathChoices();
@@ -3479,56 +3690,56 @@
           actionsBox.appendChild(nextBtn);
         }
       } else if (state.phase === 'camp') {
-        titleEl.textContent = '🏕️ Лагерь перед Тронным залом';
-        descEl.textContent = `Пройдено комнат: ${state.room} из ${totalRoomsRun}! Подготовься к схватке с «Повелителем Пепла» (${diff.name}).`;
+        titleEl.textContent = '🏕️ Стоянка у Тронного зала';
+        descEl.textContent = 'За спиной остался долгий путь сквозь пепел, а впереди — тяжёлые двери, за которыми ждёт Повелитель Пепла.';
 
         const bAtk = document.createElement('button');
         bAtk.className = 'gold-btn';
-        bAtk.textContent = '🗡️ Заточка (30 зол.): +1 Атака, +1 Урон';
+        bAtk.textContent = '🗡️ Точильное масло (30 зол.)';
         bAtk.disabled = state.gold < 30;
         bAtk.onclick = () => buyCampItem('whetstone');
 
         const bArm = document.createElement('button');
         bArm.className = 'gold-btn';
-        bArm.textContent = '🛡️ Броня (35 зол.): +1 КБ, +8 Макс. HP';
+        bArm.textContent = '🛡️ Подтянуть доспех (35 зол.)';
         bArm.disabled = state.gold < 35;
         bArm.onclick = () => buyCampItem('armor');
 
         const bPot = document.createElement('button');
         bPot.className = 'gold-btn';
-        bPot.textContent = '🧪 Зелье (20 зол.): +1 зелье';
+        bPot.textContent = '🧪 Целебный настой (20 зол.)';
         bPot.disabled = state.gold < 20;
         bPot.onclick = () => buyCampItem('potion');
 
         const bRest = document.createElement('button');
         bRest.className = 'ok';
-        bRest.textContent = '🛌 Полный отдых (25 зол.): фулл HP + 1 кость';
+        bRest.textContent = '🛌 Долгий сон (25 зол.)';
         bRest.disabled = state.gold < 25;
         bRest.onclick = () => buyCampItem('rest_full');
 
         const bBoss = document.createElement('button');
         bBoss.className = 'danger';
         bBoss.style.gridColumn = '1 / -1';
-        bBoss.textContent = '👑 Войти к Повелителю Пепла';
+        bBoss.textContent = '👑 Распахнуть врата Тронного зала';
         bBoss.onclick = startBossFight;
 
         actionsBox.append(bAtk, bArm, bPot, bRest, bBoss);
       } else if (state.phase === 'boss') {
-        titleEl.textContent = '👑 Финальный босс: Повелитель Пепла';
-        descEl.textContent = 'Каждый 3-й ход босс обрушивает «Пепельный шторм». Пропустить бой нельзя.';
+        titleEl.textContent = '👑 Повелитель Пепла';
+        descEl.textContent = 'Владыка выжженных земель дышит раскалённой гарью, и каждое его движение отзывается дрожью камня.';
 
         renderEnemiesList(enemiesListEl);
         renderCombatButtons(actionsBox);
       } else if (state.phase === 'end') {
-        titleEl.textContent = state.won ? '🏆 Победа над Повелителем Пепла!' : '💀 Герой пал в Пепельном Доле';
+        titleEl.textContent = state.won ? '🏆 Пепел рассеялся над долом' : '💀 Пепельный Дол забрал ещё одного странника';
         descEl.textContent = state.won
-          ? `Ты одолел Повелителя Пепла на сложности «${diff.name}» (×${diff.scoreMult}) за ${state.room} комнат (всего в разломе было ${totalRoomsRun})! Итоговый счёт: ${getScore()} очков • Уровень ${state.level} • Золото: ${state.gold}.`
-          : `Ты пал на ${state.room}-й комнате из ${totalRoomsRun} (Акт ${zone}/3, «${diff.name}» ×${diff.scoreMult}). Итоговый счёт: ${getScore()} очков • Уровень ${state.level} • Золото: ${state.gold}.`;
+          ? `Повелитель Пепла повержен, и над выжженными землями впервые за долгие годы повеял прохладный ветер. Счёт: ${getScore()} • Уровень ${state.level} • Золото: ${state.gold}.`
+          : `Силы иссякли среди горящей золы на этапе ${state.room} из ${totalRoomsRun} (${diff.name}). Счёт: ${getScore()} • Уровень ${state.level} • Золото: ${state.gold}.`;
 
         const restartBtn = document.createElement('button');
         restartBtn.className = state.won ? 'primary' : 'danger';
         restartBtn.style.gridColumn = '1 / -1';
-        restartBtn.textContent = '🔄 Выбрать сложность, героя и начать заново';
+        restartBtn.textContent = '🔄 Начать новый поход';
         restartBtn.onclick = restartToClassSelect;
         actionsBox.appendChild(restartBtn);
       }
@@ -3547,21 +3758,21 @@
 
       const atkBtn = document.createElement('button');
       atkBtn.className = 'primary';
-      atkBtn.textContent = target ? `⚔️ Атаковать «${target.name}»` : '⚔️ Атаковать (D20)';
+      atkBtn.textContent = target ? `⚔️ Ударить «${target.name}»` : '⚔️ Атаковать';
       atkBtn.onclick = handleAttack;
 
       const skillBtn = document.createElement('button');
       skillBtn.className = 'ok';
-      skillBtn.textContent = state.skillReady ? `✨ ${c.skillName}` : '✨ Приём потрачен';
+      skillBtn.textContent = state.skillReady ? `✨ ${c.skillName}` : '✨ Сила исчерпана';
       skillBtn.disabled = !state.skillReady;
       skillBtn.onclick = useClassSkill;
 
       const dodgeBtn = document.createElement('button');
-      dodgeBtn.textContent = `🛡️ Блок −${blk} + Уклон + Контр`;
+      dodgeBtn.textContent = `🛡️ Заслон −${blk} и ответ`;
       dodgeBtn.onclick = useDodge;
 
       const potBtn = document.createElement('button');
-      potBtn.textContent = `🧪 Зелье (2d6+${Math.max(1, getDamageBonus())}) • ${state.potions}`;
+      potBtn.textContent = `🧪 Склянка • ${state.potions}`;
       potBtn.disabled = state.potions <= 0 || state.hp >= state.maxHp;
       potBtn.onclick = usePotionInCombat;
 
