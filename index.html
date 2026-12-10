@@ -30,19 +30,35 @@
       margin: 0;
       padding: 12px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(79, 124, 255, 0.12), transparent 45%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      overflow-x: hidden;
     }
 
     .card {
+      position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
+      animation: fadeSlideUp 0.28s ease;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .header {
@@ -88,11 +104,62 @@
       border: 1px solid var(--border);
     }
 
+    /* Полоска HP игрока */
+    .player-hp-wrap {
+      margin-top: 10px;
+      background: rgba(0, 0, 0, 0.24);
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .hp-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .hp-bar-header .hp-label {
+      color: #ff8c8c;
+    }
+
+    .hp-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e55353, #ff7b6b);
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+
+    .hp-fill.healthy {
+      background: linear-gradient(90deg, #2fb36d, #56d98f);
+    }
+
+    .hp-fill.medium {
+      background: linear-gradient(90deg, #e6b422, #ffd15c);
+    }
+
+    .hp-fill.low {
+      background: linear-gradient(90deg, #d63838, #ff6b6b);
+    }
+
     .stats {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 8px;
       text-align: center;
     }
 
@@ -106,6 +173,7 @@
       background: rgba(0, 0, 0, 0.22);
       border-radius: 10px;
       padding: 7px 4px;
+      transition: transform 0.2s ease;
     }
 
     .stat-label {
@@ -116,12 +184,11 @@
     }
 
     .stat-value {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       margin-top: 2px;
     }
 
-    .hp { color: var(--danger); }
     .ac { color: var(--accent); }
     .atk { color: #ff8c5a; }
     .gold { color: var(--gold); }
@@ -149,12 +216,18 @@
       background: rgba(47, 179, 109, 0.16);
       color: #7ee2ab;
       border: 1px solid rgba(47, 179, 109, 0.35);
+      animation: pulsePill 2s ease-in-out infinite;
     }
 
     .pill-effect.warn {
       background: rgba(229, 83, 83, 0.16);
       color: #ff9c9c;
       border-color: rgba(229, 83, 83, 0.35);
+    }
+
+    @keyframes pulsePill {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
     }
 
     .scene-title {
@@ -170,14 +243,143 @@
       margin: 0 0 10px;
     }
 
+    /* Карточка врага + схематичная графика + HP-бар */
     .enemy-box {
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(229, 83, 83, 0.12);
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(229, 83, 83, 0.15), rgba(155, 109, 255, 0.08));
       border: 1px solid rgba(229, 83, 83, 0.35);
       margin-bottom: 10px;
       font-size: 13px;
       line-height: 1.4;
+      overflow: hidden;
+    }
+
+    .enemy-avatar-wrap {
+      width: 74px;
+      height: 74px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: enemyFloat 2.4s ease-in-out infinite;
+    }
+
+    .enemy-avatar-wrap svg {
+      width: 64px;
+      height: 64px;
+      overflow: visible;
+    }
+
+    @keyframes enemyFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .enemy-hit {
+      animation: hitShake 0.36s ease !important;
+    }
+
+    .enemy-lunge {
+      animation: enemyLunge 0.36s ease !important;
+    }
+
+    @keyframes hitShake {
+      0% { transform: translateX(0); filter: brightness(1); }
+      20% { transform: translateX(-7px); filter: brightness(1.6); }
+      40% { transform: translateX(7px); filter: brightness(1.4); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+      100% { transform: translateX(0); filter: brightness(1); }
+    }
+
+    @keyframes enemyLunge {
+      0% { transform: translateX(0) scale(1); }
+      45% { transform: translateX(-12px) scale(1.08); }
+      100% { transform: translateX(0) scale(1); }
+    }
+
+    .player-hit {
+      animation: hitShake 0.36s ease !important;
+    }
+
+    .enemy-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .enemy-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .enemy-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .enemy-hp-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ff9c9c;
+      white-space: nowrap;
+    }
+
+    .enemy-hp-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+
+    .enemy-hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e55353, #ff8566);
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .enemy-stats-line {
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    /* Всплывающие числа урона / лечения */
+    .floating-pop {
+      position: fixed;
+      left: 50%;
+      top: 36%;
+      transform: translate(-50%, 0);
+      font-size: 22px;
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 1001;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+      animation: floatPop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .floating-pop.dmg { color: #ff6b6b; }
+    .floating-pop.crit { color: #ffe066; font-size: 26px; }
+    .floating-pop.heal { color: #63e69e; }
+    .floating-pop.miss { color: #b8c2d4; font-size: 17px; }
+
+    @keyframes floatPop {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -4px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -42px) scale(0.96); }
     }
 
     .class-grid {
@@ -230,11 +432,15 @@
       font-weight: 600;
       cursor: pointer;
       line-height: 1.25;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     }
 
     button:active:not(:disabled) {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
     button.primary {
@@ -277,6 +483,7 @@
       padding-bottom: 6px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       line-height: 1.35;
+      animation: fadeSlideUp 0.22s ease;
     }
 
     .log-entry:last-child {
@@ -284,12 +491,12 @@
       padding-bottom: 0;
     }
 
-    /* Оверлей анимации броска кубика */
+    /* Оверлей с 3D-кубиком */
     .dice-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(7, 9, 14, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(7, 9, 14, 0.78);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -299,75 +506,112 @@
 
     .dice-overlay.active {
       display: flex;
+      animation: fadeInOverlay 0.2s ease;
+    }
+
+    @keyframes fadeInOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     .dice-modal {
       width: 100%;
-      max-width: 290px;
+      max-width: 300px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px 16px;
+      border-radius: 20px;
+      padding: 22px 18px;
       text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
     }
 
     .dice-context {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--hint);
-      margin-bottom: 14px;
-      min-height: 16px;
+      margin-bottom: 18px;
+      min-height: 18px;
     }
 
-    .dice-cube {
-      width: 84px;
-      height: 84px;
-      margin: 0 auto 14px;
-      border-radius: 18px;
-      background: linear-gradient(145deg, rgba(79, 124, 255, 0.28), rgba(155, 109, 255, 0.22));
-      border: 2px solid rgba(255, 255, 255, 0.25);
+    .cube-scene {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 20px;
+      perspective: 420px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
+    }
+
+    .cube-3d {
+      width: 76px;
+      height: 76px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-22deg) rotateY(28deg);
+      transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    .cube-3d.rolling {
+      animation: cubeTumble3D 1.15s cubic-bezier(0.25, 0.75, 0.35, 1) infinite;
+    }
+
+    @keyframes cubeTumble3D {
+      0% {
+        transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);
+      }
+      50% {
+        transform: rotateX(225deg) rotateY(270deg) rotateZ(45deg) scale(1.12);
+      }
+      100% {
+        transform: rotateX(360deg) rotateY(360deg) rotateZ(0deg) scale(1);
+      }
+    }
+
+    .cube-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(79, 124, 255, 0.36), rgba(155, 109, 255, 0.28));
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
       font-weight: 800;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      backface-visibility: visible;
     }
 
-    .dice-cube.rolling {
-      animation: diceSpin 0.42s linear infinite;
-    }
-
-    .dice-cube.crit {
+    .cube-3d.crit .cube-face {
       border-color: var(--gold);
-      background: rgba(230, 180, 34, 0.22);
-      color: #ffe07d;
+      background: linear-gradient(145deg, rgba(230, 180, 34, 0.42), rgba(255, 150, 50, 0.28));
+      color: #ffe885;
     }
 
-    .dice-cube.fail {
+    .cube-3d.fail .cube-face {
       border-color: var(--danger);
-      background: rgba(229, 83, 83, 0.22);
-      color: #ff9c9c;
+      background: linear-gradient(145deg, rgba(229, 83, 83, 0.42), rgba(140, 35, 55, 0.3));
+      color: #ffb0b0;
     }
 
-    @keyframes diceSpin {
-      0% { transform: rotate(0deg) scale(1); }
-      25% { transform: rotate(12deg) scale(1.08); }
-      50% { transform: rotate(0deg) scale(0.96); }
-      75% { transform: rotate(-12deg) scale(1.08); }
-      100% { transform: rotate(0deg) scale(1); }
-    }
+    .face-front  { transform: translateZ(38px); }
+    .face-back   { transform: rotateY(180deg) translateZ(38px); }
+    .face-right  { transform: rotateY(90deg) translateZ(38px); }
+    .face-left   { transform: rotateY(-90deg) translateZ(38px); }
+    .face-top    { transform: rotateX(90deg) translateZ(38px); }
+    .face-bottom { transform: rotateX(-90deg) translateZ(38px); }
 
     .dice-detail {
       font-size: 13px;
       font-weight: 600;
       color: var(--text);
-      min-height: 18px;
+      min-height: 20px;
     }
   </style>
 </head>
 <body>
-  <div class="card">
+  <div class="card" id="playerCard">
     <div class="header">
       <h1 class="title">🌑 Подземелье байтов</h1>
       <div class="badges">
@@ -377,11 +621,17 @@
       </div>
     </div>
 
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-label">HP</div>
-        <div class="stat-value hp" id="hpVal">36/36</div>
+    <div class="player-hp-wrap">
+      <div class="hp-bar-header">
+        <span class="hp-label">❤️ Здоровье героя</span>
+        <span id="hpVal">36/36</span>
       </div>
+      <div class="hp-track">
+        <div class="hp-fill healthy" id="hpBarFill"></div>
+      </div>
+    </div>
+
+    <div class="stats">
       <div class="stat">
         <div class="stat-label">КБ (AC)</div>
         <div class="stat-value ac" id="acVal">13</div>
@@ -410,7 +660,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="sceneCard">
     <h2 class="scene-title" id="sceneTitle">Выбор класса</h2>
     <p class="scene-desc" id="sceneDesc"></p>
     <div class="enemy-box" id="enemyBox" style="display: none;"></div>
@@ -425,7 +675,16 @@
   <div class="dice-overlay" id="diceOverlay" aria-hidden="true">
     <div class="dice-modal">
       <div class="dice-context" id="diceContext">Бросок кубика...</div>
-      <div class="dice-cube rolling" id="diceCube">🎲</div>
+      <div class="cube-scene">
+        <div class="cube-3d rolling" id="cube3d">
+          <div class="cube-face face-front" id="faceFront">20</div>
+          <div class="cube-face face-back" id="faceBack">6</div>
+          <div class="cube-face face-right" id="faceRight">14</div>
+          <div class="cube-face face-left" id="faceLeft">9</div>
+          <div class="cube-face face-top" id="faceTop">17</div>
+          <div class="cube-face face-bottom" id="faceBottom">3</div>
+        </div>
+      </div>
       <div class="dice-detail" id="diceDetail"></div>
     </div>
   </div>
@@ -528,29 +787,58 @@
       render();
     }
 
-    // --- АНИМАЦИЯ БРОСКА КУБИКА ---
+    // --- ВСПОМОГАТЕЛЬНЫЕ АНИМАЦИИ ---
+    function spawnFloatingPop(text, kind = 'dmg') {
+      const el = document.createElement('div');
+      el.className = `floating-pop ${kind}`;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 980);
+    }
+
+    function triggerAnimClass(elId, animClass, duration = 380) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove(animClass);
+      void el.offsetWidth;
+      el.classList.add(animClass);
+      setTimeout(() => el.classList.remove(animClass), duration);
+    }
+
+    // --- ЗАМЕДЛЕННЫЙ 3D БРОСОК КУБИКА ---
     let isRollingAnim = false;
 
-    function playDiceAnimation({ context = 'Бросок 1d20', finalValue = 10, detail = '', tone = 'normal' } = {}) {
+    function randomizeCubeFaces(frontOverride = null) {
+      const randVal = () => String(Math.floor(Math.random() * 20) + 1);
+      document.getElementById('faceFront').textContent = frontOverride !== null ? String(frontOverride) : randVal();
+      document.getElementById('faceBack').textContent = randVal();
+      document.getElementById('faceRight').textContent = randVal();
+      document.getElementById('faceLeft').textContent = randVal();
+      document.getElementById('faceTop').textContent = randVal();
+      document.getElementById('faceBottom').textContent = randVal();
+    }
+
+    function playDiceAnimation({ context = 'Бросок кубика', finalValue = 10, detail = '', tone = 'normal' } = {}) {
       return new Promise((resolve) => {
         const overlay = document.getElementById('diceOverlay');
         const ctxEl = document.getElementById('diceContext');
-        const cubeEl = document.getElementById('diceCube');
+        const cubeEl = document.getElementById('cube3d');
         const detailEl = document.getElementById('diceDetail');
 
         isRollingAnim = true;
         ctxEl.textContent = context;
-        detailEl.textContent = 'Кубик катится...';
-        cubeEl.className = 'dice-cube rolling';
-        cubeEl.textContent = '🎲';
+        detailEl.textContent = '3D-кубик вращается...';
+        cubeEl.className = 'cube-3d rolling';
+        cubeEl.style.transform = '';
+        randomizeCubeFaces();
         overlay.classList.add('active');
         overlay.setAttribute('aria-hidden', 'false');
 
         let ticks = 0;
-        const maxTicks = 8;
+        const maxTicks = 9; // ~1.17 сек вращения
         const interval = setInterval(() => {
           ticks += 1;
-          cubeEl.textContent = String(Math.floor(Math.random() * 20) + 1);
+          randomizeCubeFaces();
           SFX.diceTick();
 
           if (ticks >= maxTicks) {
@@ -558,18 +846,91 @@
             cubeEl.classList.remove('rolling');
             if (tone === 'crit') cubeEl.classList.add('crit');
             if (tone === 'fail') cubeEl.classList.add('fail');
-            cubeEl.textContent = String(finalValue);
+            randomizeCubeFaces(finalValue);
+            cubeEl.style.transform = 'rotateX(-16deg) rotateY(22deg) scale(1.08)';
             detailEl.textContent = detail || `Результат: ${finalValue}`;
 
             setTimeout(() => {
               overlay.classList.remove('active');
               overlay.setAttribute('aria-hidden', 'true');
+              cubeEl.style.transform = '';
               isRollingAnim = false;
               resolve();
-            }, 520);
+            }, 680);
           }
-        }, 65);
+        }, 130);
       });
+    }
+
+    // --- СХЕМАТИЧНЫЕ SVG-ИЛЛЮСТРАЦИИ ПРОТИВНИКОВ ---
+    function getEnemySvg(enemy) {
+      if (!enemy) return '';
+      if (enemy.isBoss) {
+        return `
+          <svg viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="22" stroke="#ff7b6b" stroke-width="2.5" stroke-dasharray="5 3"/>
+            <polygon points="32,10 46,24 40,46 24,46 18,24" fill="rgba(229,83,83,0.28)" stroke="#ff9c9c" stroke-width="2.2"/>
+            <circle cx="26" cy="30" r="3.5" fill="#ffe066"/>
+            <circle cx="38" cy="30" r="3.5" fill="#ffe066"/>
+            <path d="M24 38 Q32 43 40 38" stroke="#ffe066" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M14 16 L22 22 M50 16 L42 22" stroke="#9b6dff" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      const name = enemy.name.toLowerCase();
+      if (name.includes('слизень')) {
+        return `
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M12 44 C12 24, 52 24, 52 44 C52 50, 12 50, 12 44 Z" fill="rgba(47,179,109,0.28)" stroke="#63e69e" stroke-width="2.2"/>
+            <circle cx="25" cy="38" r="3" fill="#fff"/>
+            <circle cx="39" cy="38" r="3" fill="#fff"/>
+            <path d="M27 44 Q32 47 37 44" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+      if (name.includes('гремлин')) {
+        return `
+          <svg viewBox="0 0 64 64" fill="none">
+            <polygon points="10,24 22,28 18,36" fill="rgba(230,180,34,0.25)" stroke="#ffd15c" stroke-width="2"/>
+            <polygon points="54,24 42,28 46,36" fill="rgba(230,180,34,0.25)" stroke="#ffd15c" stroke-width="2"/>
+            <circle cx="32" cy="34" r="14" fill="rgba(230,180,34,0.22)" stroke="#ffd15c" stroke-width="2.2"/>
+            <circle cx="27" cy="32" r="2.6" fill="#ff6b6b"/>
+            <circle cx="37" cy="32" r="2.6" fill="#ff6b6b"/>
+            <path d="M25 40 L29 38 L32 41 L35 38 L39 40" stroke="#ffd15c" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+      if (name.includes('скелет') || name.includes('архивариус')) {
+        return `
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect x="20" y="16" width="24" height="24" rx="9" fill="rgba(243,245,248,0.14)" stroke="#f3f5f8" stroke-width="2.2"/>
+            <rect x="25" y="40" width="14" height="10" rx="3" stroke="#f3f5f8" stroke-width="2"/>
+            <circle cx="27" cy="28" r="3" fill="#ff7b6b"/>
+            <circle cx="37" cy="28" r="3" fill="#ff7b6b"/>
+            <line x1="29" y1="43" x2="29" y2="49" stroke="#f3f5f8" stroke-width="1.8"/>
+            <line x1="35" y1="43" x2="35" y2="49" stroke="#f3f5f8" stroke-width="1.8"/>
+          </svg>
+        `;
+      }
+      if (name.includes('страж') || name.includes('голем')) {
+        return `
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect x="16" y="15" width="32" height="34" rx="6" fill="rgba(79,124,255,0.22)" stroke="#7fa1ff" stroke-width="2.2"/>
+            <line x1="22" y1="28" x2="42" y2="28" stroke="#ffe066" stroke-width="3" stroke-linecap="round"/>
+            <line x1="23" y1="38" x2="41" y2="38" stroke="#7fa1ff" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M18 18 L25 28 M46 18 L39 28" stroke="#ff7b6b" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="32" cy="35" r="15" fill="rgba(229,83,83,0.22)" stroke="#ff7b6b" stroke-width="2.2"/>
+          <circle cx="27" cy="33" r="2.8" fill="#ffe066"/>
+          <circle cx="37" cy="33" r="2.8" fill="#ffe066"/>
+          <path d="M25 42 Q32 37 39 42" stroke="#ff9c9c" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      `;
     }
 
     const TOTAL_ROOMS = 12;
@@ -820,9 +1181,11 @@
           if (Math.random() < 0.55) {
             state.potions += 1;
             SFX.heal();
+            spawnFloatingPop(`+${goldFound} зол. & зелье`, 'heal');
             addLog(`Спасбросок (${save.sum} vs СЛ ${dc}) пройден! Найдено ${goldFound} золота и зелье.`);
           } else {
             SFX.coin();
+            spawnFloatingPop(`+${goldFound} золота`, 'heal');
             addLog(`Спасбросок (${save.sum} vs СЛ ${dc}) пройден! Обезврежен механизм, получено ${goldFound} золота.`);
           }
         } else {
@@ -830,6 +1193,8 @@
           state.hp = Math.max(1, state.hp - trapDmg);
           state.gold += Math.floor(goldFound / 2);
           SFX.hurt();
+          triggerAnimClass('playerCard', 'player-hit');
+          spawnFloatingPop(`-${trapDmg} HP`, 'dmg');
           addLog(`Спасбросок провален (${save.sum} vs СЛ ${dc})! Ловушка нанесла ${trapDmg} урона, подобрано ${Math.floor(goldFound / 2)} золота.`);
         }
         state.phase = 'room';
@@ -848,15 +1213,18 @@
           state.hitDice += 1;
           state.gold += 15;
           SFX.coin();
+          spawnFloatingPop('+1 Кость & +15 зол.', 'heal');
           addLog(`В зале найден свиток выносливости: +1 Кость хитов и +15 золота.`);
         } else if (r < 0.78) {
           state.advantageNext = true;
           SFX.heal();
+          spawnFloatingPop('Преимущество!', 'heal');
           addLog(`Тёмный резонанс дарует Преимущество на твой следующий бросок атаки!`);
         } else {
           const heal = 8 + zone * 3;
           state.hp = Math.min(state.maxHp, state.hp + heal);
           SFX.heal();
+          spawnFloatingPop(`+${heal} HP`, 'heal');
           addLog(`Источник чистой воды восстановил ${heal} HP.`);
         }
         state.phase = 'room';
@@ -871,14 +1239,17 @@
       if (mode === 'atk') {
         state.atkMod += 1;
         state.dmgBonus += 2;
+        spawnFloatingPop('+1 Атака / +2 Урон', 'heal');
         addLog('Алтарь закалил клинок: +1 к попаданию и +2 к урону.');
       } else if (mode === 'hp') {
         state.maxHp += 10;
         state.hp = Math.min(state.maxHp, state.hp + 12);
+        spawnFloatingPop('+10 Макс. HP', 'heal');
         addLog('Алтарь укрепил тело: +10 к макс. HP и восстановлено 12 HP.');
       } else if (mode === 'ac') {
         state.ac += 1;
         state.hitDice += 1;
+        spawnFloatingPop('+1 КБ', 'heal');
         addLog('Алтарь усилил защиту: +1 к КБ (AC) и +1 Кость хитов.');
       }
       state.currentRoom = { type: 'resolved', title: '⛩️ Благословение получено', desc: 'Энергия алтаря утихла.' };
@@ -893,6 +1264,7 @@
       const mod = Math.max(1, state.atkMod);
       const totalHeal = rolled + mod;
       state.hp = Math.min(state.maxHp, state.hp + totalHeal);
+      spawnFloatingPop(`+${totalHeal} HP`, 'heal');
       addLog(`Короткий привал: потрачена 1 кость хитов (${rolled}+${mod} = +${totalHeal} HP).`);
       render();
     }
@@ -910,6 +1282,7 @@
         state.atkMod += 1;
         state.dmgBonus += 2;
         SFX.coin();
+        spawnFloatingPop('+1 Атака / +2 Урон', 'heal');
         addLog('Куплено масло заточки (-30 зол.): +1 к атаке и +2 к урону.');
       } else if (item === 'armor' && state.gold >= 35) {
         state.gold -= 35;
@@ -917,17 +1290,20 @@
         state.maxHp += 8;
         state.hp = Math.min(state.maxHp, state.hp + 8);
         SFX.coin();
+        spawnFloatingPop('+1 КБ / +8 HP', 'heal');
         addLog('Усилена броня (-35 зол.): +1 к КБ и +8 к макс. HP.');
       } else if (item === 'potion' && state.gold >= 20) {
         state.gold -= 20;
         state.potions += 1;
         SFX.coin();
+        spawnFloatingPop('+1 Зелье', 'heal');
         addLog('Куплено зелье лечения (-20 зол.): +1 зелье.');
       } else if (item === 'rest_full' && state.gold >= 25) {
         state.gold -= 25;
         state.hp = state.maxHp;
         state.hitDice += 1;
         SFX.heal();
+        spawnFloatingPop('Полное лечение!', 'heal');
         addLog('Полный отдых у костра (-25 зол.): здоровье восстановлено до максимума, +1 кость хитов.');
       }
       render();
@@ -955,6 +1331,7 @@
         state.advantageNext = true;
         state.sneakBonusDice = 1;
         SFX.heal();
+        spawnFloatingPop('Преимущество + 1d6!', 'heal');
         addLog('Приём «Удар с плеча»: следующая атака с Преимуществом и +1d6 урона.');
         render();
         return;
@@ -964,6 +1341,7 @@
         state.advantageNext = true;
         state.sneakBonusDice = 2;
         SFX.heal();
+        spawnFloatingPop('Скрытый выпад!', 'heal');
         addLog('Приём «Скрытый выпад»: следующая атака с Преимуществом, крит на 19–20 и +2d6 урона.');
         render();
         return;
@@ -982,11 +1360,14 @@
         state.enemy.hp -= dmg;
         state.enemyDisadvantage = true;
         SFX.crit();
+        triggerAnimClass('enemyAvatar', 'enemy-hit');
+        spawnFloatingPop(`-${dmg} ⚡`, 'crit');
         addLog(`«Цепной разряд» бьёт на ${dmg} урона (2d6=${d1}+${d2} + ${state.atkMod + state.dmgBonus}) и накладывает Помеху на врага!`);
         if (state.enemy.hp <= 0) {
           onEnemyDefeated();
           return;
         }
+        render();
         await enemyTurn();
       }
     }
@@ -995,6 +1376,7 @@
       if (isRollingAnim || !state.enemy) return;
       SFX.click();
       state.dodging = true;
+      spawnFloatingPop('Уклонение 🛡️', 'heal');
       addLog('Ты встал в стойку Уклонения: атаки по тебе пойдут с Помехой до твоего хода.');
       await enemyTurn();
     }
@@ -1005,7 +1387,9 @@
       const heal = 16 + Math.max(0, state.atkMod);
       state.hp = Math.min(state.maxHp, state.hp + heal);
       SFX.heal();
+      spawnFloatingPop(`+${heal} HP`, 'heal');
       addLog(`Выпито зелье: +${heal} HP.`);
+      render();
       await enemyTurn();
     }
 
@@ -1035,6 +1419,7 @@
 
       if (missed) {
         SFX.miss();
+        spawnFloatingPop('Промах', 'miss');
         addLog(`Промах! ${roll.detail} + ${state.atkMod} = ${totalToHit} против КБ ${state.enemy.ac}.`);
         await enemyTurn();
         return;
@@ -1056,8 +1441,14 @@
       dmg += state.atkMod + state.dmgBonus;
 
       state.enemy.hp -= dmg;
-      if (isCrit) SFX.crit();
-      else SFX.hit();
+      if (isCrit) {
+        SFX.crit();
+        spawnFloatingPop(`-${dmg} КРИТ!`, 'crit');
+      } else {
+        SFX.hit();
+        spawnFloatingPop(`-${dmg}`, 'dmg');
+      }
+      triggerAnimClass('enemyAvatar', 'enemy-hit');
 
       addLog(
         `${isCrit ? '💥 КРИТ! ' : '⚔️ Попадание! '} ${roll.detail} + ${state.atkMod} = ${totalToHit} (КБ ${state.enemy.ac}) → ${dmg} урона [${diceParts.join(' + ')} + ${state.atkMod + state.dmgBonus}].`
@@ -1068,6 +1459,7 @@
         return;
       }
 
+      render();
       await enemyTurn();
     }
 
@@ -1090,6 +1482,7 @@
         const raw = rollDie(e.dmgDice) + e.dmgBonus + 2;
         const finalDmg = save.ok ? Math.max(2, Math.floor(raw / 2)) : raw;
 
+        triggerAnimClass('enemyAvatar', 'enemy-lunge');
         await playDiceAnimation({
           context: `Перегрузка босса — Спасбросок (СЛ ${dc})`,
           finalValue: save.sum,
@@ -1099,6 +1492,8 @@
 
         state.hp -= finalDmg;
         SFX.hurt();
+        triggerAnimClass('playerCard', 'player-hit');
+        spawnFloatingPop(`-${finalDmg} HP`, 'dmg');
         addLog(
           `🔥 «Хранитель Ядра» запускает Перегрузку! Спасбросок: 1d20+${mod}=${save.sum} vs СЛ ${dc} (${save.ok ? 'успех, пол-урона' : 'провал'}) → ${finalDmg} урона.`
         );
@@ -1111,6 +1506,7 @@
       const isCrit = roll.total === 20;
       const isMiss = roll.total === 1 || (!isCrit && roll.total + e.atkMod < state.ac);
 
+      triggerAnimClass('enemyAvatar', 'enemy-lunge');
       await playDiceAnimation({
         context: `Ход «${e.name}» против твоего КБ ${state.ac}`,
         finalValue: roll.total + e.atkMod,
@@ -1120,6 +1516,7 @@
 
       if (isMiss) {
         SFX.miss();
+        spawnFloatingPop('Уворот / Промах', 'miss');
         addLog(`«${e.name}» промахнулся (${roll.detail} + ${e.atkMod} vs твой КБ ${state.ac}).`);
         render();
         return;
@@ -1132,6 +1529,8 @@
       }
       state.hp -= dmg;
       SFX.hurt();
+      triggerAnimClass('playerCard', 'player-hit');
+      spawnFloatingPop(`-${dmg} HP`, 'dmg');
       addLog(`${isCrit ? '💀 КРИТ ВРАГА! ' : ''}«${e.name}» наносит ${dmg} урона (${roll.detail} + ${e.atkMod} vs КБ ${state.ac}).`);
 
       checkPlayerDeath();
@@ -1186,13 +1585,44 @@
       render();
     }
 
+    function updatePlayerHpBar() {
+      const ratio = state.maxHp > 0 ? Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100)) : 0;
+      const fill = document.getElementById('hpBarFill');
+      fill.style.width = `${ratio}%`;
+      fill.classList.remove('healthy', 'medium', 'low');
+      if (ratio > 55) fill.classList.add('healthy');
+      else if (ratio > 25) fill.classList.add('medium');
+      else fill.classList.add('low');
+      document.getElementById('hpVal').textContent = `${state.hp}/${state.maxHp}`;
+    }
+
+    function renderEnemyCard(enemyBox, enemy, extraBadgeText = '') {
+      const curHp = Math.max(0, enemy.hp);
+      const ratio = enemy.maxHp > 0 ? Math.max(0, Math.min(100, (curHp / enemy.maxHp) * 100)) : 0;
+      enemyBox.style.display = 'flex';
+      enemyBox.innerHTML = `
+        <div class="enemy-avatar-wrap" id="enemyAvatar">${getEnemySvg(enemy)}</div>
+        <div class="enemy-info">
+          <div class="enemy-top-row">
+            <span class="enemy-name">${enemy.name}</span>
+            <span class="enemy-hp-text">${curHp}/${enemy.maxHp} HP</span>
+          </div>
+          <div class="enemy-hp-track">
+            <div class="enemy-hp-fill" style="width:${ratio}%"></div>
+          </div>
+          <div class="enemy-stats-line">КБ: ${enemy.ac} • Атака: +${enemy.atkMod} (d${enemy.dmgDice}+${enemy.dmgBonus})${extraBadgeText ? ` • ${extraBadgeText}` : ''}</div>
+        </div>
+      `;
+    }
+
     function render() {
       const zone = getZone();
       document.getElementById('zoneBadge').textContent = state.phase === 'select_class' ? 'Подготовка' : `Этап ${zone}/3`;
       document.getElementById('roomBadge').textContent = `Комната ${Math.min(state.room, TOTAL_ROOMS)}/${TOTAL_ROOMS}`;
       document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 Звук' : '🔇 Без звука';
 
-      document.getElementById('hpVal').textContent = `${state.hp}/${state.maxHp}`;
+      updatePlayerHpBar();
+
       document.getElementById('acVal').textContent = state.ac;
       const totalDmgBonus = state.atkMod + state.dmgBonus;
       document.getElementById('atkVal').textContent = `+${state.atkMod} (урон +${totalDmgBonus})`;
@@ -1270,8 +1700,7 @@
         descEl.textContent = state.currentRoom.desc;
 
         if (state.enemy) {
-          enemyBox.style.display = 'block';
-          enemyBox.innerHTML = `<strong>${state.enemy.name}</strong> — HP: ${Math.max(0, state.enemy.hp)}/${state.enemy.maxHp} | КБ: ${state.enemy.ac} | Атака: +${state.enemy.atkMod} (d${state.enemy.dmgDice}+${state.enemy.dmgBonus})`;
+          renderEnemyCard(enemyBox, state.enemy);
           renderCombatButtons(actionsBox);
         } else if (state.currentRoom.type === 'shrine') {
           const b1 = document.createElement('button');
@@ -1339,8 +1768,7 @@
         titleEl.textContent = '👑 Финальный босс: Хранитель Ядра';
         descEl.textContent = 'Каждый 3-й ход босс проводит «Перегрузку» (спасбросок для половинного урона). Используй приёмы, уклонение и зелья!';
 
-        enemyBox.style.display = 'block';
-        enemyBox.innerHTML = `<strong>${state.enemy.name}</strong> — HP: ${Math.max(0, state.enemy.hp)}/${state.enemy.maxHp} | КБ: ${state.enemy.ac} | Атака: +${state.enemy.atkMod} (d${state.enemy.dmgDice}+${state.enemy.dmgBonus}) | Ход: ${state.enemy.turnCount || 0}`;
+        renderEnemyCard(enemyBox, state.enemy, `Ход ${state.enemy.turnCount || 0}`);
         renderCombatButtons(actionsBox);
       } else if (state.phase === 'end') {
         titleEl.textContent = state.won ? '🏆 Победа!' : '💀 Поражение';
