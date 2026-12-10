@@ -9,6 +9,7 @@
     :root {
       --bg: var(--tg-theme-bg-color, #0f1117);
       --surface: var(--tg-theme-secondary-bg-color, #191d28);
+      --surface-2: rgba(255, 255, 255, 0.04);
       --text: var(--tg-theme-text-color, #f3f5f8);
       --hint: var(--tg-theme-hint-color, #9aa3b2);
       --accent: var(--tg-theme-button-color, #4f7cff);
@@ -16,7 +17,8 @@
       --danger: #e55353;
       --ok: #2fb36d;
       --gold: #e6b422;
-      --border: rgba(255, 255, 255, 0.1);
+      --purple: #9b6dff;
+      --border: rgba(255, 255, 255, 0.11);
     }
 
     * {
@@ -26,21 +28,21 @@
 
     body {
       margin: 0;
-      padding: 14px;
+      padding: 12px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 12px;
     }
 
     .header {
@@ -52,49 +54,99 @@
     }
 
     .title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       margin: 0;
     }
 
-    .floor-badge {
-      font-size: 12px;
-      padding: 4px 10px;
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 4px 9px;
       border-radius: 999px;
-      background: rgba(79, 124, 255, 0.18);
-      border: 1px solid rgba(79, 124, 255, 0.4);
+      background: rgba(79, 124, 255, 0.16);
+      border: 1px solid rgba(79, 124, 255, 0.35);
       font-weight: 600;
+    }
+
+    .badge.zone {
+      background: rgba(155, 109, 255, 0.16);
+      border-color: rgba(155, 109, 255, 0.35);
     }
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
       margin-top: 10px;
       text-align: center;
     }
 
+    @media (max-width: 520px) {
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
     .stat {
-      background: rgba(0, 0, 0, 0.2);
+      background: rgba(0, 0, 0, 0.22);
       border-radius: 10px;
-      padding: 8px 6px;
+      padding: 7px 4px;
     }
 
     .stat-label {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--hint);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
 
     .stat-value {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       margin-top: 2px;
     }
 
     .hp { color: var(--danger); }
-    .atk { color: var(--accent); }
+    .ac { color: var(--accent); }
+    .atk { color: #ff8c5a; }
     .gold { color: var(--gold); }
     .pot { color: var(--ok); }
+    .hd { color: var(--purple); }
+
+    .sub-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    .pill-effect {
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(47, 179, 109, 0.16);
+      color: #7ee2ab;
+      border: 1px solid rgba(47, 179, 109, 0.35);
+    }
+
+    .pill-effect.warn {
+      background: rgba(229, 83, 83, 0.16);
+      color: #ff9c9c;
+      border-color: rgba(229, 83, 83, 0.35);
+    }
 
     .scene-title {
       font-size: 15px;
@@ -103,7 +155,7 @@
     }
 
     .scene-desc {
-      font-size: 14px;
+      font-size: 13.5px;
       line-height: 1.45;
       color: var(--text);
       margin: 0 0 10px;
@@ -116,6 +168,35 @@
       border: 1px solid rgba(229, 83, 83, 0.35);
       margin-bottom: 10px;
       font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .class-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .class-card {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .class-card strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .class-card span {
+      font-size: 12px;
+      color: var(--hint);
+      display: block;
+      line-height: 1.35;
     }
 
     .actions {
@@ -124,15 +205,22 @@
       gap: 8px;
     }
 
+    @media (max-width: 420px) {
+      .actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
     button {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-2);
       color: var(--text);
       border-radius: 12px;
-      padding: 12px 10px;
-      font-size: 14px;
+      padding: 11px 10px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
+      line-height: 1.25;
     }
 
     button.primary {
@@ -141,29 +229,40 @@
       border-color: transparent;
     }
 
+    button.ok {
+      background: rgba(47, 179, 109, 0.2);
+      border-color: rgba(47, 179, 109, 0.5);
+    }
+
+    button.gold-btn {
+      background: rgba(230, 180, 34, 0.18);
+      border-color: rgba(230, 180, 34, 0.45);
+    }
+
     button.danger {
       background: rgba(229, 83, 83, 0.2);
       border-color: rgba(229, 83, 83, 0.5);
     }
 
     button:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
     }
 
     .log {
-      max-height: 160px;
+      max-height: 185px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--hint);
     }
 
     .log-entry {
       padding-bottom: 6px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      line-height: 1.35;
     }
 
     .log-entry:last-child {
@@ -176,32 +275,50 @@
   <div class="card">
     <div class="header">
       <h1 class="title">🌑 Подземелье байтов</h1>
-      <span class="floor-badge" id="floorBadge">Этаж 1 / 5</span>
+      <div class="badges">
+        <span class="badge zone" id="zoneBadge">Этап 1/3</span>
+        <span class="badge" id="roomBadge">Комната 0/12</span>
+      </div>
     </div>
+
     <div class="stats">
       <div class="stat">
-        <div class="stat-label">Здоровье</div>
-        <div class="stat-value hp" id="hpVal">30/30</div>
+        <div class="stat-label">HP</div>
+        <div class="stat-value hp" id="hpVal">36/36</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">КБ (AC)</div>
+        <div class="stat-value ac" id="acVal">13</div>
       </div>
       <div class="stat">
         <div class="stat-label">Атака</div>
-        <div class="stat-value atk" id="atkVal">6</div>
+        <div class="stat-value atk" id="atkVal">+3</div>
       </div>
       <div class="stat">
         <div class="stat-label">Золото</div>
-        <div class="stat-value gold" id="goldVal">0</div>
+        <div class="stat-value gold" id="goldVal">25</div>
       </div>
       <div class="stat">
         <div class="stat-label">Зелья</div>
-        <div class="stat-value pot" id="potVal">1</div>
+        <div class="stat-value pot" id="potVal">2</div>
       </div>
+      <div class="stat">
+        <div class="stat-label">Кости HP</div>
+        <div class="stat-value hd" id="hdVal">3d8</div>
+      </div>
+    </div>
+
+    <div class="sub-strip" id="subStrip">
+      <span id="classLabel">Класс: —</span>
+      <span id="effectsBox"></span>
     </div>
   </div>
 
   <div class="card">
-    <h2 class="scene-title" id="sceneTitle">Комната</h2>
+    <h2 class="scene-title" id="sceneTitle">Выбор пути</h2>
     <p class="scene-desc" id="sceneDesc"></p>
     <div class="enemy-box" id="enemyBox" style="display: none;"></div>
+    <div id="extraBox"></div>
     <div class="actions" id="actionsBox"></div>
   </div>
 
@@ -216,283 +333,747 @@
       tg.expand();
     }
 
-    const MAX_FLOORS = 5;
+    const TOTAL_ROOMS = 12;
 
-    const MOBS = [
-      { name: 'Слизень кэша', hp: 14, atk: 3, gold: 8 },
-      { name: 'Гремлин сокета', hp: 20, atk: 5, gold: 12 },
-      { name: 'Страж регистров', hp: 26, atk: 6, gold: 16 }
-    ];
+    const CLASSES = {
+      fighter: {
+        name: 'Воин клинка',
+        hp: 40,
+        ac: 14,
+        atkMod: 3,
+        dmgDice: 8,
+        hitDice: 4,
+        hitDieSize: 10,
+        gold: 25,
+        potions: 2,
+        skillName: 'Удар с плеча (Преимущество)',
+        skillDesc: 'Следующая атака бросается 2d20 с Преимуществом и наносит +1d6 урона.'
+      },
+      rogue: {
+        name: 'Плут теней',
+        hp: 32,
+        ac: 14,
+        atkMod: 4,
+        dmgDice: 6,
+        hitDice: 4,
+        hitDieSize: 8,
+        gold: 35,
+        potions: 2,
+        skillName: 'Скрытый выпад (Крит 19–20)',
+        skillDesc: 'Следующая атака получает Преимущество, крит на 19–20 и +2d6 скрытого урона.'
+      },
+      mage: {
+        name: 'Арканист кода',
+        hp: 28,
+        ac: 12,
+        atkMod: 4,
+        dmgDice: 8,
+        hitDice: 3,
+        hitDieSize: 6,
+        gold: 30,
+        potions: 3,
+        skillName: 'Цепной разряд (Автопопадание)',
+        skillDesc: 'Наносит 2d6 + мод. атаки урона и накладывает Помеху на следующую атаку врага.'
+      }
+    };
+
+    const ENEMIES_BY_ZONE = {
+      1: [
+        { name: 'Слизень кэша', hp: 16, ac: 11, atkMod: 2, dmgDice: 6, dmgBonus: 1, gold: 14 },
+        { name: 'Гремлин сокета', hp: 20, ac: 12, atkMod: 3, dmgDice: 6, dmgBonus: 2, gold: 18 },
+        { name: 'Скелет-парсер', hp: 22, ac: 13, atkMod: 3, dmgDice: 8, dmgBonus: 1, gold: 20 }
+      ],
+      2: [
+        { name: 'Страж регистров', hp: 30, ac: 14, atkMod: 4, dmgDice: 8, dmgBonus: 3, gold: 26 },
+        { name: 'Тень дедлока', hp: 28, ac: 14, atkMod: 5, dmgDice: 8, dmgBonus: 3, gold: 28 },
+        { name: 'Голем очередей', hp: 36, ac: 15, atkMod: 4, dmgDice: 10, dmgBonus: 3, gold: 32 }
+      ],
+      3: [
+        { name: 'Демон сегфолта', hp: 40, ac: 15, atkMod: 5, dmgDice: 10, dmgBonus: 4, gold: 36 },
+        { name: 'Архивариус багов', hp: 38, ac: 16, atkMod: 6, dmgDice: 8, dmgBonus: 5, gold: 40 },
+        { name: 'Виверна шины', hp: 44, ac: 15, atkMod: 6, dmgDice: 10, dmgBonus: 4, gold: 42 }
+      ]
+    };
 
     const BOSS = {
       name: 'Хранитель Ядра',
-      hp: 52,
-      atk: 9,
-      gold: 50
+      hp: 95,
+      maxHp: 95,
+      ac: 16,
+      atkMod: 6,
+      dmgDice: 10,
+      dmgBonus: 5,
+      gold: 150,
+      isBoss: true,
+      turnCount: 0
     };
 
     const state = {
-      floor: 1,
-      hp: 30,
-      maxHp: 30,
-      atk: 6,
-      gold: 0,
-      potions: 1,
-      roomType: 'explore',
+      phase: 'select_class', // select_class | choose_path | room | rest | camp | boss | end
+      classKey: null,
+      room: 0,
+      hp: 36,
+      maxHp: 36,
+      ac: 13,
+      atkMod: 3,
+      dmgDice: 8,
+      dmgBonus: 0,
+      gold: 25,
+      potions: 2,
+      hitDice: 3,
+      hitDieSize: 8,
+      skillReady: true,
+      advantageNext: false,
+      critRange: 20,
+      sneakBonusDice: 0,
+      dodging: false,
+      enemyDisadvantage: false,
+      choices: [],
+      currentRoom: null,
       enemy: null,
       won: false,
-      gameOver: false,
-      log: ['Ты спустился в Подземелье байтов. Цель — 5-й этаж.']
+      log: ['Выбери класс героя, чтобы начать спуск в Подземелье байтов.']
     };
+
+    function rollDie(sides) {
+      return Math.floor(Math.random() * sides) + 1;
+    }
+
+    function rollD20(mode = 'normal') {
+      if (mode === 'advantage') {
+        const a = rollDie(20);
+        const b = rollDie(20);
+        return { total: Math.max(a, b), detail: `2d20(${a}, ${b}) → ${Math.max(a, b)}` };
+      }
+      if (mode === 'disadvantage') {
+        const a = rollDie(20);
+        const b = rollDie(20);
+        return { total: Math.min(a, b), detail: `2d20(${a}, ${b}) → ${Math.min(a, b)}` };
+      }
+      const r = rollDie(20);
+      return { total: r, detail: `1d20(${r})` };
+    }
+
+    function savingThrow(dc, bonus = 0) {
+      const r = rollDie(20);
+      const sum = r + bonus;
+      return { ok: sum >= dc, roll: r, sum, dc };
+    }
 
     function addLog(text) {
       state.log.unshift(text);
-      if (state.log.length > 20) state.log.pop();
+      if (state.log.length > 35) state.log.pop();
     }
 
-    function generateRoom() {
-      if (state.won || state.gameOver) return;
+    function getZone() {
+      if (state.room <= 4) return 1;
+      if (state.room <= 8) return 2;
+      return 3;
+    }
 
-      if (state.floor === MAX_FLOORS) {
-        state.roomType = 'boss';
-        state.enemy = {
-          name: BOSS.name,
-          hp: BOSS.hp,
-          maxHp: BOSS.hp,
-          atk: BOSS.atk,
-          gold: BOSS.gold,
-          isBoss: true
-        };
-        addLog('На 5-м этаже тебя встречает Хранитель Ядра!');
+    function startClass(key) {
+      const c = CLASSES[key];
+      state.classKey = key;
+      state.room = 0;
+      state.hp = c.hp;
+      state.maxHp = c.hp;
+      state.ac = c.ac;
+      state.atkMod = c.atkMod;
+      state.dmgDice = c.dmgDice;
+      state.dmgBonus = 0;
+      state.hitDice = c.hitDice;
+      state.hitDieSize = c.hitDieSize;
+      state.gold = c.gold;
+      state.potions = c.potions;
+      state.skillReady = true;
+      state.advantageNext = false;
+      state.critRange = key === 'rogue' ? 19 : 20;
+      state.sneakBonusDice = 0;
+      state.dodging = false;
+      state.enemyDisadvantage = false;
+      state.won = false;
+      state.enemy = null;
+      state.log = [`Ты выбрал класс «${c.name}». Впереди 12 комнат и финальный босс на 13-м шаге.`];
+      preparePathChoices();
+      render();
+    }
+
+    function preparePathChoices() {
+      const nextRoom = state.room + 1;
+      if (nextRoom > TOTAL_ROOMS) {
+        enterCamp();
         return;
       }
 
-      const roll = Math.random();
-      if (roll < 0.48) {
-        const base = MOBS[Math.min(MOBS.length - 1, Math.floor((state.floor - 1) / 1.5))];
-        const scale = 1 + (state.floor - 1) * 0.2;
-        const hp = Math.round(base.hp * scale);
-        const atk = Math.round(base.atk * scale);
-        state.roomType = 'combat';
-        state.enemy = {
-          name: base.name,
-          hp,
-          maxHp: hp,
-          atk,
-          gold: Math.round(base.gold * scale),
-          isBoss: false
+      const pool = [
+        { type: 'combat', label: '⚔️ Узкий коридор (Бой)', hint: 'Враг и трофеи' },
+        { type: 'treasure', label: '📦 Тайник и ловушка', hint: 'Спасбросок + добыча' },
+        { type: 'shrine', label: '⛩️ Алтарь древних', hint: 'Постоянная прокачка' },
+        { type: 'event', label: '🎲 Загадочный зал', hint: 'Проверка и событие' }
+      ];
+
+      // Перемешиваем и берём 2 варианта пути (на 4-й и 8-й комнате один из путей ведёт к привалу)
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const picks = [shuffled[0], shuffled[1]];
+
+      if (nextRoom === 4 || nextRoom === 8) {
+        picks[1] = {
+          type: 'rest_shrine',
+          label: '🔥 Привал у костра',
+          hint: 'Кости хитов + восстановление'
         };
-        addLog(`Впереди показался ${state.enemy.name} (${hp} HP, ${atk} ATK).`);
-      } else if (roll < 0.76) {
-        state.roomType = 'chest';
-        state.enemy = null;
-        addLog('Ты нашёл запертый сундук.');
-      } else {
-        state.roomType = 'altar';
-        state.enemy = null;
-        addLog('Перед тобой древний алтарь.');
       }
+
+      state.choices = picks.map((p) => ({ ...p, targetRoom: nextRoom }));
+      state.phase = 'choose_path';
     }
 
-    function handleAttack() {
-      if (!state.enemy || state.gameOver || state.won) return;
+    function choosePath(idx) {
+      const pick = state.choices[idx];
+      if (!pick) return;
+      state.room = pick.targetRoom;
+      state.dodging = false;
+      const zone = getZone();
 
-      const dmg = state.atk + Math.floor(Math.random() * 3);
-      state.enemy.hp -= dmg;
-      addLog(`Ты нанёс ${dmg} урона по «${state.enemy.name}».`);
-
-      if (state.enemy.hp <= 0) {
-        const loot = state.enemy.gold;
-        state.gold += loot;
-        const defeatedBoss = state.enemy.isBoss;
-        addLog(`«${state.enemy.name}» повержен! Награда: +${loot} золота.`);
-        state.enemy = null;
-
-        if (defeatedBoss) {
-          state.won = true;
-          state.roomType = 'victory';
-          addLog('Победа! Ядро подземелья освобождено.');
-        } else {
-          state.floor += 1;
-          generateRoom();
-        }
+      if (pick.type === 'rest_shrine') {
+        state.phase = 'rest';
+        state.currentRoom = { title: '🔥 Костёр в глубине', desc: 'Тихий уголок между этапами. Можно перевести дух и потратить кости хитов.' };
+        addLog(`Комната ${state.room}/${TOTAL_ROOMS}: найден безопасный костёр.`);
         render();
         return;
       }
 
-      state.hp -= state.enemy.atk;
-      addLog(`«${state.enemy.name}» бьёт в ответ на ${state.enemy.atk} урона.`);
+      if (pick.type === 'combat') {
+        const list = ENEMIES_BY_ZONE[zone];
+        const tpl = list[Math.floor(Math.random() * list.length)];
+        state.enemy = {
+          name: tpl.name,
+          hp: tpl.hp,
+          maxHp: tpl.hp,
+          ac: tpl.ac,
+          atkMod: tpl.atkMod,
+          dmgDice: tpl.dmgDice,
+          dmgBonus: tpl.dmgBonus,
+          gold: tpl.gold,
+          isBoss: false
+        };
+        state.phase = 'room';
+        state.currentRoom = { type: 'combat', title: '⚔️ Схватка в коридоре', desc: 'Противник преградил путь дальше.' };
+        addLog(`Комната ${state.room}/${TOTAL_ROOMS}: бой с «${state.enemy.name}» (КБ ${state.enemy.ac}, HP ${state.enemy.hp}).`);
+      } else if (pick.type === 'treasure') {
+        const dc = 11 + zone;
+        const save = savingThrow(dc, Math.floor(state.atkMod / 2));
+        const goldFound = 16 + zone * 10;
+        if (save.ok) {
+          state.gold += goldFound;
+          if (Math.random() < 0.55) {
+            state.potions += 1;
+            addLog(`Спасбросок (1d20+${Math.floor(state.atkMod/2)}=${save.sum} vs СЛ ${dc}) пройден! Найдено ${goldFound} золота и зелье.`);
+          } else {
+            addLog(`Спасбросок (${save.sum} vs СЛ ${dc}) пройден! Обезврежен механизм, получено ${goldFound} золота.`);
+          }
+        } else {
+          const trapDmg = rollDie(6) + zone * 2;
+          state.hp = Math.max(1, state.hp - trapDmg);
+          state.gold += Math.floor(goldFound / 2);
+          addLog(`Спасбросок провален (${save.sum} vs СЛ ${dc})! Ловушка нанесла ${trapDmg} урона, подобрано ${Math.floor(goldFound / 2)} золота.`);
+        }
+        state.phase = 'room';
+        state.currentRoom = { type: 'resolved', title: '📦 Комната с тайником', desc: 'Комната исследована. Выбери, куда идти дальше.' };
+      } else if (pick.type === 'shrine') {
+        state.phase = 'room';
+        state.currentRoom = {
+          type: 'shrine',
+          title: '⛩️ Алтарь древних',
+          desc: 'Руны на стенах пульсируют. Выбери одно благословение:'
+        };
+        addLog(`Комната ${state.room}/${TOTAL_ROOMS}: найден древний алтарь.`);
+      } else {
+        // Загадочный зал
+        const r = Math.random();
+        if (r < 0.45) {
+          state.hitDice += 1;
+          state.gold += 15;
+          addLog(`В зале найден свиток выносливости: +1 Кость хитов и +15 золота.`);
+        } else if (r < 0.78) {
+          state.advantageNext = true;
+          addLog(`Тёмный резонанс дарует Преимущество на твой следующий бросок атаки!`);
+        } else {
+          const heal = 8 + zone * 3;
+          state.hp = Math.min(state.maxHp, state.hp + heal);
+          addLog(`Источник чистой воды восстановил ${heal} HP.`);
+        }
+        state.phase = 'room';
+        state.currentRoom = { type: 'resolved', title: '🎲 Загадочный зал', desc: 'Событие завершено. Продолжай путь.' };
+      }
 
-      if (state.hp <= 0) {
-        state.hp = 0;
-        state.gameOver = true;
-        state.roomType = 'defeat';
-        addLog('Ты пал в бою.');
+      render();
+    }
+
+    function takeShrine(mode) {
+      if (mode === 'atk') {
+        state.atkMod += 1;
+        state.dmgBonus += 2;
+        addLog('Алтарь закалил клинок: +1 к попаданию и +2 к урону.');
+      } else if (mode === 'hp') {
+        state.maxHp += 10;
+        state.hp = Math.min(state.maxHp, state.hp + 12);
+        addLog('Алтарь укрепил тело: +10 к макс. HP и восстановлено 12 HP.');
+      } else if (mode === 'ac') {
+        state.ac += 1;
+        state.hitDice += 1;
+        addLog('Алтарь усилил защиту: +1 к КБ (AC) и +1 Кость хитов.');
+      }
+      state.currentRoom = { type: 'resolved', title: '⛩️ Благословение получено', desc: 'Энергия алтаря утихла.' };
+      render();
+    }
+
+    function spendHitDie() {
+      if (state.hitDice <= 0 || state.hp >= state.maxHp) return;
+      state.hitDice -= 1;
+      const rolled = rollDie(state.hitDieSize);
+      const mod = Math.max(1, state.atkMod);
+      const totalHeal = rolled + mod;
+      state.hp = Math.min(state.maxHp, state.hp + totalHeal);
+      addLog(`Короткий привал: потрачена 1 кость хитов (${rolled}+${mod} = +${totalHeal} HP).`);
+      render();
+    }
+
+    function enterCamp() {
+      state.phase = 'camp';
+      state.skillReady = true;
+      addLog('Ты вышел в Зал Подготовки перед боссом! Восстановлен классовый приём.');
+      render();
+    }
+
+    function buyCampItem(item) {
+      if (item === 'whetstone' && state.gold >= 30) {
+        state.gold -= 30;
+        state.atkMod += 1;
+        state.dmgBonus += 2;
+        addLog('Куплено масло заточки (-30 зол.): +1 к атаке и +2 к урону.');
+      } else if (item === 'armor' && state.gold >= 35) {
+        state.gold -= 35;
+        state.ac += 1;
+        state.maxHp += 8;
+        state.hp = Math.min(state.maxHp, state.hp + 8);
+        addLog('Усилена броня (-35 зол.): +1 к КБ и +8 к макс. HP.');
+      } else if (item === 'potion' && state.gold >= 20) {
+        state.gold -= 20;
+        state.potions += 1;
+        addLog('Куплено зелье лечения (-20 зол.): +1 зелье.');
+      } else if (item === 'rest_full' && state.gold >= 25) {
+        state.gold -= 25;
+        state.hp = state.maxHp;
+        state.hitDice += 1;
+        addLog('Полный отдых у костра (-25 зол.): здоровье восстановлено до максимума, +1 кость хитов.');
       }
       render();
     }
 
-    function handlePotion() {
-      if (state.potions <= 0 || state.hp >= state.maxHp || state.gameOver || state.won) return;
+    function startBossFight() {
+      state.enemy = {
+        ...BOSS,
+        hp: BOSS.maxHp,
+        turnCount: 0
+      };
+      state.dodging = false;
+      state.enemyDisadvantage = false;
+      state.phase = 'boss';
+      addLog('⚔️ БОЙ С БОССОМ: «Хранитель Ядра» пробудился! (КБ 16, HP 95)');
+      render();
+    }
+
+    function useClassSkill() {
+      if (!state.skillReady || !state.enemy) return;
+      state.skillReady = false;
+
+      if (state.classKey === 'fighter') {
+        state.advantageNext = true;
+        state.sneakBonusDice = 1; // +1d6 бонус урона
+        addLog('Приём «Удар с плеча»: следующая атака с Преимуществом и +1d6 урона.');
+        render();
+        return;
+      }
+
+      if (state.classKey === 'rogue') {
+        state.advantageNext = true;
+        state.sneakBonusDice = 2; // +2d6 скрытого урона
+        addLog('Приём «Скрытый выпад»: следующая атака с Преимуществом, крит на 19–20 и +2d6 урона.');
+        render();
+        return;
+      }
+
+      if (state.classKey === 'mage') {
+        const d1 = rollDie(6);
+        const d2 = rollDie(6);
+        const dmg = d1 + d2 + state.atkMod + state.dmgBonus;
+        state.enemy.hp -= dmg;
+        state.enemyDisadvantage = true;
+        addLog(`«Цепной разряд» бьёт на ${dmg} урона (2d6=${d1}+${d2} + ${state.atkMod + state.dmgBonus}) и накладывает Помеху на врага!`);
+        if (state.enemy.hp <= 0) {
+          onEnemyDefeated();
+          return;
+        }
+        enemyTurn();
+      }
+    }
+
+    function useDodge() {
+      if (!state.enemy) return;
+      state.dodging = true;
+      addLog('Ты встал в стойку Уклонения: атаки по тебе пойдут с Помехой до твоего хода.');
+      enemyTurn();
+    }
+
+    function usePotionInCombat() {
+      if (state.potions <= 0 || state.hp >= state.maxHp || !state.enemy) return;
       state.potions -= 1;
-      const heal = 15;
+      const heal = 16 + Math.max(0, state.atkMod);
       state.hp = Math.min(state.maxHp, state.hp + heal);
       addLog(`Выпито зелье: +${heal} HP.`);
+      enemyTurn();
+    }
 
-      if (state.enemy) {
-        state.hp -= state.enemy.atk;
-        addLog(`«${state.enemy.name}» атакует на ${state.enemy.atk} урона.`);
-        if (state.hp <= 0) {
-          state.hp = 0;
-          state.gameOver = true;
-          state.roomType = 'defeat';
-          addLog('Ты пал в бою.');
-        }
+    function handleAttack() {
+      if (!state.enemy) return;
+
+      const mode = state.advantageNext ? 'advantage' : 'normal';
+      state.advantageNext = false;
+
+      const roll = rollD20(mode);
+      const isNat20 = roll.total === 20;
+      const isNat1 = roll.total === 1;
+      const isCrit = isNat20 || (roll.total >= state.critRange && !isNat1);
+      const totalToHit = roll.total + state.atkMod;
+
+      const bonusDiceCount = state.sneakBonusDice;
+      state.sneakBonusDice = 0;
+
+      if (isNat1 || (!isCrit && totalToHit < state.enemy.ac)) {
+        addLog(`Промах! ${roll.detail} + ${state.atkMod} = ${totalToHit} против КБ ${state.enemy.ac}.`);
+        enemyTurn();
+        return;
       }
+
+      const diceMultiplier = isCrit ? 2 : 1;
+      let dmg = 0;
+      const diceParts = [];
+      for (let i = 0; i < diceMultiplier; i++) {
+        const d = rollDie(state.dmgDice);
+        dmg += d;
+        diceParts.push(`d${state.dmgDice}(${d})`);
+      }
+      for (let i = 0; i < bonusDiceCount * diceMultiplier; i++) {
+        const sd = rollDie(6);
+        dmg += sd;
+        diceParts.push(`d6(${sd})`);
+      }
+      dmg += state.atkMod + state.dmgBonus;
+
+      state.enemy.hp -= dmg;
+      addLog(
+        `${isCrit ? '💥 КРИТ! ' : '⚔️ Попадание! '} ${roll.detail} + ${state.atkMod} = ${totalToHit} (КБ ${state.enemy.ac}) → ${dmg} урона [${diceParts.join(' + ')} + ${state.atkMod + state.dmgBonus}].`
+      );
+
+      if (state.enemy.hp <= 0) {
+        onEnemyDefeated();
+        return;
+      }
+
+      enemyTurn();
+    }
+
+    function enemyTurn() {
+      if (!state.enemy) return;
+      const e = state.enemy;
+      e.turnCount = (e.turnCount || 0) + 1;
+
+      let mode = 'normal';
+      if (state.dodging || state.enemyDisadvantage) {
+        mode = 'disadvantage';
+      }
+      state.dodging = false;
+      state.enemyDisadvantage = false;
+
+      // Особая атака босса каждый 3-й ход — спасбросок Ловкости/Телосложения (СЛ 14)
+      if (e.isBoss && e.turnCount % 3 === 0) {
+        const dc = 14;
+        const save = savingThrow(dc, Math.floor(state.atkMod / 2));
+        const raw = rollDie(e.dmgDice) + e.dmgBonus + 2;
+        const finalDmg = save.ok ? Math.max(2, Math.floor(raw / 2)) : raw;
+        state.hp -= finalDmg;
+        addLog(
+          `🔥 «Хранитель Ядра» запускает Перегрузку! Спасбросок: 1d20+${Math.floor(state.atkMod/2)}=${save.sum} vs СЛ ${dc} (${save.ok ? 'успех, пол-урона' : 'провал'}) → ${finalDmg} урона.`
+        );
+        checkPlayerDeath();
+        render();
+        return;
+      }
+
+      const roll = rollD20(mode);
+      const isCrit = roll.total === 20;
+      const isMiss = roll.total === 1 || (!isCrit && roll.total + e.atkMod < state.ac);
+
+      if (isMiss) {
+        addLog(`«${e.name}» промахнулся (${roll.detail} + ${e.atkMod} vs твой КБ ${state.ac}).`);
+        render();
+        return;
+      }
+
+      const mult = isCrit ? 2 : 1;
+      let dmg = e.dmgBonus;
+      for (let i = 0; i < mult; i++) {
+        dmg += rollDie(e.dmgDice);
+      }
+      state.hp -= dmg;
+      addLog(`${isCrit ? '💀 КРИТ ВРАГА! ' : ''}«${e.name}» наносит ${dmg} урона (${roll.detail} + ${e.atkMod} vs КБ ${state.ac}).`);
+
+      checkPlayerDeath();
       render();
     }
 
-    function handleOpenChest() {
-      const r = Math.random();
-      if (r < 0.45) {
-        const coins = 12 + state.floor * 5;
-        state.gold += coins;
-        addLog(`В сундуке найдено ${coins} золота.`);
-      } else if (r < 0.8) {
-        state.potions += 1;
-        addLog('В сундуке лежит зелье лечения (+1 зелье).');
+    function checkPlayerDeath() {
+      if (state.hp <= 0) {
+        state.hp = 0;
+        state.enemy = null;
+        state.won = false;
+        state.phase = 'end';
+        addLog('💀 Твоё здоровье упало до 0. Поход завершён.');
+      }
+    }
+
+    function onEnemyDefeated() {
+      const defeatedBoss = state.enemy.isBoss;
+      const reward = state.enemy.gold;
+      state.gold += reward;
+      addLog(`🏆 «${state.enemy.name}» повержен! Получено +${reward} золота.`);
+      state.enemy = null;
+
+      if (defeatedBoss) {
+        state.won = true;
+        state.phase = 'end';
+        addLog('🎉 Победа! Ядро подземелья освобождено, забег пройден!');
+        render();
+        return;
+      }
+
+      if (state.room >= TOTAL_ROOMS) {
+        enterCamp();
       } else {
-        const trap = 5 + state.floor * 2;
-        state.hp = Math.max(1, state.hp - trap);
-        addLog(`Сундук оказался ловушкой! Потеряно ${trap} HP.`);
+        preparePathChoices();
       }
-      state.floor += 1;
-      generateRoom();
       render();
     }
 
-    function handleAltar(choice) {
-      if (choice === 'atk') {
-        state.atk += 2;
-        addLog('Алтарь закалил твоё оружие: +2 к атаке.');
-      } else {
-        state.maxHp += 6;
-        state.hp = Math.min(state.maxHp, state.hp + 10);
-        addLog('Алтарь укрепил тело: +6 к макс. HP и восстановлено 10 HP.');
-      }
-      state.floor += 1;
-      generateRoom();
-      render();
-    }
-
-    function restartGame() {
-      state.floor = 1;
-      state.hp = 30;
-      state.maxHp = 30;
-      state.atk = 6;
-      state.gold = 0;
-      state.potions = 1;
+    function restartToClassSelect() {
+      state.phase = 'select_class';
+      state.classKey = null;
+      state.room = 0;
       state.enemy = null;
       state.won = false;
-      state.gameOver = false;
-      state.log = ['Новый спуск в Подземелье байтов начат.'];
-      generateRoom();
+      state.log = ['Выбери класс героя, чтобы начать новый спуск.'];
       render();
     }
 
     function render() {
-      document.getElementById('floorBadge').textContent = `Этаж ${Math.min(state.floor, MAX_FLOORS)} / ${MAX_FLOORS}`;
+      const zone = getZone();
+      document.getElementById('zoneBadge').textContent = state.phase === 'select_class' ? 'Подготовка' : `Этап ${zone}/3`;
+      document.getElementById('roomBadge').textContent = `Комната ${Math.min(state.room, TOTAL_ROOMS)}/${TOTAL_ROOMS}`;
+
       document.getElementById('hpVal').textContent = `${state.hp}/${state.maxHp}`;
-      document.getElementById('atkVal').textContent = state.atk;
+      document.getElementById('acVal').textContent = state.ac;
+      const totalDmgBonus = state.atkMod + state.dmgBonus;
+      document.getElementById('atkVal').textContent = `+${state.atkMod} (урон +${totalDmgBonus})`;
       document.getElementById('goldVal').textContent = state.gold;
       document.getElementById('potVal').textContent = state.potions;
+      document.getElementById('hdVal').textContent = `${state.hitDice}d${state.hitDieSize}`;
 
-      const sceneTitle = document.getElementById('sceneTitle');
-      const sceneDesc = document.getElementById('sceneDesc');
+      const c = state.classKey ? CLASSES[state.classKey] : null;
+      document.getElementById('classLabel').textContent = c ? `Класс: ${c.name} (кость урона d${state.dmgDice})` : 'Класс: не выбран';
+
+      const effects = [];
+      if (state.skillReady && c) effects.push(`<span class="pill-effect">✨ Приём готов</span>`);
+      if (state.advantageNext) effects.push(`<span class="pill-effect">🎲 Преимущество</span>`);
+      if (state.dodging) effects.push(`<span class="pill-effect">🛡️ Уклонение</span>`);
+      if (state.enemyDisadvantage) effects.push(`<span class="pill-effect warn">💫 Враг с помехой</span>`);
+      document.getElementById('effectsBox').innerHTML = effects.join(' ');
+
+      const titleEl = document.getElementById('sceneTitle');
+      const descEl = document.getElementById('sceneDesc');
       const enemyBox = document.getElementById('enemyBox');
+      const extraBox = document.getElementById('extraBox');
       const actionsBox = document.getElementById('actionsBox');
+
+      enemyBox.style.display = 'none';
+      extraBox.innerHTML = '';
       actionsBox.innerHTML = '';
 
-      if (state.roomType === 'combat' || state.roomType === 'boss') {
-        sceneTitle.textContent = state.roomType === 'boss' ? '👑 Босс этажа' : '⚔️ Схватка';
-        sceneDesc.textContent = state.roomType === 'boss'
-          ? 'Финальное испытание. Победи Хранителя Ядра, чтобы пройти игру.'
-          : 'Путь преграждает враг. Выбери действие.';
-        enemyBox.style.display = 'block';
-        enemyBox.textContent = `${state.enemy.name} — HP: ${Math.max(0, state.enemy.hp)}/${state.enemy.maxHp} | Урон: ${state.enemy.atk}`;
+      if (state.phase === 'select_class') {
+        titleEl.textContent = 'Выбор класса';
+        descEl.textContent = 'Впереди 3 этапа (12 комнат), привалы, алтари, лагерь перед боссом и «Хранитель Ядра». Выбери стиль игры:';
 
-        const atkBtn = document.createElement('button');
-        atkBtn.className = 'primary';
-        atkBtn.textContent = '⚔️ Атаковать';
-        atkBtn.onclick = handleAttack;
+        const grid = document.createElement('div');
+        grid.className = 'class-grid';
+        Object.entries(CLASSES).forEach(([key, info]) => {
+          const btn = document.createElement('button');
+          btn.className = 'class-card';
+          btn.innerHTML = `<strong>${info.name} — HP ${info.hp} | КБ ${info.ac} | Атака +${info.atkMod} (d${info.dmgDice})</strong><span>${info.skillName}: ${info.skillDesc}</span>`;
+          btn.onclick = () => startClass(key);
+          grid.appendChild(btn);
+        });
+        extraBox.appendChild(grid);
+      } else if (state.phase === 'choose_path') {
+        titleEl.textContent = `Выбор пути — Комната ${state.room + 1} из ${TOTAL_ROOMS}`;
+        descEl.textContent = 'Куда свернёшь дальше? Выбери один из двух маршрутов.';
 
-        const potBtn = document.createElement('button');
-        potBtn.textContent = `🧪 Зелье (${state.potions})`;
-        potBtn.disabled = state.potions <= 0 || state.hp >= state.maxHp;
-        potBtn.onclick = handlePotion;
+        state.choices.forEach((ch, idx) => {
+          const btn = document.createElement('button');
+          btn.className = idx === 0 ? 'primary' : '';
+          btn.innerHTML = `${ch.label}<br><span style="font-size:11px;opacity:0.8">${ch.hint}</span>`;
+          btn.onclick = () => choosePath(idx);
+          actionsBox.appendChild(btn);
+        });
+      } else if (state.phase === 'rest') {
+        titleEl.textContent = state.currentRoom.title;
+        descEl.textContent = state.currentRoom.desc;
 
-        actionsBox.append(atkBtn, potBtn);
-      } else if (state.roomType === 'chest') {
-        enemyBox.style.display = 'none';
-        sceneTitle.textContent = '📦 Сундук';
-        sceneDesc.textContent = 'Внутри может быть золото, зелье или ловушка.';
+        const restBtn = document.createElement('button');
+        restBtn.className = 'ok';
+        restBtn.textContent = `🎲 Потратить кость HP (${state.hitDice} осталось)`;
+        restBtn.disabled = state.hitDice <= 0 || state.hp >= state.maxHp;
+        restBtn.onclick = spendHitDie;
 
-        const openBtn = document.createElement('button');
-        openBtn.className = 'primary';
-        openBtn.textContent = '🔓 Открыть';
-        openBtn.onclick = handleOpenChest;
-
-        const skipBtn = document.createElement('button');
-        skipBtn.textContent = '➡️ Дальше';
-        skipBtn.onclick = () => {
-          state.floor += 1;
-          generateRoom();
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'primary';
+        nextBtn.textContent = '➡️ Продолжить путь';
+        nextBtn.onclick = () => {
+          preparePathChoices();
           render();
         };
 
-        actionsBox.append(openBtn, skipBtn);
-      } else if (state.roomType === 'altar') {
-        enemyBox.style.display = 'none';
-        sceneTitle.textContent = '⛩️ Древний алтарь';
-        sceneDesc.textContent = 'Выбери благословение и спускайся ниже.';
+        actionsBox.append(restBtn, nextBtn);
+      } else if (state.phase === 'room') {
+        titleEl.textContent = state.currentRoom.title;
+        descEl.textContent = state.currentRoom.desc;
 
-        const atkUpBtn = document.createElement('button');
-        atkUpBtn.className = 'primary';
-        atkUpBtn.textContent = '⚔️ +2 Атаки';
-        atkUpBtn.onclick = () => handleAltar('atk');
+        if (state.enemy) {
+          enemyBox.style.display = 'block';
+          enemyBox.innerHTML = `<strong>${state.enemy.name}</strong> — HP: ${Math.max(0, state.enemy.hp)}/${state.enemy.maxHp} | КБ: ${state.enemy.ac} | Атака: +${state.enemy.atkMod} (d${state.enemy.dmgDice}+${state.enemy.dmgBonus})`;
+          renderCombatButtons(actionsBox);
+        } else if (state.currentRoom.type === 'shrine') {
+          const b1 = document.createElement('button');
+          b1.className = 'primary';
+          b1.textContent = '⚔️ +1 Атака и +2 Урон';
+          b1.onclick = () => takeShrine('atk');
 
-        const hpUpBtn = document.createElement('button');
-        hpUpBtn.textContent = '❤️ +6 Макс. HP';
-        hpUpBtn.onclick = () => handleAltar('hp');
+          const b2 = document.createElement('button');
+          b2.className = 'ok';
+          b2.textContent = '❤️ +10 Макс. HP и +12 HP';
+          b2.onclick = () => takeShrine('hp');
 
-        actionsBox.append(atkUpBtn, hpUpBtn);
-      } else if (state.roomType === 'victory') {
-        enemyBox.style.display = 'none';
-        sceneTitle.textContent = '🏆 Победа!';
-        sceneDesc.textContent = `Ты прошёл все 5 этажей и собрал ${state.gold} золота.`;
+          const b3 = document.createElement('button');
+          b3.textContent = '🛡️ +1 КБ и +1 Кость HP';
+          b3.onclick = () => takeShrine('ac');
+
+          actionsBox.append(b1, b2, b3);
+        } else {
+          const nextBtn = document.createElement('button');
+          nextBtn.className = 'primary';
+          nextBtn.textContent = '➡️ Дальше';
+          nextBtn.onclick = () => {
+            preparePathChoices();
+            render();
+          };
+          actionsBox.appendChild(nextBtn);
+        }
+      } else if (state.phase === 'camp') {
+        titleEl.textContent = '🏕️ Лагерь перед Ядром';
+        descEl.textContent = 'Все 12 комнат пройдены! Подготовься к бою с «Хранителем Ядра» (КБ 16, HP 95).';
+
+        const bAtk = document.createElement('button');
+        bAtk.className = 'gold-btn';
+        bAtk.textContent = '🗡️ Заточка (30 зол.): +1 Атака, +2 Урон';
+        bAtk.disabled = state.gold < 30;
+        bAtk.onclick = () => buyCampItem('whetstone');
+
+        const bArm = document.createElement('button');
+        bArm.className = 'gold-btn';
+        bArm.textContent = '🛡️ Броня (35 зол.): +1 КБ, +8 Макс. HP';
+        bArm.disabled = state.gold < 35;
+        bArm.onclick = () => buyCampItem('armor');
+
+        const bPot = document.createElement('button');
+        bPot.className = 'gold-btn';
+        bPot.textContent = '🧪 Зелье (20 зол.): +1 зелье';
+        bPot.disabled = state.gold < 20;
+        bPot.onclick = () => buyCampItem('potion');
+
+        const bRest = document.createElement('button');
+        bRest.className = 'ok';
+        bRest.textContent = '🛌 Полный отдых (25 зол.): фулл HP + 1 кость';
+        bRest.disabled = state.gold < 25;
+        bRest.onclick = () => buyCampItem('rest_full');
+
+        const bBoss = document.createElement('button');
+        bBoss.className = 'danger';
+        bBoss.style.gridColumn = '1 / -1';
+        bBoss.textContent = '👑 Войти к Хранителю Ядра';
+        bBoss.onclick = startBossFight;
+
+        actionsBox.append(bAtk, bArm, bPot, bRest, bBoss);
+      } else if (state.phase === 'boss') {
+        titleEl.textContent = '👑 Финальный босс: Хранитель Ядра';
+        descEl.textContent = 'Каждый 3-й ход босс проводит «Перегрузку» (спасбросок для половинного урона). Используй приёмы, уклонение и зелья!';
+
+        enemyBox.style.display = 'block';
+        enemyBox.innerHTML = `<strong>${state.enemy.name}</strong> — HP: ${Math.max(0, state.enemy.hp)}/${state.enemy.maxHp} | КБ: ${state.enemy.ac} | Атака: +${state.enemy.atkMod} (d${state.enemy.dmgDice}+${state.enemy.dmgBonus}) | Ход: ${state.enemy.turnCount || 0}`;
+        renderCombatButtons(actionsBox);
+      } else if (state.phase === 'end') {
+        titleEl.textContent = state.won ? '🏆 Победа!' : '💀 Поражение';
+        descEl.textContent = state.won
+          ? `Ты одолел Хранителя Ядра и собрал ${state.gold} золота!`
+          : `Ты пал на ${state.room}-й комнате (Этап ${zone}/3). Золото: ${state.gold}.`;
 
         const restartBtn = document.createElement('button');
-        restartBtn.className = 'primary';
-        restartBtn.textContent = '🔄 Сыграть снова';
-        restartBtn.onclick = restartGame;
-        actionsBox.append(restartBtn);
-      } else {
-        enemyBox.style.display = 'none';
-        sceneTitle.textContent = '💀 Поражение';
-        sceneDesc.textContent = `Ты дошёл до ${state.floor}-го этажа и собрал ${state.gold} золота.`;
-
-        const restartBtn = document.createElement('button');
-        restartBtn.className = 'danger';
-        restartBtn.textContent = '🔄 Начать заново';
-        restartBtn.onclick = restartGame;
-        actionsBox.append(restartBtn);
+        restartBtn.className = state.won ? 'primary' : 'danger';
+        restartBtn.style.gridColumn = '1 / -1';
+        restartBtn.textContent = '🔄 Выбрать класс и начать заново';
+        restartBtn.onclick = restartToClassSelect;
+        actionsBox.appendChild(restartBtn);
       }
 
-      const logBox = document.getElementById('logBox');
-      logBox.innerHTML = state.log.map((entry) => `<div class="log-entry">${entry}</div>`).join('');
+      document.getElementById('logBox').innerHTML = state.log
+        .map((entry) => `<div class="log-entry">${entry}</div>`)
+        .join('');
     }
 
-    generateRoom();
+    function renderCombatButtons(container) {
+      const c = CLASSES[state.classKey];
+
+      const atkBtn = document.createElement('button');
+      atkBtn.className = 'primary';
+      atkBtn.textContent = '⚔️ Атаковать (1d20)';
+      atkBtn.onclick = handleAttack;
+
+      const skillBtn = document.createElement('button');
+      skillBtn.className = 'ok';
+      skillBtn.textContent = state.skillReady ? `✨ ${c.skillName.split(' (')[0]}` : '✨ Приём потрачен';
+      skillBtn.disabled = !state.skillReady;
+      skillBtn.onclick = useClassSkill;
+
+      const dodgeBtn = document.createElement('button');
+      dodgeBtn.textContent = '🛡️ Уклонение (Помеха врагу)';
+      dodgeBtn.onclick = useDodge;
+
+      const potBtn = document.createElement('button');
+      potBtn.textContent = `🧪 Зелье (${state.potions})`;
+      potBtn.disabled = state.potions <= 0 || state.hp >= state.maxHp;
+      potBtn.onclick = usePotionInCombat;
+
+      container.append(atkBtn, skillBtn, dodgeBtn, potBtn);
+    }
+
     render();
   </script>
 </body>
