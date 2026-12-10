@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Подземелье байтов</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #0f1117);
+      --surface: var(--tg-theme-secondary-bg-color, #191d28);
+      --text: var(--tg-theme-text-color, #f3f5f8);
+      --hint: var(--tg-theme-hint-color, #9aa3b2);
+      --accent: var(--tg-theme-button-color, #4f7cff);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --danger: #e55353;
+      --ok: #2fb36d;
+      --gold: #e6b422;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .floor-badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(79, 124, 255, 0.18);
+      border: 1px solid rgba(79, 124, 255, 0.4);
+      font-weight: 600;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .stat {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      padding: 8px 6px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--hint);
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .hp { color: var(--danger); }
+    .atk { color: var(--accent); }
+    .gold { color: var(--gold); }
+    .pot { color: var(--ok); }
+
+    .scene-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .scene-desc {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text);
+      margin: 0 0 10px;
+    }
+
+    .enemy-box {
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(229, 83, 83, 0.12);
+      border: 1px solid rgba(229, 83, 83, 0.35);
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    button.danger {
+      background: rgba(229, 83, 83, 0.2);
+      border-color: rgba(229, 83, 83, 0.5);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .log {
+      max-height: 160px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--hint);
+    }
+
+    .log-entry {
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .log-entry:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1 class="title">🌑 Подземелье байтов</h1>
+      <span class="floor-badge" id="floorBadge">Этаж 1 / 5</span>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Здоровье</div>
+        <div class="stat-value hp" id="hpVal">30/30</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Атака</div>
+        <div class="stat-value atk" id="atkVal">6</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Золото</div>
+        <div class="stat-value gold" id="goldVal">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Зелья</div>
+        <div class="stat-value pot" id="potVal">1</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="scene-title" id="sceneTitle">Комната</h2>
+    <p class="scene-desc" id="sceneDesc"></p>
+    <div class="enemy-box" id="enemyBox" style="display: none;"></div>
+    <div class="actions" id="actionsBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="log" id="logBox"></div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const MAX_FLOORS = 5;
+
+    const MOBS = [
+      { name: 'Слизень кэша', hp: 14, atk: 3, gold: 8 },
+      { name: 'Гремлин сокета', hp: 20, atk: 5, gold: 12 },
+      { name: 'Страж регистров', hp: 26, atk: 6, gold: 16 }
+    ];
+
+    const BOSS = {
+      name: 'Хранитель Ядра',
+      hp: 52,
+      atk: 9,
+      gold: 50
+    };
+
+    const state = {
+      floor: 1,
+      hp: 30,
+      maxHp: 30,
+      atk: 6,
+      gold: 0,
+      potions: 1,
+      roomType: 'explore',
+      enemy: null,
+      won: false,
+      gameOver: false,
+      log: ['Ты спустился в Подземелье байтов. Цель — 5-й этаж.']
+    };
+
+    function addLog(text) {
+      state.log.unshift(text);
+      if (state.log.length > 20) state.log.pop();
+    }
+
+    function generateRoom() {
+      if (state.won || state.gameOver) return;
+
+      if (state.floor === MAX_FLOORS) {
+        state.roomType = 'boss';
+        state.enemy = {
+          name: BOSS.name,
+          hp: BOSS.hp,
+          maxHp: BOSS.hp,
+          atk: BOSS.atk,
+          gold: BOSS.gold,
+          isBoss: true
+        };
+        addLog('На 5-м этаже тебя встречает Хранитель Ядра!');
+        return;
+      }
+
+      const roll = Math.random();
+      if (roll < 0.48) {
+        const base = MOBS[Math.min(MOBS.length - 1, Math.floor((state.floor - 1) / 1.5))];
+        const scale = 1 + (state.floor - 1) * 0.2;
+        const hp = Math.round(base.hp * scale);
+        const atk = Math.round(base.atk * scale);
+        state.roomType = 'combat';
+        state.enemy = {
+          name: base.name,
+          hp,
+          maxHp: hp,
+          atk,
+          gold: Math.round(base.gold * scale),
+          isBoss: false
+        };
+        addLog(`Впереди показался ${state.enemy.name} (${hp} HP, ${atk} ATK).`);
+      } else if (roll < 0.76) {
+        state.roomType = 'chest';
+        state.enemy = null;
+        addLog('Ты нашёл запертый сундук.');
+      } else {
+        state.roomType = 'altar';
+        state.enemy = null;
+        addLog('Перед тобой древний алтарь.');
+      }
+    }
+
+    function handleAttack() {
+      if (!state.enemy || state.gameOver || state.won) return;
+
+      const dmg = state.atk + Math.floor(Math.random() * 3);
+      state.enemy.hp -= dmg;
+      addLog(`Ты нанёс ${dmg} урона по «${state.enemy.name}».`);
+
+      if (state.enemy.hp <= 0) {
+        const loot = state.enemy.gold;
+        state.gold += loot;
+        const defeatedBoss = state.enemy.isBoss;
+        addLog(`«${state.enemy.name}» повержен! Награда: +${loot} золота.`);
+        state.enemy = null;
+
+        if (defeatedBoss) {
+          state.won = true;
+          state.roomType = 'victory';
+          addLog('Победа! Ядро подземелья освобождено.');
+        } else {
+          state.floor += 1;
+          generateRoom();
+        }
+        render();
+        return;
+      }
+
+      state.hp -= state.enemy.atk;
+      addLog(`«${state.enemy.name}» бьёт в ответ на ${state.enemy.atk} урона.`);
+
+      if (state.hp <= 0) {
+        state.hp = 0;
+        state.gameOver = true;
+        state.roomType = 'defeat';
+        addLog('Ты пал в бою.');
+      }
+      render();
+    }
+
+    function handlePotion() {
+      if (state.potions <= 0 || state.hp >= state.maxHp || state.gameOver || state.won) return;
+      state.potions -= 1;
+      const heal = 15;
+      state.hp = Math.min(state.maxHp, state.hp + heal);
+      addLog(`Выпито зелье: +${heal} HP.`);
+
+      if (state.enemy) {
+        state.hp -= state.enemy.atk;
+        addLog(`«${state.enemy.name}» атакует на ${state.enemy.atk} урона.`);
+        if (state.hp <= 0) {
+          state.hp = 0;
+          state.gameOver = true;
+          state.roomType = 'defeat';
+          addLog('Ты пал в бою.');
+        }
+      }
+      render();
+    }
+
+    function handleOpenChest() {
+      const r = Math.random();
+      if (r < 0.45) {
+        const coins = 12 + state.floor * 5;
+        state.gold += coins;
+        addLog(`В сундуке найдено ${coins} золота.`);
+      } else if (r < 0.8) {
+        state.potions += 1;
+        addLog('В сундуке лежит зелье лечения (+1 зелье).');
+      } else {
+        const trap = 5 + state.floor * 2;
+        state.hp = Math.max(1, state.hp - trap);
+        addLog(`Сундук оказался ловушкой! Потеряно ${trap} HP.`);
+      }
+      state.floor += 1;
+      generateRoom();
+      render();
+    }
+
+    function handleAltar(choice) {
+      if (choice === 'atk') {
+        state.atk += 2;
+        addLog('Алтарь закалил твоё оружие: +2 к атаке.');
+      } else {
+        state.maxHp += 6;
+        state.hp = Math.min(state.maxHp, state.hp + 10);
+        addLog('Алтарь укрепил тело: +6 к макс. HP и восстановлено 10 HP.');
+      }
+      state.floor += 1;
+      generateRoom();
+      render();
+    }
+
+    function restartGame() {
+      state.floor = 1;
+      state.hp = 30;
+      state.maxHp = 30;
+      state.atk = 6;
+      state.gold = 0;
+      state.potions = 1;
+      state.enemy = null;
+      state.won = false;
+      state.gameOver = false;
+      state.log = ['Новый спуск в Подземелье байтов начат.'];
+      generateRoom();
+      render();
+    }
+
+    function render() {
+      document.getElementById('floorBadge').textContent = `Этаж ${Math.min(state.floor, MAX_FLOORS)} / ${MAX_FLOORS}`;
+      document.getElementById('hpVal').textContent = `${state.hp}/${state.maxHp}`;
+      document.getElementById('atkVal').textContent = state.atk;
+      document.getElementById('goldVal').textContent = state.gold;
+      document.getElementById('potVal').textContent = state.potions;
+
+      const sceneTitle = document.getElementById('sceneTitle');
+      const sceneDesc = document.getElementById('sceneDesc');
+      const enemyBox = document.getElementById('enemyBox');
+      const actionsBox = document.getElementById('actionsBox');
+      actionsBox.innerHTML = '';
+
+      if (state.roomType === 'combat' || state.roomType === 'boss') {
+        sceneTitle.textContent = state.roomType === 'boss' ? '👑 Босс этажа' : '⚔️ Схватка';
+        sceneDesc.textContent = state.roomType === 'boss'
+          ? 'Финальное испытание. Победи Хранителя Ядра, чтобы пройти игру.'
+          : 'Путь преграждает враг. Выбери действие.';
+        enemyBox.style.display = 'block';
+        enemyBox.textContent = `${state.enemy.name} — HP: ${Math.max(0, state.enemy.hp)}/${state.enemy.maxHp} | Урон: ${state.enemy.atk}`;
+
+        const atkBtn = document.createElement('button');
+        atkBtn.className = 'primary';
+        atkBtn.textContent = '⚔️ Атаковать';
+        atkBtn.onclick = handleAttack;
+
+        const potBtn = document.createElement('button');
+        potBtn.textContent = `🧪 Зелье (${state.potions})`;
+        potBtn.disabled = state.potions <= 0 || state.hp >= state.maxHp;
+        potBtn.onclick = handlePotion;
+
+        actionsBox.append(atkBtn, potBtn);
+      } else if (state.roomType === 'chest') {
+        enemyBox.style.display = 'none';
+        sceneTitle.textContent = '📦 Сундук';
+        sceneDesc.textContent = 'Внутри может быть золото, зелье или ловушка.';
+
+        const openBtn = document.createElement('button');
+        openBtn.className = 'primary';
+        openBtn.textContent = '🔓 Открыть';
+        openBtn.onclick = handleOpenChest;
+
+        const skipBtn = document.createElement('button');
+        skipBtn.textContent = '➡️ Дальше';
+        skipBtn.onclick = () => {
+          state.floor += 1;
+          generateRoom();
+          render();
+        };
+
+        actionsBox.append(openBtn, skipBtn);
+      } else if (state.roomType === 'altar') {
+        enemyBox.style.display = 'none';
+        sceneTitle.textContent = '⛩️ Древний алтарь';
+        sceneDesc.textContent = 'Выбери благословение и спускайся ниже.';
+
+        const atkUpBtn = document.createElement('button');
+        atkUpBtn.className = 'primary';
+        atkUpBtn.textContent = '⚔️ +2 Атаки';
+        atkUpBtn.onclick = () => handleAltar('atk');
+
+        const hpUpBtn = document.createElement('button');
+        hpUpBtn.textContent = '❤️ +6 Макс. HP';
+        hpUpBtn.onclick = () => handleAltar('hp');
+
+        actionsBox.append(atkUpBtn, hpUpBtn);
+      } else if (state.roomType === 'victory') {
+        enemyBox.style.display = 'none';
+        sceneTitle.textContent = '🏆 Победа!';
+        sceneDesc.textContent = `Ты прошёл все 5 этажей и собрал ${state.gold} золота.`;
+
+        const restartBtn = document.createElement('button');
+        restartBtn.className = 'primary';
+        restartBtn.textContent = '🔄 Сыграть снова';
+        restartBtn.onclick = restartGame;
+        actionsBox.append(restartBtn);
+      } else {
+        enemyBox.style.display = 'none';
+        sceneTitle.textContent = '💀 Поражение';
+        sceneDesc.textContent = `Ты дошёл до ${state.floor}-го этажа и собрал ${state.gold} золота.`;
+
+        const restartBtn = document.createElement('button');
+        restartBtn.className = 'danger';
+        restartBtn.textContent = '🔄 Начать заново';
+        restartBtn.onclick = restartGame;
+        actionsBox.append(restartBtn);
+      }
+
+      const logBox = document.getElementById('logBox');
+      logBox.innerHTML = state.log.map((entry) => `<div class="log-entry">${entry}</div>`).join('');
+    }
+
+    generateRoom();
+    render();
+  </script>
+</body>
+</html>
