@@ -1376,7 +1376,6 @@
       return Math.max(0, Date.now() - state.runStartedAt);
     }
 
-    // Таймер фиксирует длительность похода, но не начисляет бонус к счёту за быстрое прохождение
     function finalizeRunTimer() {
       if (state.runStartedAt) {
         state.runElapsedMs = Math.max(0, Date.now() - state.runStartedAt);
@@ -4169,7 +4168,9 @@
 
     // --- ЧИСТОЕ API СОСТОЯНИЯ И ДЕЙСТВИЙ ДЛЯ ВНЕШНЕГО БОТА ---
     function getBotSnapshot() {
+      const activeEnemy = getActiveEnemy();
       const boss = state.enemies && state.enemies.find((e) => e.isFinalBoss);
+      const turnSource = activeEnemy || boss;
       return {
         difficultyKey: state.difficultyKey,
         classKey: state.classKey,
@@ -4187,7 +4188,17 @@
         potions: state.potions,
         hitDice: state.hitDice,
         skillReady: state.skillReady,
+        dodging: Boolean(state.dodging),
+        enemyDisadvantage: Boolean(state.enemyDisadvantage),
         inCombat: Boolean(state.enemies && state.enemies.length > 0),
+        enemyCount: state.enemies ? state.enemies.length : 0,
+        enemyHp: activeEnemy ? Math.max(0, Number(activeEnemy.hp) || 0) : 0,
+        enemyMaxHp: activeEnemy ? Math.max(0, Number(activeEnemy.maxHp) || 0) : 0,
+        enemyAc: activeEnemy ? Number(activeEnemy.ac) || 0 : 0,
+        enemyIsBoss: Boolean(activeEnemy && activeEnemy.isFinalBoss),
+        enemyIsMiniBoss: Boolean(activeEnemy && activeEnemy.isMiniBoss),
+        enemyIsMimic: Boolean(activeEnemy && activeEnemy.isMimic),
+        combatTurn: turnSource ? (Number(turnSource.turnCount) || 0) : 0,
         roomType: state.currentRoom ? state.currentRoom.type : null,
         choices: (state.choices || []).map((c) => ({ type: c.type, label: c.label })),
         shopStock: (state.shopStock || []).map((s, idx) => ({ idx, id: s.id, cost: s.cost, soldOut: Boolean(s.soldOut) })),
