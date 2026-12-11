@@ -167,6 +167,12 @@
       color: #8ceba9;
     }
 
+    .badge.timer {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #e2e6f3;
+    }
+
     .mini-btn {
       padding: 3px 8px;
       font-size: 11px;
@@ -664,6 +670,12 @@
       letter-spacing: 0.35px;
     }
 
+    .log-actions-inline {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
     .log-toggle-btn {
       padding: 2px 7px;
       font-size: 10.5px;
@@ -1046,6 +1058,7 @@
         <span class="badge diff" id="diffBadge">Сложность: Искатель</span>
         <span class="badge zone" id="zoneBadge">Акт 1/3</span>
         <span class="badge" id="roomBadge">Порог</span>
+        <span class="badge timer" id="timerBadge">⏱️ 00:00</span>
         <span class="badge score" id="scoreBadge">Очки: 0</span>
         <button class="mini-btn active-toggle" id="diceModeBtn" onclick="toggleDiceMode()">🎲 3D куб</button>
         <button class="mini-btn active-toggle" id="animToggleBtn" onclick="toggleAnimations()">⚡ Анимация</button>
@@ -1061,7 +1074,7 @@
     <div class="player-hp-wrap">
       <div class="hp-bar-header">
         <span class="hp-label">❤️ Жизненная сила</span>
-        <span id="hpVal">44/44</span>
+        <span id="hpVal">46/46</span>
       </div>
       <div class="hp-track">
         <div class="hp-fill healthy" id="hpBarFill"></div>
@@ -1091,7 +1104,7 @@
         <div class="stat-icon">🪙</div>
         <div class="stat-body">
           <div class="stat-label">Золото</div>
-          <div class="stat-value gold" id="goldVal">25</div>
+          <div class="stat-value gold" id="goldVal">24</div>
         </div>
       </div>
       <div class="stat">
@@ -1128,7 +1141,10 @@
   <div class="card" id="logCard">
     <div class="log-header-row">
       <span>Журнал</span>
-      <button class="mini-btn log-toggle-btn" id="logExpandBtn" onclick="toggleLogExpand()">Развернуть</button>
+      <div class="log-actions-inline">
+        <button class="mini-btn log-toggle-btn" id="saveReportBtn" onclick="downloadRunReport()">💾 Отчёт</button>
+        <button class="mini-btn log-toggle-btn" id="logExpandBtn" onclick="toggleLogExpand()">Развернуть</button>
+      </div>
     </div>
     <div class="log" id="logBox"></div>
   </div>
@@ -1169,7 +1185,7 @@
   <div class="levelup-modal" id="levelupModal" aria-hidden="true">
     <div class="levelup-box">
       <h3 class="levelup-title" id="levelupTitle">⬆️ Новый уровень!</h3>
-      <p class="levelup-desc">Кровь и пепел закалили волю — выбери черту:</p>
+      <p class="levelup-desc">Кровь и пепел закалили волю — выбери черту (с учётом лимитов прокачки):</p>
       <button class="perk-btn" onclick="applyLevelUpPerk('vitality')">
         <strong>❤️ Закалка плоти: +8 Макс. HP и +10 HP сейчас</strong>
         <span>Дыхание становится ровнее среди удушливой золы.</span>
@@ -1193,20 +1209,22 @@
     }
 
     function rollRandomDungeonLength() {
-      return 15 + Math.floor(Math.random() * 7);
+      return 14 + Math.floor(Math.random() * 6);
     }
 
     let totalRoomsRun = rollRandomDungeonLength();
-    let miniBossRoomRun = 8;
+    let miniBossSlotsRun = [5, 10];
+    let shopCooldownRooms = 4;
     let warpCooldownRooms = 2;
     let logExpanded = false;
     let use3dDice = true;
     let animationsEnabled = true;
     let headlessMode = false;
+    let isBotRun = false;
 
     const STORY_ACTS = {
       1: 'Акт I — «Окраины Пепельного Дола»: за поваленными вехами тянется серый зольник, где болотная гниль и одичавшие мародёры делят кости павших стражей.',
-      2: 'Акт II — «Склепы Прах-Ткачей»: под холодными сводами жрецы Костяного Прелата сплетают тёмный прах в безмолвных стражей, оберегая ключи от глубинного зала.',
+      2: 'Акт II — «Склепы Прах-Ткачей»: под холодными сводами жрецы пепла сплетают тёмный прах в безмолвных стражей, оберегая ключи от глубинного зала.',
       3: 'Акт III — «Трон Выжженных Земель»: воздух гудит от раскалённого жара, а в центре оплавленного круга ждёт Повелитель Пепла, обративший долину в вечную гарь.'
     };
 
@@ -1227,13 +1245,16 @@
         short: 'Новичок',
         nightmareTier: 0,
         scoreMult: 1.0,
-        desc: 'Тихая мелодия странствий. Множитель ×1.0. Враги слабее, +4 стартовых HP.',
-        enemyHpMult: 0.9,
-        enemyDmgMult: 0.85,
-        enemyAcOffset: -1,
+        desc: 'Ровный путь без лишних жестокостей. Множитель ×1.0. Враги слабее, +8 стартовых HP и больше находок.',
+        enemyHpMult: 0.78,
+        enemyDmgMult: 0.72,
+        enemyAcOffset: -2,
         goldMult: 1.15,
-        dcOffset: -1,
-        playerBonusHp: 4
+        dcOffset: -2,
+        playerBonusHp: 8,
+        bossHpMult: 0.76,
+        bossDmgMult: 0.72,
+        bossAcOffset: -2
       },
       adventurer: {
         name: 'Искатель',
@@ -1241,12 +1262,15 @@
         nightmareTier: 1,
         scoreMult: 1.35,
         desc: 'Тревожный ритм в тумане. Множитель ×1.35. Ровная поступь опасностей.',
-        enemyHpMult: 1.05,
-        enemyDmgMult: 1.0,
+        enemyHpMult: 1.0,
+        enemyDmgMult: 0.98,
         enemyAcOffset: 0,
-        goldMult: 1.0,
+        goldMult: 0.85,
         dcOffset: 0,
-        playerBonusHp: 0
+        playerBonusHp: 0,
+        bossHpMult: 1.04,
+        bossDmgMult: 1.0,
+        bossAcOffset: 0
       },
       veteran: {
         name: 'Ветеран',
@@ -1254,25 +1278,31 @@
         nightmareTier: 2,
         scoreMult: 1.8,
         desc: 'Тяжёлый диссонансный гул и глухой бас. Множитель ×1.8. Суровые схватки.',
-        enemyHpMult: 1.24,
-        enemyDmgMult: 1.16,
+        enemyHpMult: 1.25,
+        enemyDmgMult: 1.2,
         enemyAcOffset: 1,
-        goldMult: 1.1,
+        goldMult: 0.85,
         dcOffset: 1,
-        playerBonusHp: 0
+        playerBonusHp: 0,
+        bossHpMult: 1.32,
+        bossDmgMult: 1.24,
+        bossAcOffset: 1
       },
       nightmare: {
         name: 'Кошмар',
         short: 'Кошмар',
         nightmareTier: 3,
-        scoreMult: 2.4,
-        desc: 'Кошмарный тритоновый шквал и молот бездны. Множитель ×2.4. Безжалостные враги.',
-        enemyHpMult: 1.44,
-        enemyDmgMult: 1.32,
-        enemyAcOffset: 1,
-        goldMult: 1.25,
-        dcOffset: 1,
-        playerBonusHp: 0
+        scoreMult: 2.5,
+        desc: 'Кошмарный тритоновый шквал и молот бездны. Множитель ×2.5. Крайне опасные враги и фазы босса.',
+        enemyHpMult: 1.56,
+        enemyDmgMult: 1.48,
+        enemyAcOffset: 2,
+        goldMult: 0.9,
+        dcOffset: 2,
+        playerBonusHp: 0,
+        bossHpMult: 1.7,
+        bossDmgMult: 1.56,
+        bossAcOffset: 2
       }
     };
 
@@ -1281,18 +1311,26 @@
       phase: 'select_class',
       classKey: null,
       room: 0,
+      lastShopRoom: -10,
+      shopVisitsCount: 0,
       level: 1,
       xp: 0,
-      xpToNext: 50,
+      xpToNext: 45,
       pendingLevelUps: 0,
       rawScore: 0,
-      hp: 44,
-      maxHp: 44,
+      runStartedAt: null,
+      runElapsedMs: 0,
+      hp: 46,
+      maxHp: 46,
       ac: 14,
       atkMod: 3,
       dmgDice: 8,
       dmgBonus: 0,
-      gold: 25,
+      spentUpgradePoints: 0,
+      boughtAtkCount: 0,
+      boughtAcCount: 0,
+      boughtMaxHpCount: 0,
+      gold: 22,
       potions: 2,
       hitDice: 4,
       hitDieSize: 10,
@@ -1315,10 +1353,36 @@
       currentRoom: null,
       pendingRoomEvent: null,
       roomFlavor: '',
+      miniBossEncounterCounts: {},
+      shopStock: [],
       enemies: [],
       won: false,
+      actionHistory: [],
       log: ['Выбери сложность и героя, чтобы ступить за черту Пепельного Дола.']
     };
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function getCurrentRunElapsedMs() {
+      if (state.phase === 'end' || state.phase === 'select_class') {
+        return Math.max(0, Number(state.runElapsedMs) || 0);
+      }
+      if (!state.runStartedAt) return Math.max(0, Number(state.runElapsedMs) || 0);
+      return Math.max(0, Date.now() - state.runStartedAt);
+    }
+
+    // Таймер фиксирует длительность похода, но не начисляет бонус к счёту за быстрое прохождение
+    function finalizeRunTimer() {
+      if (state.runStartedAt) {
+        state.runElapsedMs = Math.max(0, Date.now() - state.runStartedAt);
+        state.runStartedAt = null;
+      }
+    }
 
     function isInCombat() {
       return state.enemies && state.enemies.length > 0;
@@ -1373,8 +1437,16 @@
       return DIFFICULTIES[state.difficultyKey] || DIFFICULTIES.adventurer;
     }
 
+    function getUpgradePointBudget() {
+      return 3 + Math.max(0, state.level - 1) * 3;
+    }
+
+    function canSpendUpgradePoint() {
+      return (state.spentUpgradePoints || 0) < getUpgradePointBudget();
+    }
+
     function getLevelProficiencyBonus() {
-      return Math.floor((Math.max(1, state.level) - 1) / 2);
+      return Math.min(4, Math.floor((Math.max(1, state.level) - 1) / 2));
     }
 
     function getEffectiveAtkMod() {
@@ -1384,7 +1456,12 @@
     function getDamageBonus() {
       const heatBonus = state.ashHeat >= 4 ? 1 : 0;
       const streakBonus = state.killStreak >= 2 ? 1 : 0;
-      return Math.max(1, Math.floor(getEffectiveAtkMod() * 0.5) + state.dmgBonus + heatBonus + streakBonus);
+      return Math.max(2, Math.floor(getEffectiveAtkMod() * 0.6) + state.dmgBonus + heatBonus + streakBonus);
+    }
+
+    function getBlockPower() {
+      const acBonus = Math.max(0, state.ac - 12);
+      return 4 + Math.floor(acBonus * 0.6) + Math.floor(getDamageBonus() * 0.4);
     }
 
     function getScore() {
@@ -1398,14 +1475,14 @@
     function grantXp(amount) {
       const gained = Math.max(1, Math.round(amount));
       state.xp += gained;
-      addScorePoints(gained * 4);
+      addScorePoints(gained * 3);
       addLog(`✨ Опыт прибавился (+${gained} XP).`);
       while (state.xp >= state.xpToNext) {
         state.xp -= state.xpToNext;
         state.level += 1;
-        state.xpToNext = Math.round(state.xpToNext * 1.35 + 22);
+        state.xpToNext = Math.round(state.xpToNext * 1.3 + 20);
         state.pendingLevelUps += 1;
-        addScorePoints(120);
+        addScorePoints(100);
         if (!headlessMode) SFX.levelUp();
         addLog(`⬆️ Достигнут ${state.level}-й уровень.`);
       }
@@ -1433,31 +1510,37 @@
       state.pendingLevelUps -= 1;
       if (!silent && !headlessMode) SFX.heal();
 
+      const maxHpCap = 95;
+      const maxAtkModCap = 10;
+      const maxDmgBonusCap = 8;
+      const maxAcCap = 20;
+
       if (perk === 'vitality') {
-        state.maxHp += 8;
-        state.hp = Math.min(state.maxHp, state.hp + 10);
-        if (!silent) showToast('+8 Макс. HP и +10 HP', 'good', 100, 1800);
-        addLog('❤️ Закалка плоти: +8 к пределу жизни и +10 HP.');
+        const prevMax = state.maxHp;
+        state.maxHp = Math.min(maxHpCap, state.maxHp + 8);
+        const gainedMax = state.maxHp - prevMax;
+        state.hp = Math.min(state.maxHp, state.hp + Math.max(4, gainedMax + 2));
+        if (!silent) showToast(`+${gainedMax} Макс. HP и лечение`, 'good', 100, 1800);
+        addLog(`❤️ Закалка плоти: предел жизни стал ${state.maxHp} HP, здоровье ${state.hp}/${state.maxHp}.`);
       } else if (perk === 'might') {
-        state.atkMod += 1;
-        state.dmgBonus += 1;
-        if (!silent) showToast('+1 Атака и +1 Бонус урона', 'good', 100, 1800);
-        addLog('⚔️ Острие воли: +1 к точности и +1 к силе удара.');
+        const prevAtk = state.atkMod;
+        const prevDmg = state.dmgBonus;
+        state.atkMod = Math.min(maxAtkModCap, state.atkMod + 1);
+        state.dmgBonus = Math.min(maxDmgBonusCap, state.dmgBonus + 1);
+        addLog(`⚔️ Острие воли: точность ${state.atkMod > prevAtk ? '+1' : 'на пределе'}, сила удара ${state.dmgBonus > prevDmg ? '+1' : 'на пределе'}.`);
+        if (!silent) showToast('Острие воли применено', 'good', 100, 1800);
       } else if (perk === 'ward') {
-        state.ac += 1;
-        state.hitDice += 1;
-        if (!silent) showToast('+1 КБ и +1 Кость HP', 'good', 100, 1800);
-        addLog('🛡️ Железный обет: +1 к Классу Брони и +1 кость хитов.');
+        const prevAc = state.ac;
+        state.ac = Math.min(maxAcCap, state.ac + 1);
+        state.hitDice = Math.min(8, state.hitDice + 1);
+        addLog(`🛡️ Железный обет: КБ ${state.ac}${state.ac === prevAc ? ' (потолок)' : ''}, костей HP: ${state.hitDice}.`);
+        if (!silent) showToast('Железный обет применён', 'good', 100, 1800);
       }
 
       if (!silent) {
         openLevelUpModalIfNeeded();
         render();
       }
-    }
-
-    function getBlockPower() {
-      return 3 + Math.floor(getDamageBonus() / 2);
     }
 
     function rechargeSkillAfterRest(reasonLabel) {
@@ -2221,89 +2304,145 @@
     const CLASSES = {
       fighter: {
         name: 'Рыцарь Дола',
-        hp: 44,
-        ac: 14,
+        hp: 46,
+        ac: 15,
         atkMod: 3,
         dmgDice: 8,
-        dmgBonus: 0,
+        dmgBonus: 1,
         hitDice: 4,
         hitDieSize: 10,
-        gold: 25,
+        gold: 22,
         potions: 2,
         skillName: 'Сокрушающий взмах',
-        skillDesc: 'Тяжёлый удар, от которого сотрясается земля и сбивается замах врага.'
+        skillDesc: 'Выверенный удар с преимуществом и бонус-костями, ослабляет атаку и КБ цели.'
       },
       rogue: {
         name: 'Тёмный следопыт',
-        hp: 36,
+        hp: 38,
         ac: 14,
-        atkMod: 4,
+        atkMod: 5,
         dmgDice: 6,
-        dmgBonus: 0,
+        dmgBonus: 1,
         hitDice: 4,
         hitDieSize: 8,
-        gold: 35,
+        gold: 28,
         potions: 2,
         skillName: 'Двойной выпад',
-        skillDesc: 'Два стремительных удара из тени прежде, чем враг успеет моргнуть.'
+        skillDesc: 'Два быстрых удара подряд из тени с повышенным шансом критического попадания.'
       },
       mage: {
         name: 'Чародей пепла',
-        hp: 32,
+        hp: 36,
         ac: 12,
         atkMod: 4,
         dmgDice: 8,
-        dmgBonus: 0,
+        dmgBonus: 2,
         hitDice: 3,
-        hitDieSize: 6,
-        gold: 30,
+        hitDieSize: 8,
+        gold: 25,
         potions: 3,
         skillName: 'Огненный вихрь',
-        skillDesc: 'Пламя охватывает всех противников разом и ослепляет их ярость.'
+        skillDesc: 'Волна пламени бьёт по всем врагам сразу и сбивает их точность на следующий ход.'
       }
     };
 
     const ENEMIES_BY_ZONE = {
       1: [
-        { name: 'Гоблин-резчик', hp: 18, ac: 12, atkMod: 2, dmgDice: 6, dmgBonus: 1, gold: 14, xp: 18, spell: 'venom_dart', canFlee: true },
-        { name: 'Болотный тролль', hp: 25, ac: 13, atkMod: 3, dmgDice: 8, dmgBonus: 2, gold: 19, xp: 24, spell: 'stone_hide', canFlee: false },
-        { name: 'Скелет-стражник', hp: 21, ac: 12, atkMod: 3, dmgDice: 6, dmgBonus: 2, gold: 17, xp: 20, spell: 'bone_ward', canFlee: false }
+        { name: 'Гоблин-резчик', hp: 16, ac: 12, atkMod: 2, dmgDice: 6, dmgBonus: 1, gold: 11, xp: 20, spell: 'venom_dart', canFlee: true },
+        { name: 'Болотный тролль', hp: 23, ac: 12, atkMod: 3, dmgDice: 8, dmgBonus: 2, gold: 15, xp: 26, spell: 'stone_hide', canFlee: false },
+        { name: 'Скелет-стражник', hp: 19, ac: 12, atkMod: 2, dmgDice: 6, dmgBonus: 2, gold: 13, xp: 22, spell: 'bone_ward', canFlee: false }
       ],
       2: [
-        { name: 'Культист Скверны', hp: 31, ac: 14, atkMod: 4, dmgDice: 8, dmgBonus: 3, gold: 27, xp: 34, spell: 'shadow_bolt', canFlee: true },
-        { name: 'Каменный горгул', hp: 36, ac: 14, atkMod: 4, dmgDice: 8, dmgBonus: 3, gold: 31, xp: 38, spell: 'stone_hide', canFlee: false },
-        { name: 'Кровавый упырь', hp: 33, ac: 14, atkMod: 5, dmgDice: 8, dmgBonus: 3, gold: 29, xp: 36, spell: 'life_siphon', canFlee: true }
+        { name: 'Культист Скверны', hp: 28, ac: 13, atkMod: 4, dmgDice: 8, dmgBonus: 2, gold: 19, xp: 36, spell: 'shadow_bolt', canFlee: true },
+        { name: 'Каменный горгул', hp: 33, ac: 14, atkMod: 4, dmgDice: 8, dmgBonus: 3, gold: 22, xp: 40, spell: 'stone_hide', canFlee: false },
+        { name: 'Кровавый упырь', hp: 30, ac: 13, atkMod: 4, dmgDice: 8, dmgBonus: 3, gold: 20, xp: 38, spell: 'life_siphon', canFlee: true }
       ],
       3: [
-        { name: 'Инквизитор Пепла', hp: 42, ac: 15, atkMod: 6, dmgDice: 10, dmgBonus: 4, gold: 38, xp: 50, spell: 'hellfire_lance', canFlee: false },
-        { name: 'Пожиратель душ', hp: 40, ac: 15, atkMod: 6, dmgDice: 8, dmgBonus: 4, gold: 40, xp: 52, spell: 'life_siphon', canFlee: true },
-        { name: 'Виверна Дола', hp: 48, ac: 15, atkMod: 6, dmgDice: 10, dmgBonus: 4, gold: 44, xp: 58, spell: 'hellfire_lance', canFlee: false }
+        { name: 'Инквизитор Пепла', hp: 38, ac: 14, atkMod: 5, dmgDice: 10, dmgBonus: 3, gold: 26, xp: 52, spell: 'hellfire_lance', canFlee: false },
+        { name: 'Пожиратель душ', hp: 36, ac: 14, atkMod: 5, dmgDice: 8, dmgBonus: 4, gold: 28, xp: 54, spell: 'life_siphon', canFlee: true },
+        { name: 'Виверна Дола', hp: 44, ac: 15, atkMod: 6, dmgDice: 10, dmgBonus: 4, gold: 30, xp: 60, spell: 'hellfire_lance', canFlee: false }
       ]
     };
 
-    const MINI_BOSS_TPL = {
-      name: 'Костяной Прелат',
-      hp: 78,
-      ac: 14,
-      atkMod: 5,
-      dmgDice: 8,
-      dmgBonus: 4,
-      gold: 85,
-      xp: 95,
-      spell: 'life_siphon',
-      canFlee: false,
-      isMiniBoss: true,
-      turnCount: 0
-    };
+    const MINI_BOSS_POOL = [
+      {
+        id: 'prelate',
+        name: 'Костяной Прелат',
+        title: '💀 Костяной Прелат',
+        desc: 'Из-за алтаря поднимается облачённый в почерневшие кости жрец, вытягивая жизненные силы из пепла.',
+        hp: 68,
+        ac: 14,
+        atkMod: 5,
+        dmgDice: 8,
+        dmgBonus: 3,
+        gold: 54,
+        xp: 95,
+        spell: 'life_siphon',
+        canFlee: false,
+        isMiniBoss: true,
+        turnCount: 0
+      },
+      {
+        id: 'smith',
+        name: 'Кузнец Шлака',
+        title: '🔨 Кузнец Шлака',
+        desc: 'Громадный мастер в раскалённом фартуке обрушивает молот и укрепляет костяной панцирь.',
+        hp: 76,
+        ac: 15,
+        atkMod: 5,
+        dmgDice: 10,
+        dmgBonus: 4,
+        gold: 60,
+        xp: 105,
+        spell: 'stone_hide',
+        canFlee: false,
+        isMiniBoss: true,
+        turnCount: 0
+      },
+      {
+        id: 'weaver',
+        name: 'Пряха Золы',
+        title: '🕸️ Пряха Золы',
+        desc: 'Тёмная ткачиха сплетает нити дыма и бьёт ядовитым импульсом сквозь тень.',
+        hp: 64,
+        ac: 14,
+        atkMod: 6,
+        dmgDice: 8,
+        dmgBonus: 3,
+        gold: 56,
+        xp: 98,
+        spell: 'venom_dart',
+        canFlee: false,
+        isMiniBoss: true,
+        turnCount: 0
+      },
+      {
+        id: 'warden',
+        name: 'Страж Разлома',
+        title: '👁️ Страж Разлома',
+        desc: 'Древний страж с расколотым ядром в груди источает жар и выкачивает волю из каждого удара.',
+        hp: 72,
+        ac: 14,
+        atkMod: 5,
+        dmgDice: 8,
+        dmgBonus: 4,
+        gold: 58,
+        xp: 102,
+        spell: 'life_siphon',
+        canFlee: false,
+        isMiniBoss: true,
+        turnCount: 0
+      }
+    ];
 
     const MIMIC_TPL = {
       name: 'Сундук-мимик',
-      hp: 34,
+      hp: 30,
       ac: 13,
       atkMod: 4,
       dmgDice: 8,
-      dmgBonus: 3,
-      gold: 42,
+      dmgBonus: 2,
+      gold: 28,
       xp: 45,
       spell: 'venom_dart',
       canFlee: false,
@@ -2313,17 +2452,25 @@
 
     const FINAL_BOSS_TPL = {
       name: 'Повелитель Пепла',
-      hp: 175,
-      ac: 16,
-      atkMod: 7,
+      hp: 162,
+      ac: 15,
+      atkMod: 6,
       dmgDice: 10,
-      dmgBonus: 5,
-      gold: 180,
-      xp: 220,
+      dmgBonus: 4,
+      gold: 130,
+      xp: 230,
       canFlee: false,
       isFinalBoss: true,
       turnCount: 0
     };
+
+    function pickRandomMiniBossTemplate() {
+      const eligible = MINI_BOSS_POOL.filter((tpl) => (state.miniBossEncounterCounts[tpl.id] || 0) < 2);
+      const sourcePool = eligible.length > 0 ? eligible : MINI_BOSS_POOL;
+      const chosen = sourcePool[Math.floor(Math.random() * sourcePool.length)];
+      state.miniBossEncounterCounts[chosen.id] = (state.miniBossEncounterCounts[chosen.id] || 0) + 1;
+      return chosen;
+    }
 
     function pickRoomFlavor() {
       return ROOM_FLAVORS[Math.floor(Math.random() * ROOM_FLAVORS.length)];
@@ -2363,16 +2510,19 @@
       }
 
       const avg = getPlayerAvgRecentD20();
-      const deeplyBelowAvg = state.recentPlayerD20.length >= 2 && avg <= 7.2;
+      const deeplyBelowAvg = state.recentPlayerD20.length >= 2 && avg <= 7.5;
       const onStreak = state.playerMissStreak >= 2 || deeplyBelowAvg;
+      const isNovice = state.difficultyKey === 'novice';
 
       let chosen = baseRoll.raw;
       if (onStreak && mode !== 'disadvantage') {
         const extra = rollDie(20);
-        const karmaWeight = Math.min(0.82, 0.35 + state.playerMissStreak * 0.16 + (deeplyBelowAvg ? 0.18 : 0));
+        const karmaWeight = isNovice
+          ? Math.min(0.9, 0.48 + state.playerMissStreak * 0.18 + (deeplyBelowAvg ? 0.2 : 0))
+          : Math.min(0.75, 0.3 + state.playerMissStreak * 0.14 + (deeplyBelowAvg ? 0.14 : 0));
         if (Math.random() < karmaWeight) {
           chosen = Math.max(chosen, extra);
-          if (allowCritBoost && state.playerMissStreak >= 3 && Math.random() < 0.38) {
+          if (allowCritBoost && state.playerMissStreak >= 3 && Math.random() < (isNovice ? 0.45 : 0.3)) {
             chosen = Math.max(chosen, 19 + Math.floor(Math.random() * 2));
           }
         }
@@ -2400,8 +2550,9 @@
     function isPlayerNearOneHitKO(actor) {
       if (!actor) return false;
       const diff = getDiff();
-      const expectedMaxHit = Math.round((actor.dmgDice + actor.dmgBonus) * diff.enemyDmgMult);
-      const threshold = Math.max(6, Math.min(Math.round(state.maxHp * 0.22), expectedMaxHit + 2));
+      const dmgMult = actor.isFinalBoss ? diff.bossDmgMult : diff.enemyDmgMult;
+      const expectedMaxHit = Math.round((actor.dmgDice + actor.dmgBonus) * dmgMult);
+      const threshold = Math.max(6, Math.min(Math.round(state.maxHp * 0.24), expectedMaxHit + 2));
       return state.hp <= threshold;
     }
 
@@ -2409,6 +2560,7 @@
       const a = rollDie(20);
       const b = rollDie(20);
       const nearDeath = isPlayerNearOneHitKO(actor);
+      const isNovice = state.difficultyKey === 'novice';
 
       if (forceDisadv) {
         const chosen = Math.min(a, b);
@@ -2416,7 +2568,7 @@
       }
 
       if (nearDeath) {
-        const rollPenaltyChance = state.hp <= Math.max(3, Math.ceil(state.maxHp * 0.08)) ? 0.72 : 0.54;
+        const rollPenaltyChance = isNovice ? 0.78 : (state.hp <= Math.max(3, Math.ceil(state.maxHp * 0.08)) ? 0.58 : 0.38);
         if (Math.random() < rollPenaltyChance) {
           const chosen = Math.min(a, b);
           return { raw: chosen, other: Math.max(a, b), isTwoDice: true, detail: `2d20(${a}, ${b}) → мин ${chosen}` };
@@ -2437,6 +2589,22 @@
       if (state.log.length > 65) state.log.pop();
     }
 
+    function recordActionEvent(type, details = {}) {
+      state.actionHistory.push({
+        t: getCurrentRunElapsedMs(),
+        room: state.room,
+        phase: state.phase,
+        hp: state.hp,
+        gold: state.gold,
+        score: getScore(),
+        type,
+        ...details
+      });
+      if (state.actionHistory.length > 500) {
+        state.actionHistory.shift();
+      }
+    }
+
     function getZone() {
       sanitizeRoomNumber();
       const ratio = totalRoomsRun > 0 ? state.room / totalRoomsRun : 0;
@@ -2447,18 +2615,25 @@
 
     function buildEnemyInstance(tpl, zone, suffix = '') {
       const diff = getDiff();
-      const scaledHp = Math.max(10, Math.round(tpl.hp * diff.enemyHpMult));
-      const scaledDmgBonus = Math.max(1, Math.round(tpl.dmgBonus * diff.enemyDmgMult));
-      const scaledGold = Math.round(tpl.gold * diff.goldMult);
+      const isBoss = Boolean(tpl.isFinalBoss);
+      const hpMult = isBoss ? diff.bossHpMult : diff.enemyHpMult;
+      const dmgMult = isBoss ? diff.bossDmgMult : diff.enemyDmgMult;
+      const acOffset = isBoss ? diff.bossAcOffset : diff.enemyAcOffset;
+
+      const scaledHp = Math.max(10, Math.round(tpl.hp * hpMult));
+      const scaledDmgBonus = Math.max(1, Math.round(tpl.dmgBonus * dmgMult));
+      const scaledGold = Math.max(4, Math.round(tpl.gold * diff.goldMult));
+      const baseAc = Math.max(10, tpl.ac + acOffset);
 
       return {
+        id: tpl.id || null,
         name: suffix ? `${tpl.name} ${suffix}` : tpl.name,
         hp: scaledHp,
         maxHp: scaledHp,
-        baseAc: Math.max(10, tpl.ac + diff.enemyAcOffset),
-        ac: Math.max(10, tpl.ac + diff.enemyAcOffset),
+        baseAc,
+        ac: baseAc,
         armorBuffStacks: 0,
-        maxArmorBuffStacks: tpl.isFinalBoss || tpl.isMiniBoss ? 2 : 2,
+        maxArmorBuffStacks: isBoss || tpl.isMiniBoss ? 2 : 2,
         atkMod: tpl.atkMod,
         dmgDice: tpl.dmgDice,
         dmgBonus: scaledDmgBonus,
@@ -2467,21 +2642,23 @@
         spell: tpl.spell || 'shadow_bolt',
         canFlee: Boolean(tpl.canFlee),
         isMiniBoss: Boolean(tpl.isMiniBoss),
-        isFinalBoss: Boolean(tpl.isFinalBoss),
+        isFinalBoss: isBoss,
         isMimic: Boolean(tpl.isMimic),
+        phase: 1,
         turnCount: 0,
         weakenTurns: 0,
         cooldowns: {
           armor: 0,
           siphon: 0,
-          storm: 0
+          storm: 0,
+          brand: 0
         }
       };
     }
 
     function spawnEnemyEncounter(zone) {
       const list = ENEMIES_BY_ZONE[zone];
-      const isPair = Math.random() < 0.45;
+      const isPair = Math.random() < 0.42;
       if (!isPair) {
         const tpl = list[Math.floor(Math.random() * list.length)];
         return [buildEnemyInstance(tpl, zone)];
@@ -2510,34 +2687,48 @@
       render();
     }
 
-    function startClass(key) {
+    function startClass(key, options = {}) {
       if (!headlessMode) SFX.click();
+      isBotRun = Boolean(options.isBot || headlessMode);
       oneShotPlayedKey = null;
       totalRoomsRun = rollRandomDungeonLength();
-      miniBossRoomRun = Math.max(5, Math.min(totalRoomsRun - 3, Math.round(totalRoomsRun * 0.5)));
+      const firstMini = Math.max(4, Math.min(totalRoomsRun - 5, Math.round(totalRoomsRun * 0.36)));
+      const secondMini = Math.max(firstMini + 3, Math.min(totalRoomsRun - 2, Math.round(totalRoomsRun * 0.72)));
+      miniBossSlotsRun = [firstMini, secondMini];
+
+      shopCooldownRooms = 4;
       warpCooldownRooms = 2;
 
       const c = CLASSES[key];
       const diff = getDiff();
       const startHp = c.hp + diff.playerBonusHp;
+      const startGold = Math.round(c.gold * diff.goldMult);
 
       state.classKey = key;
       state.room = 0;
+      state.lastShopRoom = -10;
+      state.shopVisitsCount = 0;
       state.level = 1;
       state.xp = 0;
-      state.xpToNext = 50;
+      state.xpToNext = 45;
       state.pendingLevelUps = 0;
       state.rawScore = 0;
+      state.runStartedAt = Date.now();
+      state.runElapsedMs = 0;
       state.hp = startHp;
       state.maxHp = startHp;
       state.ac = c.ac;
       state.atkMod = c.atkMod;
       state.dmgDice = c.dmgDice;
       state.dmgBonus = c.dmgBonus;
+      state.spentUpgradePoints = 0;
+      state.boughtAtkCount = 0;
+      state.boughtAcCount = 0;
+      state.boughtMaxHpCount = 0;
       state.hitDice = c.hitDice;
       state.hitDieSize = c.hitDieSize;
-      state.gold = c.gold;
-      state.potions = c.potions;
+      state.gold = startGold;
+      state.potions = c.potions + (state.difficultyKey === 'novice' ? 1 : 0);
       state.skillReady = true;
       state.advantageNext = false;
       state.disadvantageNext = false;
@@ -2555,14 +2746,54 @@
       state.selectedEnemyIdx = 0;
       state.roomFlavor = '';
       state.pendingRoomEvent = null;
+      state.miniBossEncounterCounts = {};
+      state.shopStock = [];
       state.won = false;
       state.enemies = [];
+      state.actionHistory = [];
       state.log = [
         `Сложность «${diff.name}» (×${diff.scoreMult} к счёту). В путь выступает ${c.name}.`
       ];
+      recordActionEvent('start_run', { classKey: key, difficultyKey: state.difficultyKey });
       preparePathChoices();
       render();
       syncMusicState(true);
+    }
+
+    function buildShopStock() {
+      return [
+        {
+          id: 'whetstone',
+          label: '🗡️ Заточка клинка',
+          hint: '+1 Атака, +1 Урон',
+          cost: 26
+        },
+        {
+          id: 'armor',
+          label: '🛡️ Пластины брони',
+          hint: '+1 КБ, +5 Макс. HP',
+          cost: 28
+        },
+        {
+          id: 'potion',
+          label: '🧪 Склянка настоя',
+          hint: '+1 Склянка лечения',
+          cost: 16
+        },
+        {
+          id: 'rest_full',
+          label: '🔥 Привал у жаровни',
+          hint: 'Полное HP, +1 Кость HP, заряд приёма',
+          cost: 20
+        }
+      ];
+    }
+
+    function canOfferShopAtRoom(targetRoom) {
+      if (state.shopVisitsCount >= 2) return false;
+      if (targetRoom <= state.lastShopRoom + shopCooldownRooms) return false;
+      if (targetRoom >= totalRoomsRun) return false;
+      return true;
     }
 
     function preparePathChoices() {
@@ -2575,9 +2806,9 @@
 
       const nextRoom = state.room + 1;
 
-      if (nextRoom === miniBossRoomRun) {
+      if (miniBossSlotsRun.includes(nextRoom)) {
         state.choices = [
-          { type: 'mini_boss', label: '💀 Врата Костяного Прелата', hint: 'Сквозь костяной заслон', targetRoom: nextRoom },
+          { type: 'mini_boss', label: '💀 Врата мини-босса', hint: 'Сквозь костяной заслон', targetRoom: nextRoom },
           { type: 'mini_boss', label: '🕯️ Обходной путь к святилищу', hint: 'Узкая галерея в темноте', targetRoom: nextRoom }
         ];
         state.phase = 'choose_path';
@@ -2591,11 +2822,15 @@
         { type: 'event', label: '✨ Знамение Дола', hint: 'Шёпот камней и старых следов' }
       ];
 
+      if (canOfferShopAtRoom(nextRoom) && Math.random() < 0.22) {
+        pool.push({ type: 'shop', label: '🛒 Лавка странника', hint: 'Редкий торговец у тлеющего костра' });
+      }
+
       const shuffled = [...pool].sort(() => Math.random() - 0.5);
       const hasThreeBranches = Math.random() < 0.42;
       const picks = [shuffled[0], shuffled[1]];
 
-      const canSpawnWarp = warpCooldownRooms <= 0 && nextRoom < totalRoomsRun - 2 && Math.random() < 0.22;
+      const canSpawnWarp = warpCooldownRooms <= 0 && nextRoom < totalRoomsRun - 2 && Math.random() < 0.18;
       if (canSpawnWarp) {
         const jumpRooms = nextRoom + 2 <= totalRoomsRun && Math.random() < 0.35 ? 2 : 1;
         picks.push({
@@ -2610,7 +2845,7 @@
         picks.push(shuffled[2]);
       }
 
-      if (nextRoom === Math.max(2, miniBossRoomRun - 2) || nextRoom === Math.min(totalRoomsRun - 1, miniBossRoomRun + 3)) {
+      if (nextRoom === Math.max(2, miniBossSlotsRun[0] - 1) || nextRoom === Math.min(totalRoomsRun - 1, miniBossSlotsRun[1] + 1)) {
         picks[1] = {
           type: 'rest_shrine',
           label: '🔥 Походный костёр',
@@ -2628,10 +2863,24 @@
       const diff = getDiff();
       state.pendingRoomEvent = null;
 
+      if (eventType === 'shop') {
+        state.lastShopRoom = state.room;
+        state.shopVisitsCount += 1;
+        state.shopStock = buildShopStock();
+        state.phase = 'shop';
+        state.currentRoom = {
+          type: 'shop',
+          title: '🛒 Лавка странника в пепле',
+          desc: 'Укрывшись за руинами, торговец раскладывает масла, пластины и целебные настои.'
+        };
+        addLog(`Этап ${state.room}: открыта лавка странника.`);
+        return;
+      }
+
       if (eventType === 'ambush_path') {
-        const bonusGold = Math.round((14 + zone * 7) * diff.goldMult);
+        const bonusGold = Math.max(5, Math.round((9 + zone * 4) * diff.goldMult));
         state.gold += bonusGold;
-        addScorePoints(30);
+        addScorePoints(25);
         if (!headlessMode) SFX.coin();
         showToast(`+${bonusGold} золота среди корней`, 'good', 120, 1800);
         addLog(`Среди обугленных корней в чаще блеснуло ${bonusGold} монет.`);
@@ -2666,10 +2915,10 @@
       } else if (eventType === 'event') {
         const eventRoll = Math.floor(Math.random() * 4);
         if (eventRoll === 0) {
-          state.hitDice += 1;
-          const g = Math.round(15 * diff.goldMult);
+          state.hitDice = Math.min(8, state.hitDice + 1);
+          const g = Math.max(5, Math.round(10 * diff.goldMult));
           state.gold += g;
-          addScorePoints(40);
+          addScorePoints(35);
           if (!headlessMode) SFX.coin();
           showToast(`Свиток предков и +${g} золота`, 'good', 120, 2000);
           addLog(`На каменном выступе сохранён свиток предков и кошель с ${g} золотыми.`);
@@ -2677,16 +2926,16 @@
           state.currentRoom = { type: 'resolved', title: '📜 Свиток предков', desc: 'Старые письмена придают уверенности в каждом шаге.' };
         } else if (eventRoll === 1) {
           state.advantageNext = true;
-          addScorePoints(30);
+          addScorePoints(25);
           if (!headlessMode) SFX.heal();
           showToast('Лунный камень отозвался', 'crit', 120, 2000);
           addLog('Лунный камень в руке тихо загудел, направляя будущий удар в самую уязвимую точку.');
           state.phase = 'room';
           state.currentRoom = { type: 'resolved', title: '🔮 Лунный камень', desc: 'Холодный свет камня ложится на остриё.' };
         } else if (eventRoll === 2) {
-          const heal = 8 + zone * 3;
+          const heal = 9 + zone * 2;
           state.hp = Math.min(state.maxHp, state.hp + heal);
-          addScorePoints(25);
+          addScorePoints(20);
           if (!headlessMode) SFX.heal();
           showToast(`Студёный родник (+${heal} HP)`, 'good', 120, 1900);
           addLog(`Из расщелины пробивается чистый родник, утоляя жажду и боль.`);
@@ -2707,7 +2956,7 @@
     function beginEncounter(enemies, customTitle = null, customDesc = null, flavorText = '', deferredEventType = null) {
       state.enemies = enemies;
       state.selectedEnemyIdx = 0;
-      state.surprisedEnemies = Math.random() < 0.32;
+      state.surprisedEnemies = Math.random() < (state.difficultyKey === 'novice' ? 0.42 : 0.3);
       state.dodging = false;
       state.blockAmount = 0;
       state.riposteReady = false;
@@ -2787,25 +3036,25 @@
       const zone = getZone();
       const diff = getDiff();
       const effAtk = getEffectiveAtkMod();
-      const expectedAtk = 3 + zone + Math.floor(state.level * 0.6);
+      const expectedAtk = 3 + zone + Math.floor(state.level * 0.5);
       const expectedAc = 13 + zone + diff.enemyAcOffset;
 
       const overgearedScore = (effAtk - expectedAtk) + (state.ac - expectedAc) + (state.dmgBonus * 2);
-      const curseChance = overgearedScore >= 4 ? 0.65 : 0.36;
+      const curseChance = state.difficultyKey === 'novice' ? 0.14 : (overgearedScore >= 3 ? 0.6 : 0.36);
       const isCurse = Math.random() < curseChance;
 
       if (!isCurse) {
         if (!headlessMode) SFX.heal();
-        addScorePoints(45);
+        addScorePoints(40);
         if (effAtk < expectedAtk || Math.random() < 0.5) {
-          state.atkMod += 1;
-          state.dmgBonus += 1;
-          const msg = 'Ты возложил ладонь на холодный камень храма. Золотые искры пробежали по лезвию, оттачивая сталь для грядущих схваток, а руку наполнила ярость предков.';
+          state.atkMod = Math.min(10, state.atkMod + 1);
+          state.dmgBonus = Math.min(8, state.dmgBonus + 1);
+          const msg = 'Ты возложил ладонь на холодный камень храма. Золотые искры пробежали по лезвию, оттачивая сталь для грядущих схваток.';
           showToast('Храм отозвался золотым светом', 'good', 100, 2100);
-          addLog(`⛩️ ${msg} (+1 к атаке, +1 к силе удара).`);
+          addLog(`⛩️ ${msg} (усиление клинка с учётом лимитов).`);
           return msg;
         } else {
-          state.ac += 1;
+          state.ac = Math.min(20, state.ac + 1);
           state.hp = Math.min(state.maxHp, state.hp + 8);
           const msg = 'Пламя в чаше вспыхнуло ровным сиянием, окутав твои плечи невидимой кольчугой и залечив свежие ссадины.';
           showToast('Храм укрепил твой доспех', 'good', 100, 2100);
@@ -2817,15 +3066,15 @@
         addScorePoints(20);
         if (state.ac >= expectedAc + 1 && Math.random() < 0.55) {
           state.ac = Math.max(10, state.ac - 1);
-          const msg = 'Камень храма почернел от прикосновения: глухой шёпот разъел застёжки на броне, сделав её менее надёжной перед тяжестью дола.';
+          const msg = 'Камень храма почернел от прикосновения: глухой шёпот разъел застёжки на броне.';
           showToast('Тёмный шёпот разъел броню', 'bad', 100, 2100);
           addLog(`🩸 ${msg} (−1 к КБ).`);
           return msg;
         } else {
-          const hpLoss = Math.max(4, 5 + zone * 2);
+          const hpLoss = Math.max(3, 4 + zone * 2);
           state.hp = Math.max(1, state.hp - hpLoss);
           state.disadvantageNext = true;
-          const msg = `Из трещин алтаря пахнуло могильным холодом — скверна вытянула часть жизненных сил (${hpLoss} HP) и затуманила взгляд перед следующим ударом.`;
+          const msg = `Из трещин алтаря пахнуло могильным холодом — скверна вытянула ${hpLoss} HP и затуманила взгляд перед следующим ударом.`;
           showToast('Храм обжёг ледяным проклятием', 'bad', 100, 2100);
           addLog(`🩸 ${msg} (−${hpLoss} HP, следующий удар с помехой).`);
           return msg;
@@ -2838,7 +3087,7 @@
       const diff = getDiff();
       const zone = getZone();
 
-      if (!isCursedVariant && Math.random() < 0.34) {
+      if (!isCursedVariant && Math.random() < 0.3) {
         if (!headlessMode) SFX.mimicAmbush();
         const mimic = buildEnemyInstance(MIMIC_TPL, zone);
         state.roomFlavor = pickRoomFlavor();
@@ -2851,9 +3100,9 @@
         return;
       }
 
-      const dc = Math.max(9, (isCursedVariant ? 12 : 11) + zone + diff.dcOffset);
+      const dc = Math.max(8, (isCursedVariant ? 11 : 10) + zone + diff.dcOffset);
       const mod = Math.floor(getEffectiveAtkMod() / 2);
-      const goldFound = Math.round(((isCursedVariant ? 26 : 16) + zone * (isCursedVariant ? 11 : 8)) * diff.goldMult);
+      const goldFound = Math.max(6, Math.round(((isCursedVariant ? 16 : 11) + zone * (isCursedVariant ? 6 : 5)) * diff.goldMult));
 
       await runCheckWithAnimatedDice({
         title: `${isCursedVariant ? 'Тёмный ларец' : 'Окованный сундук'} (СЛ ${dc})`,
@@ -2864,7 +3113,7 @@
         failText: isCursedVariant ? 'Тёмная печать обожгла!' : 'Скрытый механизм сработал!',
         onSuccess: async () => {
           state.gold += goldFound;
-          addScorePoints(isCursedVariant ? 60 : 45);
+          addScorePoints(isCursedVariant ? 50 : 40);
           if (isCursedVariant || Math.random() < 0.55) {
             state.potions += 1;
             if (!headlessMode) SFX.heal();
@@ -2876,10 +3125,10 @@
         },
         onFail: async () => {
           const dVal = rollDie(isCursedVariant ? 8 : 6);
-          const trapDmg = Math.max(2, Math.round((dVal + zone * 2) * diff.enemyDmgMult));
+          const trapDmg = Math.max(2, Math.round((dVal + zone) * diff.enemyDmgMult));
           await rollBottomDamageDice(
             [{ color: 'enemy-dmg', label: isCursedVariant ? 'd8' : 'd6', sides: isCursedVariant ? 8 : 6, finalVal: dVal }],
-            `Удар ловушки: ${dVal} + ${zone * 2} = ${trapDmg}`,
+            `Удар ловушки: ${dVal} + ${zone} = ${trapDmg}`,
             'right',
             `-${trapDmg} HP`,
             'bad'
@@ -2914,7 +3163,8 @@
       const jumpedRooms = Math.max(1, state.room - prevRoom);
       if (warpCooldownRooms > 0) warpCooldownRooms -= jumpedRooms;
 
-      addScorePoints(25 * jumpedRooms);
+      recordActionEvent('choose_path', { index: idx, choiceType: pick.type, room: state.room });
+      addScorePoints(20 * jumpedRooms);
       state.dodging = false;
       state.blockAmount = 0;
       state.riposteReady = false;
@@ -2940,12 +3190,20 @@
         return;
       }
 
+      if (pick.type === 'shop') {
+        applyNonCombatRoomEvent('shop', false);
+        render();
+        return;
+      }
+
       if (pick.type === 'mini_boss') {
-        const mb = buildEnemyInstance(MINI_BOSS_TPL, zone);
+        const mbTpl = pickRandomMiniBossTemplate();
+        const mb = buildEnemyInstance(mbTpl, zone);
+        const countForThis = state.miniBossEncounterCounts[mbTpl.id] || 1;
         beginEncounter(
           [mb],
-          '💀 Костяной Прелат',
-          'Из-за алтаря поднимается облачённый в почерневшие кости жрец, чьи глазницы тлеют багровым углём.'
+          countForThis > 1 ? `${mbTpl.title} (ярость II)` : mbTpl.title,
+          mbTpl.desc
         );
         render();
         return;
@@ -2964,7 +3222,7 @@
         return;
       }
 
-      const ambushChance = pick.type === 'ambush_path' ? 0.58 : 0.34;
+      const ambushChance = pick.type === 'ambush_path' ? 0.54 : 0.32;
       if (Math.random() < ambushChance) {
         beginEncounter(spawnEnemyEncounter(zone), null, null, '', pick.type);
         render();
@@ -3006,7 +3264,7 @@
       state.hitDice -= 1;
       rechargeSkillAfterRest('отдых у огня');
       const rolled = rollDie(state.hitDieSize);
-      const mod = Math.max(1, getEffectiveAtkMod());
+      const mod = Math.max(2, getEffectiveAtkMod());
       const totalHeal = rolled + mod;
       state.hp = Math.min(state.maxHp, state.hp + totalHeal);
 
@@ -3029,44 +3287,88 @@
       state.pendingRoomEvent = null;
       state.roomFlavor = 'Перед высокими вратами Тронного зала тлеют сторожевые костры последних уцелевших дозорных.';
       rechargeSkillAfterRest('вход в лагерь');
-      addScorePoints(150);
+      addScorePoints(130);
       addLog('Впереди — врата Тронного зала, где вершится судьба Пепельного Дола.');
       render();
       syncMusicState(true);
     }
 
-    function buyCampItem(item) {
-      if (item === 'whetstone' && state.gold >= 30) {
-        state.gold -= 30;
-        state.atkMod += 1;
-        state.dmgBonus += 1;
+    function buyUpgradeItem(itemId, customCost = null) {
+      const cost = customCost !== null ? customCost : (
+        itemId === 'whetstone' ? 28 :
+        itemId === 'armor' ? 30 :
+        itemId === 'potion' ? 18 : 22
+      );
+
+      if (state.gold < cost) return false;
+
+      if (itemId === 'whetstone') {
+        if (!canSpendUpgradePoint() || state.boughtAtkCount >= 3 || state.atkMod >= 10) {
+          showToast('Достигнут ролевой лимит заточки оружия', 'bad', 80, 1700);
+          return false;
+        }
+        state.gold -= cost;
+        state.spentUpgradePoints += 1;
+        state.boughtAtkCount += 1;
+        state.atkMod = Math.min(10, state.atkMod + 1);
+        state.dmgBonus = Math.min(8, state.dmgBonus + 1);
         if (!headlessMode) SFX.coin();
-        showToast('Лезвие наточено', 'good', 100, 1700);
-        addLog('Куплено точильное масло (-30 зол.): сталь поёт чище, удары вернее и тяжелее.');
-      } else if (item === 'armor' && state.gold >= 35) {
-        state.gold -= 35;
-        state.ac += 1;
-        state.maxHp += 8;
-        state.hp = Math.min(state.maxHp, state.hp + 8);
+        showToast('Лезвие наточено (+1 Атк, +1 Урон)', 'good', 100, 1700);
+        addLog(`Заточка клинка (-${cost} зол., очки улучшений ${state.spentUpgradePoints}/${getUpgradePointBudget()}).`);
+        return true;
+      }
+      if (itemId === 'armor') {
+        if (!canSpendUpgradePoint() || state.boughtAcCount >= 3 || state.ac >= 20) {
+          showToast('Достигнут ролевой лимит укрепления брони', 'bad', 80, 1700);
+          return false;
+        }
+        state.gold -= cost;
+        state.spentUpgradePoints += 1;
+        state.boughtAcCount += 1;
+        state.ac = Math.min(20, state.ac + 1);
+        state.maxHp = Math.min(95, state.maxHp + 5);
+        state.hp = Math.min(state.maxHp, state.hp + 5);
         if (!headlessMode) SFX.coin();
-        showToast('Доспех подтянут и укреплён', 'good', 100, 1700);
-        addLog('Пластины доспеха подтянуты (-35 зол.): защита стала крепче.');
-      } else if (item === 'potion' && state.gold >= 20) {
-        state.gold -= 20;
+        showToast('Доспех укреплён (+1 КБ, +5 HP)', 'good', 100, 1700);
+        addLog(`Укрепление доспеха (-${cost} зол., очки улучшений ${state.spentUpgradePoints}/${getUpgradePointBudget()}).`);
+        return true;
+      }
+      if (itemId === 'potion') {
+        state.gold -= cost;
         state.potions += 1;
         if (!headlessMode) SFX.coin();
         showToast('+1 Целебная склянка', 'good', 100, 1700);
-        addLog('Приобретена склянка с настоем (-20 зол.).');
-      } else if (item === 'rest_full' && state.gold >= 25) {
-        state.gold -= 25;
+        addLog(`Куплена склянка настоя (-${cost} зол.).`);
+        return true;
+      }
+      if (itemId === 'rest_full') {
+        state.gold -= cost;
         state.hp = state.maxHp;
-        state.hitDice += 1;
+        state.hitDice = Math.min(8, state.hitDice + 1);
         rechargeSkillAfterRest('полный отдых');
         if (!headlessMode) SFX.heal();
         showToast('Силы полностью восстановлены', 'good', 100, 1700);
-        addLog('Долгий сон у костра (-25 зол.) полностью вернул силы перед решающим боем.');
+        addLog(`Привал и восстановление (-${cost} зол.): здоровье восполнено, +1 кость HP.`);
+        return true;
       }
-      render();
+      return false;
+    }
+
+    function buyShopOffer(idx) {
+      const offer = state.shopStock[idx];
+      if (!offer || offer.soldOut) return;
+      if (buyUpgradeItem(offer.id, offer.cost)) {
+        if (offer.id === 'whetstone' || offer.id === 'armor') {
+          offer.soldOut = true;
+        }
+        render();
+      }
+    }
+
+    function buyCampItem(item) {
+      if (buyUpgradeItem(item)) {
+        render();
+      }
     }
 
     function startBossFight() {
@@ -3083,10 +3385,34 @@
       state.pendingRoomEvent = null;
       state.roomFlavor = 'Оплавленный камень Тронного зала раскаляется докрасна, когда владыка пепла поднимается с престола.';
       state.phase = 'boss';
+      recordActionEvent('start_boss');
       showToast('Повелитель Пепла выступает вперёд!', 'bad', 120, 2100);
-      addLog(`👑 Повелитель Пепла вышел навстречу в пламени и золе.`);
+      addLog(`👑 Повелитель Пепла вышел навстречу в пламени и золе (Фаза I: Тлеющий трон).`);
       render();
       syncMusicState(true);
+    }
+
+    function syncBossPhase(boss) {
+      if (!boss || !boss.isFinalBoss || boss.hp <= 0) return;
+      const ratio = boss.hp / boss.maxHp;
+      let nextPhase = 1;
+      if (ratio <= 0.35) nextPhase = 3;
+      else if (ratio <= 0.68) nextPhase = 2;
+
+      if (nextPhase > (boss.phase || 1)) {
+        boss.phase = nextPhase;
+        if (nextPhase === 2) {
+          boss.ac = Math.min(20, boss.ac + 1);
+          boss.atkMod += 1;
+          addLog(`🔥 Повелитель Пепла переходит во II фазу («Ярость горнила»): панцирь накаляется (+1 КБ, +1 к атаке).`);
+          showToast('Босс перешёл во II фазу: Ярость горнила!', 'crit', 120, 2100);
+        } else if (nextPhase === 3) {
+          boss.dmgBonus += 2;
+          boss.cooldowns.storm = 0;
+          addLog(`🌋 Повелитель Пепла вступает в III фазу («Пепельный апокалипсис»): удары становятся смертоноснее (+2 к урону)!`);
+          showToast('Босс в III фазе: Пепельный апокалипсис!', 'bad', 120, 2200);
+        }
+      }
     }
 
     function applyBlockedDamage(rawDmg) {
@@ -3100,12 +3426,13 @@
 
     function tickEnemyCooldowns(actor) {
       if (!actor.cooldowns) {
-        actor.cooldowns = { armor: 0, siphon: 0, storm: 0 };
+        actor.cooldowns = { armor: 0, siphon: 0, storm: 0, brand: 0 };
         return;
       }
       if (actor.cooldowns.armor > 0) actor.cooldowns.armor -= 1;
       if (actor.cooldowns.siphon > 0) actor.cooldowns.siphon -= 1;
       if (actor.cooldowns.storm > 0) actor.cooldowns.storm -= 1;
+      if (actor.cooldowns.brand > 0) actor.cooldowns.brand -= 1;
     }
 
     async function runEnemiesTurnSequentially() {
@@ -3139,7 +3466,9 @@
         if (actor.hp <= 0 || state.hp <= 0) continue;
         actor.turnCount = (actor.turnCount || 0) + 1;
         tickEnemyCooldowns(actor);
+        if (actor.isFinalBoss) syncBossPhase(actor);
 
+        const heatPressureBonus = actor.isFinalBoss && state.ashHeat >= 3 ? Math.floor((state.ashHeat - 2) * 1.2) : 0;
         const effectiveAtkMod = Math.max(0, actor.atkMod - (actor.weakenTurns > 0 ? 2 : 0));
         if (actor.weakenTurns > 0) actor.weakenTurns -= 1;
 
@@ -3169,46 +3498,75 @@
           continue;
         }
 
-        if (actor.isFinalBoss && actor.cooldowns.storm <= 0 && actor.turnCount >= 3 && actor.turnCount % 3 === 0) {
-          actor.cooldowns.storm = 3;
-          if (!headlessMode && animationsEnabled) {
-            document.getElementById('rightActionName').textContent = `${actor.name}: Пепельный шторм (КД 3х)`;
+        if (actor.isFinalBoss) {
+          const phase = actor.phase || 1;
+          const stormCd = phase >= 3 ? 2 : 3;
+
+          if (actor.cooldowns.storm <= 0 && actor.turnCount >= 2) {
+            actor.cooldowns.storm = stormCd;
+            if (!headlessMode && animationsEnabled) {
+              document.getElementById('rightActionName').textContent = `${actor.name}: Пепельный шторм (КД ${stormCd}х)`;
+            }
+            const dc = Math.max(11, 13 + diff.dcOffset + (phase >= 3 ? 1 : 0));
+            const mod = Math.floor(getEffectiveAtkMod() / 2);
+            const save = savingThrow(dc, mod);
+            await rollSingleAnimatedD20({
+              fromSide: 'right',
+              cubeSide: 'enemy',
+              isCritHighlight: false,
+              strikeCallout: 'ПОПАДАНИЕ!',
+              strikeCalloutKind: 'miss',
+              finalNumber: save.raw,
+              displayText: `Спасбросок 1d20(${save.raw})+${mod}=${save.sum} vs СЛ ${dc}`,
+              outcomeText: save.ok ? 'Часть жара удалось отвести' : 'Огненный вихрь обжёг в полную силу!',
+              outcomeTone: 'bad',
+              targetPanel: 'right',
+              durationMs: 900
+            });
+
+            const dVal = rollDie(actor.dmgDice);
+            const bonusAdd = (phase >= 2 ? 2 : 1) + heatPressureBonus;
+            const raw = Math.max(2, Math.round((dVal + actor.dmgBonus + bonusAdd) * diff.bossDmgMult));
+            const afterSave = save.ok ? Math.max(1, Math.floor(raw / 2)) : raw;
+            const { actual, blocked } = applyBlockedDamage(afterSave);
+
+            await rollBottomDamageDice(
+              [{ color: 'enemy-dmg', label: `d${actor.dmgDice}`, sides: actor.dmgDice, finalVal: dVal }],
+              `Шторм (Фаза ${phase}): d${actor.dmgDice}(${dVal}) + ${actor.dmgBonus + bonusAdd}${save.ok ? ' (пополам)' : ''} = ${actual} урона`,
+              'right',
+              blocked > 0 ? `-${actual} HP (блок −${blocked})` : `-${actual} HP`,
+              'bad'
+            );
+
+            state.hp -= actual;
+            if (!headlessMode) SFX.hurt();
+            triggerAnimClass('playerCard', 'player-hit');
+            addLog(`🔥 Пепельный шторм (Фаза ${phase}) обрушился на зал, причинив ${actual} урона${blocked > 0 ? ` (заслон смягчил на ${blocked})` : ''}.`);
+            continue;
           }
-          const dc = Math.max(12, 14 + diff.dcOffset);
-          const mod = Math.floor(getEffectiveAtkMod() / 2);
-          const save = savingThrow(dc, mod);
-          await rollSingleAnimatedD20({
-            fromSide: 'right',
-            cubeSide: 'enemy',
-            isCritHighlight: false,
-            strikeCallout: 'ПОПАДАНИЕ!',
-            strikeCalloutKind: 'miss',
-            finalNumber: save.raw,
-            displayText: `Спасбросок 1d20(${save.raw})+${mod}=${save.sum} vs СЛ ${dc}`,
-            outcomeText: save.ok ? 'Часть жара удалось отвести' : 'Огненный вихрь обжёг в полную силу!',
-            outcomeTone: 'bad',
-            targetPanel: 'right',
-            durationMs: 900
-          });
 
-          const dVal = rollDie(actor.dmgDice);
-          const raw = Math.max(3, Math.round((dVal + actor.dmgBonus + 2) * diff.enemyDmgMult));
-          const afterSave = save.ok ? Math.max(2, Math.floor(raw / 2)) : raw;
-          const { actual, blocked } = applyBlockedDamage(afterSave);
-
-          await rollBottomDamageDice(
-            [{ color: 'enemy-dmg', label: `d${actor.dmgDice}`, sides: actor.dmgDice, finalVal: dVal }],
-            `Шторм: d${actor.dmgDice}(${dVal}) + ${actor.dmgBonus + 2}${save.ok ? ' (пополам)' : ''} = ${actual} урона`,
-            'right',
-            blocked > 0 ? `-${actual} HP (блок −${blocked})` : `-${actual} HP`,
-            'bad'
-          );
-
-          state.hp -= actual;
-          if (!headlessMode) SFX.hurt();
-          triggerAnimClass('playerCard', 'player-hit');
-          addLog(`🔥 Пепельный шторм обрушился на зал, причинив ${actual} урона${blocked > 0 ? ` (заслон смягчил на ${blocked})` : ''}.`);
-          continue;
+          if (phase >= 2 && actor.cooldowns.brand <= 0) {
+            actor.cooldowns.brand = 3;
+            state.disadvantageNext = true;
+            const dVal = rollDie(6);
+            const rawBrand = Math.max(2, Math.round((dVal + Math.floor(actor.dmgBonus / 2) + 1 + heatPressureBonus) * diff.bossDmgMult));
+            const { actual: brandDmg, blocked } = applyBlockedDamage(rawBrand);
+            if (!headlessMode && animationsEnabled) {
+              document.getElementById('rightActionName').textContent = `${actor.name}: Пепельное клеймо (КД 3х)`;
+            }
+            await rollBottomDamageDice(
+              [{ color: 'enemy-dmg', label: 'd6', sides: 6, finalVal: dVal }],
+              `Клеймо: d6(${dVal}) + ${Math.floor(actor.dmgBonus / 2) + 1} → ${brandDmg} + помеха`,
+              'right',
+              `-${brandDmg} HP${blocked > 0 ? ` (блок −${blocked})` : ''}, следующий выпад с помехой`,
+              'bad'
+            );
+            state.hp -= brandDmg;
+            if (!headlessMode) SFX.curse();
+            triggerAnimClass('playerCard', 'player-hit');
+            addLog(`🕯️ Пепельное клеймо обожгло на ${brandDmg} урона и наложило помеху на твой следующий удар.`);
+            continue;
+          }
         }
 
         if (!actor.isFinalBoss && Math.random() < 0.34) {
@@ -3296,15 +3654,16 @@
           if (canRiposte && !riposteDone && actor.hp > 0) {
             riposteDone = true;
             const ripDie = rollDie(6);
-            const ripDmg = ripDie + Math.max(1, getDamageBonus());
+            const ripDmg = ripDie + Math.max(2, getDamageBonus());
             await rollBottomDamageDice(
               [{ color: 'dmg', label: 'd6', sides: 6, finalVal: ripDie }],
-              `Контрудар: d6(${ripDie}) + ${Math.max(1, getDamageBonus())} = ${ripDmg}`,
+              `Контрудар: d6(${ripDie}) + ${Math.max(2, getDamageBonus())} = ${ripDmg}`,
               'left',
               `Ответный выпад нанёс ${ripDmg} урона`,
               'good'
             );
             actor.hp -= ripDmg;
+            if (actor.isFinalBoss) syncBossPhase(actor);
             addLog(`⚡ Ты ушёл от выпада «${actor.name}» и тут же нанёс контрудар на ${ripDmg} урона.`);
           } else {
             addLog(`«${actor.name}» промахнулся, не сумев пробить оборону.`);
@@ -3318,12 +3677,13 @@
             sumDice += dVal;
             diceSpecs.push({ color: 'enemy-dmg', label: `d${actor.dmgDice}`, sides: actor.dmgDice, finalVal: dVal });
           }
-          const rawDmg = Math.max(1, Math.round((sumDice + actor.dmgBonus) * diff.enemyDmgMult));
+          const dmgMult = actor.isFinalBoss ? diff.bossDmgMult : diff.enemyDmgMult;
+          const rawDmg = Math.max(1, Math.round((sumDice + actor.dmgBonus + heatPressureBonus) * dmgMult));
           const { actual: dmg, blocked } = applyBlockedDamage(rawDmg);
 
           await rollBottomDamageDice(
             diceSpecs,
-            `Урон врага: ${sumDice} + ${actor.dmgBonus} = ${rawDmg}${blocked > 0 ? ` (блок −${blocked} → ${dmg})` : ''}`,
+            `Урон врага: ${sumDice} + ${actor.dmgBonus + heatPressureBonus} = ${rawDmg}${blocked > 0 ? ` (блок −${blocked} → ${dmg})` : ''}`,
             'right',
             `-${dmg} HP`,
             'bad'
@@ -3345,17 +3705,20 @@
           defeatedAny = true;
           state.killStreak = (state.killStreak || 0) + 1;
           state.gold += e.gold;
-          addScorePoints(e.gold * 2 + (e.isFinalBoss ? 500 : e.isMiniBoss ? 220 : 40));
+          addScorePoints(e.gold * 2 + (e.isFinalBoss ? 500 : e.isMiniBoss ? 220 : 35));
           addLog(`🏆 «${e.name}» повержен в прах (+${e.gold} золота).`);
           grantXp(e.xp || 20);
           if (e.isFinalBoss) {
             state.won = true;
             state.phase = 'end';
+            finalizeRunTimer();
+            recordActionEvent('victory');
             showToast(`Повелитель Пепла пал! Счёт: ${getScore()}`, 'crit', 120, 2500);
             return true;
           }
           if (!headlessMode) SFX.coin();
         } else {
+          if (e.isFinalBoss) syncBossPhase(e);
           survivors.push(e);
         }
       }
@@ -3387,6 +3750,8 @@
         state.pendingRoomEvent = null;
         state.won = false;
         state.phase = 'end';
+        finalizeRunTimer();
+        recordActionEvent('defeat');
         addLog(`💀 Пламя жизни угасло на пепельном камне. Итоговый счёт: ${getScore()}.`);
         return true;
       }
@@ -3397,6 +3762,7 @@
       const target = getActiveEnemy();
       if (isRollingAnim || !state.skillReady || !target) return;
       state.skillReady = false;
+      recordActionEvent('use_skill', { classKey: state.classKey, target: target.name });
       const effAtk = getEffectiveAtkMod();
 
       if (state.classKey === 'fighter') {
@@ -3465,6 +3831,7 @@
               'good'
             );
             target.hp -= dmg;
+            if (target.isFinalBoss) syncBossPhase(target);
             triggerAnimClass(`enemyAvatar_${state.selectedEnemyIdx}`, 'enemy-hit');
             addLog(`🗡️ Выпад ${strike}/2 по «${target.name}» причинил ${dmg} урона.`);
           } else {
@@ -3507,6 +3874,7 @@
           const d2 = rollDie(6);
           const dmg = d1 + d2 + bonus;
           enemy.hp -= dmg;
+          if (enemy.isFinalBoss) syncBossPhase(enemy);
           allFireDice.push({ color: 'dmg', label: 'd6', sides: 6, finalVal: d1 });
           allFireDice.push({ color: 'dmg', label: 'd6', sides: 6, finalVal: d2 });
           logs.push(`${enemy.name}: ${dmg}`);
@@ -3542,6 +3910,7 @@
       if (isRollingAnim || !state.enemies.length) return;
       isRollingAnim = true;
       if (!headlessMode) SFX.click();
+      recordActionEvent('dodge');
       state.dodging = true;
       state.blockAmount = getBlockPower();
       state.riposteReady = true;
@@ -3568,10 +3937,11 @@
     async function usePotionInCombat() {
       if (isRollingAnim || state.potions <= 0 || state.hp >= state.maxHp || !state.enemies.length) return;
       isRollingAnim = true;
+      recordActionEvent('use_potion');
       state.potions -= 1;
       const h1 = rollDie(6);
       const h2 = rollDie(6);
-      const healMod = Math.max(1, getDamageBonus());
+      const healMod = Math.max(3, getDamageBonus());
       const heal = h1 + h2 + healMod;
       state.hp = Math.min(state.maxHp, state.hp + heal);
       if (!headlessMode) SFX.heal();
@@ -3605,6 +3975,7 @@
       const target = getActiveEnemy();
       if (isRollingAnim || !target) return;
       isRollingAnim = true;
+      recordActionEvent('attack', { target: target.name });
 
       let mode = 'normal';
       if (state.advantageNext) mode = 'advantage';
@@ -3686,6 +4057,7 @@
         );
 
         target.hp -= dmg;
+        if (target.isFinalBoss) syncBossPhase(target);
         addScorePoints(dmg * 3 + (isCrit ? 35 : 10));
         triggerAnimClass(`enemyAvatar_${state.selectedEnemyIdx}`, 'enemy-hit');
         addLog(`${isCrit ? '💥 Сокрушительный удар! ' : '⚔️ Удар по «' + target.name + '» '}причинил ${dmg} урона.`);
@@ -3705,27 +4077,89 @@
       render();
     }
 
+    function buildRunReportPayload() {
+      const elapsedMs = getCurrentRunElapsedMs();
+      return {
+        exportedAt: new Date().toISOString(),
+        game: 'Пепельный Дол',
+        summary: {
+          difficultyKey: state.difficultyKey,
+          difficultyName: getDiff().name,
+          classKey: state.classKey,
+          className: state.classKey && CLASSES[state.classKey] ? CLASSES[state.classKey].name : null,
+          won: Boolean(state.won),
+          phase: state.phase,
+          roomReached: state.room,
+          totalRoomsRun,
+          level: state.level,
+          hp: state.hp,
+          maxHp: state.maxHp,
+          ac: state.ac,
+          atkMod: getEffectiveAtkMod(),
+          dmgBonus: getDamageBonus(),
+          gold: state.gold,
+          potions: state.potions,
+          hitDice: state.hitDice,
+          score: getScore(),
+          rawScore: state.rawScore,
+          durationMs: elapsedMs,
+          durationFormatted: formatDuration(elapsedMs),
+          isBotRun: Boolean(isBotRun)
+        },
+        actionHistory: state.actionHistory,
+        log: [...state.log].reverse()
+      };
+    }
+
+    function downloadRunReport() {
+      if (headlessMode) return;
+      const payload = buildRunReportPayload();
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      a.href = url;
+      a.download = `ash-valley-run-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Отчёт о прохождении сохранён', 'good', 60, 1600);
+    }
+
     function restartToClassSelect() {
       if (!headlessMode) SFX.click();
+      isBotRun = false;
       oneShotPlayedKey = null;
       logExpanded = false;
       totalRoomsRun = rollRandomDungeonLength();
-      miniBossRoomRun = Math.max(5, Math.min(totalRoomsRun - 3, Math.round(totalRoomsRun * 0.5)));
+      const firstMini = Math.max(4, Math.min(totalRoomsRun - 5, Math.round(totalRoomsRun * 0.36)));
+      const secondMini = Math.max(firstMini + 3, Math.min(totalRoomsRun - 2, Math.round(totalRoomsRun * 0.72)));
+      miniBossSlotsRun = [firstMini, secondMini];
+      shopCooldownRooms = 4;
       warpCooldownRooms = 2;
       state.phase = 'select_class';
       state.classKey = null;
       state.room = 0;
+      state.lastShopRoom = -10;
+      state.shopVisitsCount = 0;
       state.level = 1;
       state.xp = 0;
-      state.xpToNext = 50;
+      state.xpToNext = 45;
       state.pendingLevelUps = 0;
       state.rawScore = 0;
+      state.runStartedAt = null;
+      state.runElapsedMs = 0;
       state.ashHeat = 0;
       state.killStreak = 0;
       state.recentPlayerD20 = [];
       state.playerMissStreak = 0;
       state.roomFlavor = '';
       state.pendingRoomEvent = null;
+      state.miniBossEncounterCounts = {};
+      state.shopStock = [];
+      state.actionHistory = [];
       state.enemies = [];
       state.won = false;
       state.log = ['Выбери сложность и героя, чтобы ступить за черту Пепельного Дола.'];
@@ -3756,7 +4190,10 @@
         inCombat: Boolean(state.enemies && state.enemies.length > 0),
         roomType: state.currentRoom ? state.currentRoom.type : null,
         choices: (state.choices || []).map((c) => ({ type: c.type, label: c.label })),
+        shopStock: (state.shopStock || []).map((s, idx) => ({ idx, id: s.id, cost: s.cost, soldOut: Boolean(s.soldOut) })),
+        bossPhase: boss ? (boss.phase || 1) : 0,
         bossTurnCount: boss ? (boss.turnCount || 0) : 0,
+        durationMs: getCurrentRunElapsedMs(),
         score: getScore(),
         ashHeat: state.ashHeat,
         won: state.won
@@ -3771,7 +4208,7 @@
       switch (action.type) {
         case 'start_game':
           state.difficultyKey = DIFFICULTIES[action.difficultyKey] ? action.difficultyKey : 'adventurer';
-          startClass(CLASSES[action.classKey] ? action.classKey : 'fighter');
+          startClass(CLASSES[action.classKey] ? action.classKey : 'fighter', { isBot: action.isBot !== false });
           break;
         case 'level_up':
           if (state.pendingLevelUps > 0) {
@@ -3800,6 +4237,9 @@
           break;
         case 'skip_room':
           skipCurrentFeature(action.reason || 'Игрок прошёл мимо.');
+          break;
+        case 'buy_shop':
+          buyShopOffer(Number(action.index) || 0);
           break;
         case 'buy_camp':
           buyCampItem(action.item);
@@ -3831,9 +4271,10 @@
 
     window.TAS = {
       getState: getBotSnapshot,
-      startGame: ({ classKey = 'fighter', difficultyKey = 'adventurer' } = {}) => {
+      getReport: buildRunReportPayload,
+      startGame: ({ classKey = 'fighter', difficultyKey = 'adventurer', isBot = true } = {}) => {
         state.difficultyKey = DIFFICULTIES[difficultyKey] ? difficultyKey : 'adventurer';
-        startClass(CLASSES[classKey] ? classKey : 'fighter');
+        startClass(CLASSES[classKey] ? classKey : 'fighter', { isBot });
         return getBotSnapshot();
       },
       act: performAction,
@@ -3881,6 +4322,7 @@
       if (enemy.cooldowns.armor > 0) cdParts.push(`покров КД ${enemy.cooldowns.armor}х`);
       if (enemy.cooldowns.siphon > 0) cdParts.push(`жнец КД ${enemy.cooldowns.siphon}х`);
       if (enemy.cooldowns.storm > 0) cdParts.push(`шторм КД ${enemy.cooldowns.storm}х`);
+      if (enemy.cooldowns.brand > 0) cdParts.push(`клеймо КД ${enemy.cooldowns.brand}х`);
       return cdParts.length ? ` • ${cdParts.join(', ')}` : '';
     }
 
@@ -3901,7 +4343,7 @@
         if (enemy.weakenTurns > 0) tags.push('ослаблен');
         if (enemy.isMimic) tags.push('мимик');
         if (enemy.isMiniBoss) tags.push('мини-босс');
-        if (enemy.isFinalBoss) tags.push(`босс • ход ${enemy.turnCount || 0}`);
+        if (enemy.isFinalBoss) tags.push(`Фаза ${enemy.phase || 1}/3 • ход ${enemy.turnCount || 0}`);
         if (enemy.canFlee) tags.push('бежит');
         const cdText = getEnemyCooldownLabel(enemy);
         return `
@@ -3940,6 +4382,7 @@
       document.getElementById('roomBadge').textContent = state.phase === 'end' || state.phase === 'camp'
         ? `${state.room}/${totalRoomsRun}`
         : state.room > 0 ? `Этап ${state.room}` : 'Порог';
+      document.getElementById('timerBadge').textContent = `⏱️ ${formatDuration(getCurrentRunElapsedMs())}`;
       document.getElementById('scoreBadge').textContent = `Очки: ${getScore()}`;
       document.getElementById('loreBox').textContent = STORY_ACTS[zone];
 
@@ -3953,7 +4396,8 @@
       document.getElementById('hdVal').textContent = `${state.hitDice}d${state.hitDieSize}`;
 
       const c = state.classKey ? CLASSES[state.classKey] : null;
-      document.getElementById('classLabel').textContent = c ? `${c.name} • Ур. ${state.level}` : 'Странник не избран';
+      const budgetLabel = c ? ` • Очки улучшений: ${state.spentUpgradePoints}/${getUpgradePointBudget()}` : '';
+      document.getElementById('classLabel').textContent = c ? `${c.name} • Ур. ${state.level}${budgetLabel}` : 'Странник не избран';
 
       const effects = [];
       if (combat && state.ashHeat > 0) {
@@ -4019,11 +4463,11 @@
         grid.className = 'class-grid';
         Object.entries(CLASSES).forEach(([key, info]) => {
           const hpPreview = info.hp + diff.playerBonusHp;
-          const baseDmgMod = Math.max(1, Math.floor(info.atkMod * 0.5) + info.dmgBonus);
+          const baseDmgMod = Math.max(2, Math.floor(info.atkMod * 0.6) + info.dmgBonus);
           const btn = document.createElement('button');
           btn.className = 'class-card';
           btn.innerHTML = `<strong>${info.name} — HP ${hpPreview} | КБ ${info.ac} | Атака +${info.atkMod} (1d${info.dmgDice}+${baseDmgMod})</strong><span>${info.skillName}: ${info.skillDesc}</span>`;
-          btn.onclick = () => startClass(key);
+          btn.onclick = () => startClass(key, { isBot: false });
           grid.appendChild(btn);
         });
         extraBox.appendChild(grid);
@@ -4034,11 +4478,37 @@
         state.choices.forEach((ch, idx) => {
           const btn = document.createElement('button');
           if (ch.type === 'warp') btn.className = 'warp-btn';
+          else if (ch.type === 'shop') btn.className = 'gold-btn';
           else if (idx === 0) btn.className = 'primary';
           btn.innerHTML = `${ch.label}<br><span style="font-size:11px;opacity:0.84">${ch.hint}</span>`;
           btn.onclick = () => choosePath(idx);
           actionsBox.appendChild(btn);
         });
+      } else if (state.phase === 'shop') {
+        titleEl.textContent = state.currentRoom.title;
+        descEl.textContent = state.currentRoom.desc;
+
+        state.shopStock.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.className = item.id === 'rest_full' ? 'ok' : 'gold-btn';
+          const isStatUpgrade = item.id === 'whetstone' || item.id === 'armor';
+          const lockedByBudget = isStatUpgrade && !canSpendUpgradePoint();
+          btn.innerHTML = `${item.label} (${item.cost} зол.)<br><span style="font-size:11px;opacity:0.85">${item.soldOut ? 'Продано' : lockedByBudget ? 'Лимит очков улучшений' : item.hint}</span>`;
+          btn.disabled = Boolean(item.soldOut) || state.gold < item.cost || lockedByBudget;
+          btn.onclick = () => buyShopOffer(idx);
+          actionsBox.appendChild(btn);
+        });
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'primary';
+        nextBtn.style.gridColumn = '1 / -1';
+        nextBtn.textContent = '➡️ Продолжить поход';
+        nextBtn.onclick = () => {
+          if (!headlessMode) SFX.click();
+          preparePathChoices();
+          render();
+        };
+        actionsBox.appendChild(nextBtn);
       } else if (state.phase === 'rest') {
         titleEl.textContent = state.currentRoom.title;
         descEl.textContent = state.currentRoom.desc;
@@ -4117,26 +4587,26 @@
 
         const bAtk = document.createElement('button');
         bAtk.className = 'gold-btn';
-        bAtk.textContent = '🗡️ Точильное масло (30 зол.)';
-        bAtk.disabled = state.gold < 30;
+        bAtk.textContent = '🗡️ Точильное масло (28 зол.)';
+        bAtk.disabled = state.gold < 28 || !canSpendUpgradePoint() || state.boughtAtkCount >= 3;
         bAtk.onclick = () => buyCampItem('whetstone');
 
         const bArm = document.createElement('button');
         bArm.className = 'gold-btn';
-        bArm.textContent = '🛡️ Подтянуть доспех (35 зол.)';
-        bArm.disabled = state.gold < 35;
+        bArm.textContent = '🛡️ Подтянуть доспех (30 зол.)';
+        bArm.disabled = state.gold < 30 || !canSpendUpgradePoint() || state.boughtAcCount >= 3;
         bArm.onclick = () => buyCampItem('armor');
 
         const bPot = document.createElement('button');
         bPot.className = 'gold-btn';
-        bPot.textContent = '🧪 Целебный настой (20 зол.)';
-        bPot.disabled = state.gold < 20;
+        bPot.textContent = '🧪 Целебный настой (18 зол.)';
+        bPot.disabled = state.gold < 18;
         bPot.onclick = () => buyCampItem('potion');
 
         const bRest = document.createElement('button');
         bRest.className = 'ok';
-        bRest.textContent = '🛌 Долгий сон (25 зол.)';
-        bRest.disabled = state.gold < 25;
+        bRest.textContent = '🛌 Долгий сон (22 зол.)';
+        bRest.disabled = state.gold < 22;
         bRest.onclick = () => buyCampItem('rest_full');
 
         const bBoss = document.createElement('button');
@@ -4147,23 +4617,30 @@
 
         actionsBox.append(bAtk, bArm, bPot, bRest, bBoss);
       } else if (state.phase === 'boss') {
-        titleEl.textContent = '👑 Повелитель Пепла';
+        const activeBoss = getActiveEnemy();
+        const ph = activeBoss ? (activeBoss.phase || 1) : 1;
+        titleEl.textContent = `👑 Повелитель Пепла • Фаза ${ph}/3`;
         descEl.textContent = 'Владыка выжженных земель дышит раскалённой гарью, и каждое его движение отзывается дрожью камня.';
 
         renderEnemiesList(enemiesListEl);
         renderCombatButtons(actionsBox);
       } else if (state.phase === 'end') {
+        const durStr = formatDuration(getCurrentRunElapsedMs());
         titleEl.textContent = state.won ? '🏆 Пепел рассеялся над долом' : '💀 Пепельный Дол забрал ещё одного странника';
         descEl.textContent = state.won
-          ? `Повелитель Пепла повержен, и над выжженными землями впервые за долгие годы повеял прохладный ветер. Счёт: ${getScore()} • Уровень ${state.level} • Золото: ${state.gold}.`
-          : `Силы иссякли среди горящей золы на этапе ${state.room} из ${totalRoomsRun} (${diff.name}). Счёт: ${getScore()} • Уровень ${state.level} • Золото: ${state.gold}.`;
+          ? `Повелитель Пепла повержен за ${durStr}. Счёт: ${getScore()} • Уровень ${state.level} • Золото: ${state.gold}.`
+          : `Силы иссякли среди горящей золы на этапе ${state.room} из ${totalRoomsRun} (${diff.name}) за ${durStr}. Счёт: ${getScore()} • Уровень ${state.level} • Золото: ${state.gold}.`;
+
+        const reportBtn = document.createElement('button');
+        reportBtn.className = 'gold-btn';
+        reportBtn.textContent = '💾 Сохранить отчёт';
+        reportBtn.onclick = downloadRunReport;
 
         const restartBtn = document.createElement('button');
         restartBtn.className = state.won ? 'primary' : 'danger';
-        restartBtn.style.gridColumn = '1 / -1';
         restartBtn.textContent = '🔄 Начать новый поход';
         restartBtn.onclick = restartToClassSelect;
-        actionsBox.appendChild(restartBtn);
+        actionsBox.append(reportBtn, restartBtn);
       }
 
       const logEl = document.getElementById('logBox');
@@ -4203,6 +4680,13 @@
 
       container.append(atkBtn, skillBtn, dodgeBtn, potBtn);
     }
+
+    setInterval(() => {
+      if (!headlessMode && state.phase !== 'select_class' && state.phase !== 'end' && state.runStartedAt) {
+        const el = document.getElementById('timerBadge');
+        if (el) el.textContent = `⏱️ ${formatDuration(getCurrentRunElapsedMs())}`;
+      }
+    }, 1000);
 
     initThreeD20();
     unlockAudioOnFirstGesture();
