@@ -1,0 +1,4708 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Пепельный Дол</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #0c0d12);
+      --surface: var(--tg-theme-secondary-bg-color, #161822);
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --text: var(--tg-theme-text-color, #f4f3ef);
+      --hint: var(--tg-theme-hint-color, #9ea3b4);
+      --accent: var(--tg-theme-button-color, #4f7cff);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --danger: #e55353;
+      --ok: #2fb36d;
+      --gold: #e6b422;
+      --purple: #9b6dff;
+      --border: rgba(255, 255, 255, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 8px 10px 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(180, 95, 55, 0.16), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-x: hidden;
+    }
+
+    body.combat-mode {
+      padding: 6px 8px 10px;
+      gap: 6px;
+    }
+
+    .crit-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1005;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255, 214, 70, 0.45), rgba(229, 83, 83, 0.2) 55%, transparent 80%);
+    }
+
+    .crit-flash.active {
+      animation: critBurst 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes critBurst {
+      0% { opacity: 0.95; transform: scale(0.92); }
+      45% { opacity: 0.75; transform: scale(1.04); }
+      100% { opacity: 0; transform: scale(1.1); }
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translate(-50%, -24px);
+      width: calc(100% - 20px);
+      max-width: 460px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(20, 22, 32, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1004;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-banner.good { border-color: rgba(47, 179, 109, 0.55); color: #8ceba9; }
+    .toast-banner.bad { border-color: rgba(229, 83, 83, 0.55); color: #ffa5a5; }
+    .toast-banner.crit { border-color: rgba(255, 212, 84, 0.8); color: #ffe680; }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      animation: fadeSlideUp 0.24s ease;
+    }
+
+    body.combat-mode .card {
+      padding: 8px 10px;
+      border-radius: 12px;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    body.combat-mode .title {
+      font-size: 14px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(79, 124, 255, 0.16);
+      border: 1px solid rgba(79, 124, 255, 0.35);
+      font-weight: 600;
+    }
+
+    .badge.zone {
+      background: rgba(155, 109, 255, 0.16);
+      border-color: rgba(155, 109, 255, 0.35);
+    }
+
+    .badge.diff {
+      background: rgba(230, 180, 34, 0.15);
+      border-color: rgba(230, 180, 34, 0.35);
+      color: #ffd86b;
+    }
+
+    .badge.score {
+      background: rgba(47, 179, 109, 0.15);
+      border-color: rgba(47, 179, 109, 0.4);
+      color: #8ceba9;
+    }
+
+    .badge.timer {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #e2e6f3;
+    }
+
+    .mini-btn {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .mini-btn.active-toggle {
+      border-color: rgba(47, 179, 109, 0.6);
+      background: rgba(47, 179, 109, 0.16);
+      color: #8ceba9;
+    }
+
+    .lore-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(230, 180, 34, 0.07);
+      border: 1px solid rgba(230, 180, 34, 0.22);
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: #dcd8ce;
+      font-style: italic;
+    }
+
+    body.combat-mode .lore-box {
+      display: none !important;
+    }
+
+    .room-flavor-box {
+      margin-bottom: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(155, 109, 255, 0.08);
+      border: 1px solid rgba(155, 109, 255, 0.25);
+      font-size: 12px;
+      line-height: 1.4;
+      color: #e4def5;
+      font-style: italic;
+    }
+
+    body.combat-mode .room-flavor-box {
+      display: none !important;
+    }
+
+    .player-hp-wrap {
+      margin-top: 7px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.18));
+      border-radius: 10px;
+      padding: 7px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    body.combat-mode .player-hp-wrap {
+      margin-top: 5px;
+      padding: 6px 8px;
+    }
+
+    .hp-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .hp-bar-header .hp-label { color: #ff9494; }
+
+    .hp-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+
+    .hp-fill.healthy { background: linear-gradient(90deg, #27a360, #59df94); }
+    .hp-fill.medium { background: linear-gradient(90deg, #d8a218, #ffd45e); }
+    .hp-fill.low { background: linear-gradient(90deg, #cf3434, #ff6b6b); }
+
+    .xp-strip {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #c5d2ff;
+    }
+
+    body.combat-mode .xp-strip {
+      display: none;
+    }
+
+    .xp-track {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4f7cff, #9b6dff);
+      transition: width 0.35s ease;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    @media (max-width: 560px) {
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+      body.combat-mode .stats {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+        margin-top: 5px;
+      }
+    }
+
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(0, 0, 0, 0.25));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 6px 7px;
+    }
+
+    body.combat-mode .stat {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1px;
+      padding: 5px 4px;
+      border-radius: 8px;
+    }
+
+    .stat-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    body.combat-mode .stat-icon {
+      display: none;
+    }
+
+    .stat-body { min-width: 0; }
+    .stat-label { font-size: 9.5px; color: var(--hint); text-transform: uppercase; letter-spacing: 0.25px; }
+    .stat-value { font-size: 12px; font-weight: 700; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    body.combat-mode .stat-label { font-size: 8.5px; }
+    body.combat-mode .stat-value { font-size: 11px; margin-top: 0; }
+
+    .ac { color: #7fa2ff; }
+    .atk { color: #ff9466; }
+    .gold { color: #ffd454; }
+    .pot { color: #5ce096; }
+    .hd { color: #b994ff; }
+
+    .sub-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      color: var(--hint);
+    }
+
+    body.combat-mode .sub-strip {
+      margin-top: 5px;
+      padding-top: 5px;
+      font-size: 10.5px;
+    }
+
+    .pill-effect {
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(47, 179, 109, 0.16);
+      color: #7ee2ab;
+      border: 1px solid rgba(47, 179, 109, 0.35);
+    }
+
+    .pill-effect.warn {
+      background: rgba(229, 83, 83, 0.16);
+      color: #ff9c9c;
+      border-color: rgba(229, 83, 83, 0.35);
+    }
+
+    .pill-effect.heat {
+      background: rgba(230, 180, 34, 0.16);
+      color: #ffd86b;
+      border-color: rgba(230, 180, 34, 0.35);
+    }
+
+    .section-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--hint);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 8px 0 6px;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 440px) {
+      .diff-grid { grid-template-columns: 1fr; }
+    }
+
+    .diff-btn {
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .diff-btn.active {
+      border-color: var(--accent);
+      background: rgba(79, 124, 255, 0.18);
+      box-shadow: 0 0 0 1px rgba(79, 124, 255, 0.35);
+    }
+
+    .diff-btn strong { display: block; font-size: 13px; }
+    .diff-btn span { display: block; font-size: 11px; color: var(--hint); margin-top: 2px; }
+
+    .scene-title { font-size: 14.5px; font-weight: 700; margin: 0 0 4px; }
+    .scene-desc { font-size: 13px; line-height: 1.42; color: var(--text); margin: 0 0 8px; }
+
+    body.combat-mode .scene-title { font-size: 13.5px; margin: 0 0 2px; }
+    body.combat-mode .scene-desc {
+      font-size: 11.5px;
+      line-height: 1.3;
+      margin: 0 0 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .enemies-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    body.combat-mode .enemies-list {
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+
+    .enemy-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 9px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(229, 83, 83, 0.15), rgba(155, 109, 255, 0.08));
+      border: 1px solid rgba(229, 83, 83, 0.34);
+      font-size: 12px;
+      line-height: 1.3;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+      cursor: pointer;
+    }
+
+    body.combat-mode .enemy-box {
+      padding: 6px 8px;
+      gap: 8px;
+    }
+
+    .enemy-box.target-selected {
+      border-color: #ffd454;
+      box-shadow: 0 0 0 1px rgba(255, 212, 84, 0.35);
+    }
+
+    .enemy-avatar-wrap {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: enemyFloat 2.6s ease-in-out infinite;
+    }
+
+    body.combat-mode .enemy-avatar-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+    }
+
+    .enemy-avatar-wrap svg {
+      width: 44px;
+      height: 44px;
+      overflow: visible;
+    }
+
+    body.combat-mode .enemy-avatar-wrap svg {
+      width: 38px;
+      height: 38px;
+    }
+
+    @keyframes enemyFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .enemy-hit { animation: hitShake 0.38s ease !important; }
+    .player-hit { animation: hitShake 0.38s ease !important; }
+
+    @keyframes hitShake {
+      0% { transform: translateX(0); filter: brightness(1); }
+      20% { transform: translateX(-7px); filter: brightness(1.55); }
+      40% { transform: translateX(7px); filter: brightness(1.35); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+      100% { transform: translateX(0); filter: brightness(1); }
+    }
+
+    .enemy-info { flex: 1; min-width: 0; }
+
+    .enemy-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .enemy-name { font-weight: 700; font-size: 13px; }
+    .enemy-hp-text { font-size: 11.5px; font-weight: 700; color: #ff9c9c; white-space: nowrap; }
+
+    body.combat-mode .enemy-name { font-size: 12.5px; }
+    body.combat-mode .enemy-hp-text { font-size: 11px; }
+
+    .enemy-hp-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.38);
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .enemy-hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e55353, #ff8566);
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .enemy-stats-line {
+      font-size: 11px;
+      color: var(--hint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body.combat-mode .enemy-stats-line {
+      font-size: 10.5px;
+    }
+
+    .target-pill {
+      padding: 3px 7px;
+      border-radius: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .enemy-box.target-selected .target-pill {
+      background: rgba(230, 180, 34, 0.22);
+      border-color: #ffd454;
+      color: #ffe680;
+    }
+
+    .class-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .class-card {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .class-card strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+    .class-card span { display: block; font-size: 11.5px; color: var(--hint); line-height: 1.38; }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    body.combat-mode .actions {
+      gap: 6px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      line-height: 1.22;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    body.combat-mode button {
+      padding: 9px 8px;
+      font-size: 12.5px;
+      border-radius: 10px;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    button:hover:not(:disabled) { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+    button.ok { background: rgba(47, 179, 109, 0.2); border-color: rgba(47, 179, 109, 0.5); }
+    button.gold-btn { background: rgba(230, 180, 34, 0.18); border-color: rgba(230, 180, 34, 0.45); }
+    button.danger { background: rgba(229, 83, 83, 0.2); border-color: rgba(229, 83, 83, 0.5); }
+    button.warp-btn { background: rgba(155, 109, 255, 0.22); border-color: rgba(155, 109, 255, 0.55); color: #e2d4ff; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .log-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hint);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+    }
+
+    .log-actions-inline {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .log-toggle-btn {
+      padding: 2px 7px;
+      font-size: 10.5px;
+      min-height: 0;
+      border-radius: 7px;
+    }
+
+    .log {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    body.combat-mode .log {
+      max-height: 52px;
+      font-size: 11px;
+      gap: 3px;
+    }
+
+    body.combat-mode .log.expanded {
+      max-height: 150px;
+    }
+
+    .log-entry {
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      line-height: 1.35;
+      animation: fadeSlideUp 0.22s ease;
+    }
+
+    body.combat-mode .log-entry {
+      padding-bottom: 3px;
+      line-height: 1.28;
+    }
+
+    .log-entry:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .dice-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 14, 0.9);
+      backdrop-filter: blur(5px);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 1000;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .dice-overlay.active {
+      display: flex;
+      animation: fadeInOverlay 0.2s ease;
+    }
+
+    @keyframes fadeInOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .dice-top-bar {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f0ede4;
+      z-index: 4;
+      padding-top: 4px;
+    }
+
+    .roll-arena {
+      position: relative;
+      flex: 1;
+      min-height: 210px;
+      width: 100%;
+      border-radius: 16px;
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.045), rgba(0, 0, 0, 0.34));
+      margin: 10px 0;
+      overflow: hidden;
+    }
+
+    .roaming-d20 {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 96px;
+      height: 96px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      z-index: 3;
+    }
+
+    .roaming-d20-inner {
+      width: 94px;
+      height: 94px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .roaming-d20-inner canvas {
+      position: absolute;
+      inset: 0;
+      width: 94px;
+      height: 94px;
+      pointer-events: none;
+    }
+
+    .d20-2d-badge {
+      position: absolute;
+      inset: 6px;
+      border-radius: 22px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #3b66e8, #1c2c63);
+      border: 2px solid #c5d6ff;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+
+    body.dice-2d .d20-2d-badge {
+      display: flex;
+    }
+
+    body.dice-2d .roaming-d20-inner canvas {
+      display: none;
+    }
+
+    .d20-2d-badge.enemy-tone {
+      background: linear-gradient(145deg, #d9383a, #691416);
+      border-color: #ff9c9c;
+    }
+
+    .d20-2d-badge.crit-tone {
+      background: linear-gradient(145deg, #eab308, #854d0e);
+      border-color: #fef08a;
+    }
+
+    .d20-face-value {
+      position: relative;
+      z-index: 5;
+      font-size: 26px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+      user-select: none;
+    }
+
+    .dice-strike-callout {
+      position: absolute;
+      left: 50%;
+      bottom: 66px;
+      transform: translateX(-50%) scale(0.92);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      z-index: 6;
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(15, 17, 26, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .dice-strike-callout.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .dice-strike-callout.hit {
+      color: #7ee2ab;
+      border-color: rgba(47, 179, 109, 0.7);
+    }
+
+    .dice-strike-callout.miss {
+      color: #ff9c9c;
+      border-color: rgba(229, 83, 83, 0.7);
+    }
+
+    .dice-strike-callout.crit {
+      color: #ffe680;
+      border-color: rgba(255, 212, 84, 0.9);
+      box-shadow: 0 0 22px rgba(255, 212, 84, 0.35);
+    }
+
+    .sq-dice-strip {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .sq-die {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      animation: sqRoll 0.45s linear infinite;
+    }
+
+    .sq-die.stopped {
+      animation: sqLand 0.28s ease;
+    }
+
+    @keyframes sqRoll {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(10deg) scale(1.06); }
+      50% { transform: rotate(0deg) scale(0.96); }
+      75% { transform: rotate(-10deg) scale(1.06); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    @keyframes sqLand {
+      0% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    .sq-die.dmg {
+      background: linear-gradient(145deg, #d97706, #7c2d12);
+      border-color: #fcd34d;
+      color: #fffbeb;
+    }
+
+    .sq-die.crit-die {
+      background: linear-gradient(145deg, #eab308, #9a3412);
+      border-color: #fef08a;
+      color: #fffff0;
+    }
+
+    .sq-die.enemy-dmg {
+      background: linear-gradient(145deg, #c92a2a, #7f1515);
+      border-color: #ff8787;
+      color: #fff;
+    }
+
+    .sq-die.green {
+      background: linear-gradient(145deg, #1f9d55, #12542e);
+      border-color: #6ee7b7;
+      color: #ecfdf5;
+    }
+
+    .sq-die-sub {
+      font-size: 9px;
+      font-weight: 700;
+      opacity: 0.85;
+      text-transform: uppercase;
+    }
+
+    .sq-die-num {
+      font-size: 18px;
+      line-height: 1.05;
+    }
+
+    .duel-blocks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      z-index: 4;
+    }
+
+    @media (max-width: 560px) {
+      .duel-blocks { grid-template-columns: 1fr; }
+    }
+
+    .duel-panel {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 14px;
+      padding: 10px 12px;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .duel-panel.player-side { border-top: 3px solid #4f7cff; }
+    .duel-panel.enemy-side { border-top: 3px solid #e55353; }
+
+    .duel-side-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--hint);
+    }
+
+    .duel-action-name { font-size: 13px; font-weight: 700; color: var(--text); }
+    .duel-roll-line { font-size: 11.5px; color: #c8d2e6; line-height: 1.35; }
+    .duel-outcome-line { font-size: 12px; font-weight: 700; color: #ffd454; line-height: 1.35; }
+    .duel-outcome-line.bad { color: #ff9494; }
+    .duel-outcome-line.good { color: #7ee2ab; }
+
+    .levelup-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 14, 0.88);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1010;
+    }
+
+    .levelup-modal.active {
+      display: flex;
+    }
+
+    .levelup-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid rgba(230, 180, 34, 0.45);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .levelup-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffe07d;
+    }
+
+    .levelup-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--hint);
+    }
+
+    .perk-btn {
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .perk-btn strong { display: block; font-size: 13.5px; }
+    .perk-btn span { display: block; font-size: 11.5px; color: var(--hint); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="crit-flash" id="critFlash" aria-hidden="true"></div>
+  <div class="toast-banner" id="toastBanner" aria-live="polite"></div>
+
+  <div class="card" id="playerCard">
+    <div class="header">
+      <h1 class="title">🔥 Пепельный Дол</h1>
+      <div class="badges">
+        <span class="badge diff" id="diffBadge">Сложность: Искатель</span>
+        <span class="badge zone" id="zoneBadge">Акт 1/3</span>
+        <span class="badge" id="roomBadge">Порог</span>
+        <span class="badge timer" id="timerBadge">⏱️ 00:00</span>
+        <span class="badge score" id="scoreBadge">Очки: 0</span>
+        <button class="mini-btn active-toggle" id="diceModeBtn" onclick="toggleDiceMode()">🎲 3D куб</button>
+        <button class="mini-btn active-toggle" id="animToggleBtn" onclick="toggleAnimations()">⚡ Анимация</button>
+        <button class="mini-btn active-toggle" id="musicToggleBtn" onclick="toggleMusic()">🎵 Музыка</button>
+        <button class="mini-btn active-toggle" id="soundToggleBtn" onclick="toggleSound()">🔊 Звук</button>
+      </div>
+    </div>
+
+    <div class="lore-box" id="loreBox">
+      Когда Пепельный Якорь раскололся надвое, в долине погасли сторожевые маяки, а из обугленного торфа поднялись те, кому давно надлежало остаться прахом.
+    </div>
+
+    <div class="player-hp-wrap">
+      <div class="hp-bar-header">
+        <span class="hp-label">❤️ Жизненная сила</span>
+        <span id="hpVal">46/46</span>
+      </div>
+      <div class="hp-track">
+        <div class="hp-fill healthy" id="hpBarFill"></div>
+      </div>
+      <div class="xp-strip">
+        <span id="lvlXpLabel">Ур. 1 • Опыт: 0/50 XP</span>
+        <div class="xp-track"><div class="xp-fill" id="xpBarFill"></div></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-icon">🛡️</div>
+        <div class="stat-body">
+          <div class="stat-label">КБ</div>
+          <div class="stat-value ac" id="acVal">14</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">⚔️</div>
+        <div class="stat-body">
+          <div class="stat-label">Атака</div>
+          <div class="stat-value atk" id="atkVal">+3 (+2)</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">🪙</div>
+        <div class="stat-body">
+          <div class="stat-label">Золото</div>
+          <div class="stat-value gold" id="goldVal">24</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">🧪</div>
+        <div class="stat-body">
+          <div class="stat-label">Склянки</div>
+          <div class="stat-value pot" id="potVal">2</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">🎲</div>
+        <div class="stat-body">
+          <div class="stat-label">Кости HP</div>
+          <div class="stat-value hd" id="hdVal">4d10</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-strip" id="subStrip">
+      <span id="classLabel">Странник не избран</span>
+      <span id="effectsBox"></span>
+    </div>
+  </div>
+
+  <div class="card" id="sceneCard">
+    <h2 class="scene-title" id="sceneTitle">У порога Пепельного Дола</h2>
+    <div class="room-flavor-box" id="roomFlavorBox" style="display: none;"></div>
+    <p class="scene-desc" id="sceneDesc"></p>
+    <div class="enemies-list" id="enemiesList" style="display: none;"></div>
+    <div id="extraBox"></div>
+    <div class="actions" id="actionsBox"></div>
+  </div>
+
+  <div class="card" id="logCard">
+    <div class="log-header-row">
+      <span>Журнал</span>
+      <div class="log-actions-inline">
+        <button class="mini-btn log-toggle-btn" id="saveReportBtn" onclick="downloadRunReport()">💾 Отчёт</button>
+        <button class="mini-btn log-toggle-btn" id="logExpandBtn" onclick="toggleLogExpand()">Развернуть</button>
+      </div>
+    </div>
+    <div class="log" id="logBox"></div>
+  </div>
+
+  <div class="dice-overlay" id="diceOverlay" aria-hidden="true">
+    <div class="dice-top-bar" id="diceTopTitle">Судьба кости</div>
+
+    <div class="roll-arena" id="rollArena">
+      <div class="roaming-d20" id="roamingD20">
+        <div class="roaming-d20-inner">
+          <canvas id="d20Canvas3d" width="94" height="94"></canvas>
+          <div class="d20-2d-badge" id="d20Badge2d"></div>
+          <span class="d20-face-value" id="roamingD20Val">20</span>
+        </div>
+      </div>
+
+      <div class="dice-strike-callout" id="diceStrikeCallout">ПОПАДАНИЕ</div>
+      <div class="sq-dice-strip" id="sqDiceStrip"></div>
+    </div>
+
+    <div class="duel-blocks">
+      <div class="duel-panel player-side">
+        <div class="duel-side-title">⚔️ Выпад странника</div>
+        <div class="duel-action-name" id="leftActionName">Ожидание...</div>
+        <div class="duel-roll-line" id="leftRollLine">—</div>
+        <div class="duel-outcome-line good" id="leftOutcomeLine"></div>
+      </div>
+
+      <div class="duel-panel enemy-side">
+        <div class="duel-side-title">👹 Ярость теней</div>
+        <div class="duel-action-name" id="rightActionName">Ожидание ответа...</div>
+        <div class="duel-roll-line" id="rightRollLine">—</div>
+        <div class="duel-outcome-line bad" id="rightOutcomeLine"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="levelup-modal" id="levelupModal" aria-hidden="true">
+    <div class="levelup-box">
+      <h3 class="levelup-title" id="levelupTitle">⬆️ Новый уровень!</h3>
+      <p class="levelup-desc">Кровь и пепел закалили волю — выбери черту (с учётом лимитов прокачки):</p>
+      <button class="perk-btn" onclick="applyLevelUpPerk('vitality')">
+        <strong>❤️ Закалка плоти: +8 Макс. HP и +10 HP сейчас</strong>
+        <span>Дыхание становится ровнее среди удушливой золы.</span>
+      </button>
+      <button class="perk-btn" onclick="applyLevelUpPerk('might')">
+        <strong>⚔️ Острие воли: +1 Атака и +1 Бонус урона</strong>
+        <span>Клинок ложится точнее в сочленения панцирей и костей.</span>
+      </button>
+      <button class="perk-btn" onclick="applyLevelUpPerk('ward')">
+        <strong>🛡️ Железный обет: +1 КБ и +1 Кость хитов</strong>
+        <span>Доспех держит удар, а на привале легче вернуть силы.</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function rollRandomDungeonLength() {
+      return 14 + Math.floor(Math.random() * 6);
+    }
+
+    let totalRoomsRun = rollRandomDungeonLength();
+    let miniBossSlotsRun = [5, 10];
+    let shopCooldownRooms = 4;
+    let warpCooldownRooms = 2;
+    let logExpanded = false;
+    let use3dDice = true;
+    let animationsEnabled = true;
+    let headlessMode = false;
+    let isBotRun = false;
+
+    const STORY_ACTS = {
+      1: 'Акт I — «Окраины Пепельного Дола»: за поваленными вехами тянется серый зольник, где болотная гниль и одичавшие мародёры делят кости павших стражей.',
+      2: 'Акт II — «Склепы Прах-Ткачей»: под холодными сводами жрецы пепла сплетают тёмный прах в безмолвных стражей, оберегая ключи от глубинного зала.',
+      3: 'Акт III — «Трон Выжженных Земель»: воздух гудит от раскалённого жара, а в центре оплавленного круга ждёт Повелитель Пепла, обративший долину в вечную гарь.'
+    };
+
+    const ROOM_FLAVORS = [
+      'Ветхие знамёна пограничников тихо трепещут на сквозняке, а под сапогами хрустит серый зольник.',
+      'Сквозь трещины в своде капает тёмная смола, оставляя на камне маслянистые радужные разводы.',
+      'В нишах стоят оплавленные жаровни — кто-то пытался удержать здесь свет совсем недавно.',
+      'Тёплый пепел кружится медленными вихрями, словно дыша в такт далёкому сердцебиению под землёй.',
+      'На стене процарапаны знаки прежних путников: стрела вперёд, череп и короткая молитва.',
+      'Тишину нарушает лишь глухой звон остывающего металла где-то за поворотом.',
+      'Потрескавшиеся плиты пола покрыты тонкой коркой белой золы, не тронутой ни единым следом.',
+      'В тёмном углу мерцают остатки чьего-то костра, отбрасывая на стены длинные дрожащие тени.'
+    ];
+
+    const DIFFICULTIES = {
+      novice: {
+        name: 'Новичок',
+        short: 'Новичок',
+        nightmareTier: 0,
+        scoreMult: 1.0,
+        desc: 'Ровный путь без лишних жестокостей. Множитель ×1.0. Враги слабее, +8 стартовых HP и больше находок.',
+        enemyHpMult: 0.78,
+        enemyDmgMult: 0.72,
+        enemyAcOffset: -2,
+        goldMult: 1.15,
+        dcOffset: -2,
+        playerBonusHp: 8,
+        bossHpMult: 0.76,
+        bossDmgMult: 0.72,
+        bossAcOffset: -2
+      },
+      adventurer: {
+        name: 'Искатель',
+        short: 'Искатель',
+        nightmareTier: 1,
+        scoreMult: 1.35,
+        desc: 'Тревожный ритм в тумане. Множитель ×1.35. Ровная поступь опасностей.',
+        enemyHpMult: 1.0,
+        enemyDmgMult: 0.98,
+        enemyAcOffset: 0,
+        goldMult: 0.85,
+        dcOffset: 0,
+        playerBonusHp: 0,
+        bossHpMult: 1.04,
+        bossDmgMult: 1.0,
+        bossAcOffset: 0
+      },
+      veteran: {
+        name: 'Ветеран',
+        short: 'Ветеран',
+        nightmareTier: 2,
+        scoreMult: 1.8,
+        desc: 'Тяжёлый диссонансный гул и глухой бас. Множитель ×1.8. Суровые схватки.',
+        enemyHpMult: 1.25,
+        enemyDmgMult: 1.2,
+        enemyAcOffset: 1,
+        goldMult: 0.85,
+        dcOffset: 1,
+        playerBonusHp: 0,
+        bossHpMult: 1.32,
+        bossDmgMult: 1.24,
+        bossAcOffset: 1
+      },
+      nightmare: {
+        name: 'Кошмар',
+        short: 'Кошмар',
+        nightmareTier: 3,
+        scoreMult: 2.5,
+        desc: 'Кошмарный тритоновый шквал и молот бездны. Множитель ×2.5. Крайне опасные враги и фазы босса.',
+        enemyHpMult: 1.56,
+        enemyDmgMult: 1.48,
+        enemyAcOffset: 2,
+        goldMult: 0.9,
+        dcOffset: 2,
+        playerBonusHp: 0,
+        bossHpMult: 1.7,
+        bossDmgMult: 1.56,
+        bossAcOffset: 2
+      }
+    };
+
+    const state = {
+      difficultyKey: 'adventurer',
+      phase: 'select_class',
+      classKey: null,
+      room: 0,
+      lastShopRoom: -10,
+      shopVisitsCount: 0,
+      level: 1,
+      xp: 0,
+      xpToNext: 45,
+      pendingLevelUps: 0,
+      rawScore: 0,
+      runStartedAt: null,
+      runElapsedMs: 0,
+      hp: 46,
+      maxHp: 46,
+      ac: 14,
+      atkMod: 3,
+      dmgDice: 8,
+      dmgBonus: 0,
+      spentUpgradePoints: 0,
+      boughtAtkCount: 0,
+      boughtAcCount: 0,
+      boughtMaxHpCount: 0,
+      gold: 22,
+      potions: 2,
+      hitDice: 4,
+      hitDieSize: 10,
+      skillReady: true,
+      advantageNext: false,
+      disadvantageNext: false,
+      critRange: 20,
+      sneakBonusDice: 0,
+      dodging: false,
+      blockAmount: 0,
+      riposteReady: false,
+      enemyDisadvantage: false,
+      surprisedEnemies: false,
+      ashHeat: 0,
+      killStreak: 0,
+      recentPlayerD20: [],
+      playerMissStreak: 0,
+      selectedEnemyIdx: 0,
+      choices: [],
+      currentRoom: null,
+      pendingRoomEvent: null,
+      roomFlavor: '',
+      miniBossEncounterCounts: {},
+      shopStock: [],
+      enemies: [],
+      won: false,
+      actionHistory: [],
+      log: ['Выбери сложность и героя, чтобы ступить за черту Пепельного Дола.']
+    };
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function getCurrentRunElapsedMs() {
+      if (state.phase === 'end' || state.phase === 'select_class') {
+        return Math.max(0, Number(state.runElapsedMs) || 0);
+      }
+      if (!state.runStartedAt) return Math.max(0, Number(state.runElapsedMs) || 0);
+      return Math.max(0, Date.now() - state.runStartedAt);
+    }
+
+    function finalizeRunTimer() {
+      if (state.runStartedAt) {
+        state.runElapsedMs = Math.max(0, Date.now() - state.runStartedAt);
+        state.runStartedAt = null;
+      }
+    }
+
+    function isInCombat() {
+      return state.enemies && state.enemies.length > 0;
+    }
+
+    function toggleDiceMode() {
+      use3dDice = !use3dDice;
+      document.body.classList.toggle('dice-2d', !use3dDice);
+      const btn = document.getElementById('diceModeBtn');
+      btn.textContent = use3dDice ? '🎲 3D куб' : '⬜ 2D куб';
+      btn.classList.toggle('active-toggle', use3dDice);
+      if (soundEnabled && !headlessMode) {
+        ensureAudioCtx();
+        SFX.click();
+      }
+      showToast(use3dDice ? 'Режим 3D-куба включён' : 'Режим 2D-куба включён', 'normal', 60, 1400);
+    }
+
+    function toggleAnimations() {
+      animationsEnabled = !animationsEnabled;
+      const btn = document.getElementById('animToggleBtn');
+      btn.textContent = animationsEnabled ? '⚡ Анимация' : '⏩ Без аним.';
+      btn.classList.toggle('active-toggle', animationsEnabled);
+      if (!animationsEnabled) {
+        closeOverlayShell();
+        isRollingAnim = false;
+      }
+      if (soundEnabled && !headlessMode) {
+        ensureAudioCtx();
+        SFX.click();
+      }
+      showToast(animationsEnabled ? 'Анимации бросков включены' : 'Анимации бросков отключены (быстрый темп)', 'normal', 60, 1500);
+    }
+
+    function toggleLogExpand() {
+      logExpanded = !logExpanded;
+      const logEl = document.getElementById('logBox');
+      const btn = document.getElementById('logExpandBtn');
+      logEl.classList.toggle('expanded', logExpanded);
+      btn.textContent = logExpanded ? 'Свернуть' : 'Развернуть';
+    }
+
+    function sanitizeRoomNumber() {
+      if (typeof state.room !== 'number' || Number.isNaN(state.room)) {
+        state.room = 0;
+      }
+      if (state.room < 0) state.room = 0;
+      if (state.room > totalRoomsRun) state.room = totalRoomsRun;
+    }
+
+    function getDiff() {
+      return DIFFICULTIES[state.difficultyKey] || DIFFICULTIES.adventurer;
+    }
+
+    function getUpgradePointBudget() {
+      return 3 + Math.max(0, state.level - 1) * 3;
+    }
+
+    function canSpendUpgradePoint() {
+      return (state.spentUpgradePoints || 0) < getUpgradePointBudget();
+    }
+
+    function getLevelProficiencyBonus() {
+      return Math.min(4, Math.floor((Math.max(1, state.level) - 1) / 2));
+    }
+
+    function getEffectiveAtkMod() {
+      return state.atkMod + getLevelProficiencyBonus();
+    }
+
+    function getDamageBonus() {
+      const heatBonus = state.ashHeat >= 4 ? 1 : 0;
+      const streakBonus = state.killStreak >= 2 ? 1 : 0;
+      return Math.max(2, Math.floor(getEffectiveAtkMod() * 0.6) + state.dmgBonus + heatBonus + streakBonus);
+    }
+
+    function getBlockPower() {
+      const acBonus = Math.max(0, state.ac - 12);
+      return 4 + Math.floor(acBonus * 0.6) + Math.floor(getDamageBonus() * 0.4);
+    }
+
+    function getScore() {
+      return Math.round((Number(state.rawScore) || 0) * getDiff().scoreMult);
+    }
+
+    function addScorePoints(basePoints) {
+      state.rawScore = (Number(state.rawScore) || 0) + Math.max(0, Math.round(basePoints));
+    }
+
+    function grantXp(amount) {
+      const gained = Math.max(1, Math.round(amount));
+      state.xp += gained;
+      addScorePoints(gained * 3);
+      addLog(`✨ Опыт прибавился (+${gained} XP).`);
+      while (state.xp >= state.xpToNext) {
+        state.xp -= state.xpToNext;
+        state.level += 1;
+        state.xpToNext = Math.round(state.xpToNext * 1.3 + 20);
+        state.pendingLevelUps += 1;
+        addScorePoints(100);
+        if (!headlessMode) SFX.levelUp();
+        addLog(`⬆️ Достигнут ${state.level}-й уровень.`);
+      }
+    }
+
+    function openLevelUpModalIfNeeded() {
+      const modal = document.getElementById('levelupModal');
+      if (!modal) return;
+      if (headlessMode) {
+        modal.classList.remove('active');
+        return;
+      }
+      if (state.pendingLevelUps > 0 && !isRollingAnim) {
+        document.getElementById('levelupTitle').textContent = `⬆️ Уровень ${state.level}! Новая черта`;
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+      } else {
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+    }
+
+    function applyLevelUpPerk(perk, silent = false) {
+      if (state.pendingLevelUps <= 0) return;
+      state.pendingLevelUps -= 1;
+      if (!silent && !headlessMode) SFX.heal();
+
+      const maxHpCap = 95;
+      const maxAtkModCap = 10;
+      const maxDmgBonusCap = 8;
+      const maxAcCap = 20;
+
+      if (perk === 'vitality') {
+        const prevMax = state.maxHp;
+        state.maxHp = Math.min(maxHpCap, state.maxHp + 8);
+        const gainedMax = state.maxHp - prevMax;
+        state.hp = Math.min(state.maxHp, state.hp + Math.max(4, gainedMax + 2));
+        if (!silent) showToast(`+${gainedMax} Макс. HP и лечение`, 'good', 100, 1800);
+        addLog(`❤️ Закалка плоти: предел жизни стал ${state.maxHp} HP, здоровье ${state.hp}/${state.maxHp}.`);
+      } else if (perk === 'might') {
+        const prevAtk = state.atkMod;
+        const prevDmg = state.dmgBonus;
+        state.atkMod = Math.min(maxAtkModCap, state.atkMod + 1);
+        state.dmgBonus = Math.min(maxDmgBonusCap, state.dmgBonus + 1);
+        addLog(`⚔️ Острие воли: точность ${state.atkMod > prevAtk ? '+1' : 'на пределе'}, сила удара ${state.dmgBonus > prevDmg ? '+1' : 'на пределе'}.`);
+        if (!silent) showToast('Острие воли применено', 'good', 100, 1800);
+      } else if (perk === 'ward') {
+        const prevAc = state.ac;
+        state.ac = Math.min(maxAcCap, state.ac + 1);
+        state.hitDice = Math.min(8, state.hitDice + 1);
+        addLog(`🛡️ Железный обет: КБ ${state.ac}${state.ac === prevAc ? ' (потолок)' : ''}, костей HP: ${state.hitDice}.`);
+        if (!silent) showToast('Железный обет применён', 'good', 100, 1800);
+      }
+
+      if (!silent) {
+        openLevelUpModalIfNeeded();
+        render();
+      }
+    }
+
+    function rechargeSkillAfterRest(reasonLabel) {
+      state.skillReady = true;
+      state.ashHeat = 0;
+      addLog(`✨ Силы восстановлены (${reasonLabel}).`);
+    }
+
+    let toastTimer = null;
+    let toastShowTimer = null;
+
+    function showToast(text, kind = 'normal', delayMs = 150, holdMs = 2000) {
+      if (headlessMode) return;
+      clearTimeout(toastShowTimer);
+      clearTimeout(toastTimer);
+      const banner = document.getElementById('toastBanner');
+      if (!banner) return;
+      toastShowTimer = setTimeout(() => {
+        banner.className = `toast-banner ${kind} show`;
+        banner.textContent = text;
+        toastTimer = setTimeout(() => banner.classList.remove('show'), holdMs);
+      }, delayMs);
+    }
+
+    function playCritVisualEffect() {
+      if (headlessMode || !animationsEnabled) return;
+      const flash = document.getElementById('critFlash');
+      if (!flash) return;
+      flash.classList.remove('active');
+      void flash.offsetWidth;
+      flash.classList.add('active');
+      triggerAnimClass('sceneCard', 'enemy-hit', 420);
+    }
+
+    function showStrikeCallout(label, kind = 'hit', holdMs = 850) {
+      if (headlessMode) return;
+      const el = document.getElementById('diceStrikeCallout');
+      if (!el) return;
+      el.textContent = label;
+      el.className = `dice-strike-callout ${kind} show`;
+      setTimeout(() => {
+        el.classList.remove('show');
+      }, holdMs);
+    }
+
+    function hideStrikeCallout() {
+      const el = document.getElementById('diceStrikeCallout');
+      if (el) el.classList.remove('show');
+    }
+
+    let audioCtx = null;
+    let soundEnabled = true;
+    let musicEnabled = true;
+    let musicTimer = null;
+    let musicTick = 0;
+    let activeMusicMode = null;
+    let oneShotPlayedKey = null;
+
+    const MENU_TRACK = [
+      [293.66, 369.99, 440.0, 587.33, 440.0, 369.99, 329.63, 440.0],
+      [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 293.66, 369.99]
+    ];
+
+    const EXPLORE_BY_TIER = {
+      0: [
+        [392.0, 493.88, 587.33, 493.88, 440.0, 523.25, 659.25, 523.25],
+        [349.23, 440.0, 523.25, 440.0, 392.0, 493.88, 587.33, 493.88]
+      ],
+      1: [
+        [293.66, 311.13, 440.0, 311.13, 277.18, 293.66, 415.3, 311.13],
+        [261.63, 277.18, 392.0, 277.18, 246.94, 261.63, 369.99, 277.18]
+      ],
+      2: [
+        [185.0, 196.0, 261.63, 196.0, 174.61, 185.0, 246.94, 196.0],
+        [164.81, 174.61, 233.08, 174.61, 155.56, 164.81, 220.0, 174.61]
+      ],
+      3: [
+        [123.47, 130.81, 174.61, 123.47, 116.54, 123.47, 164.81, 130.81],
+        [110.0, 116.54, 155.56, 110.0, 103.83, 110.0, 146.83, 116.54]
+      ]
+    };
+
+    const BATTLE_BY_TIER = {
+      0: [
+        [220.0, 220.0, 261.63, 293.66, 329.63, 293.66, 261.63, 246.94],
+        [196.0, 196.0, 246.94, 293.66, 329.63, 392.0, 329.63, 293.66]
+      ],
+      1: [
+        [196.0, 207.65, 277.18, 196.0, 185.0, 196.0, 261.63, 207.65],
+        [174.61, 185.0, 246.94, 174.61, 164.81, 174.61, 233.08, 185.0]
+      ],
+      2: [
+        [146.83, 155.56, 207.65, 146.83, 138.59, 146.83, 196.0, 155.56],
+        [130.81, 138.59, 185.0, 130.81, 123.47, 130.81, 174.61, 138.59]
+      ],
+      3: [
+        [98.0, 103.83, 138.59, 98.0, 92.5, 98.0, 130.81, 103.83],
+        [87.31, 92.5, 123.47, 87.31, 82.41, 87.31, 116.54, 92.5]
+      ]
+    };
+
+    const BOSS_TRACK = [
+      [82.41, 87.31, 116.54, 82.41, 77.78, 82.41, 110.0, 87.31],
+      [73.42, 77.78, 110.0, 73.42, 69.3, 73.42, 103.83, 77.78]
+    ];
+
+    function playOneShotEnding(isVictory) {
+      if (headlessMode || !musicEnabled) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx || ctx.state !== 'running') return;
+      const key = `${isVictory ? 'win' : 'lose'}_${state.room}_${state.rawScore}`;
+      if (oneShotPlayedKey === key) return;
+      oneShotPlayedKey = key;
+
+      stopMusicLoop();
+      const now = ctx.currentTime;
+
+      if (isVictory) {
+        const notes = [
+          { f: 392.0, t: 0.0, d: 0.45, type: 'triangle', g: 0.06 },
+          { f: 493.88, t: 0.45, d: 0.45, type: 'triangle', g: 0.065 },
+          { f: 587.33, t: 0.9, d: 0.55, type: 'triangle', g: 0.07 },
+          { f: 783.99, t: 1.45, d: 0.85, type: 'sine', g: 0.075 },
+          { f: 659.25, t: 2.3, d: 0.65, type: 'triangle', g: 0.06 },
+          { f: 783.99, t: 2.95, d: 2.35, type: 'sine', g: 0.07 }
+        ];
+        notes.forEach((n) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = n.type;
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          gain.gain.setValueAtTime(0.0001, now + n.t);
+          gain.gain.linearRampToValueAtTime(n.g, now + n.t + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.04);
+        });
+      } else {
+        const notes = [
+          { f: 220.0, t: 0.0, d: 0.75, type: 'sawtooth', g: 0.045 },
+          { f: 196.0, t: 0.75, d: 0.75, type: 'sawtooth', g: 0.045 },
+          { f: 174.61, t: 1.5, d: 0.85, type: 'triangle', g: 0.05 },
+          { f: 146.83, t: 2.35, d: 0.9, type: 'sawtooth', g: 0.042 },
+          { f: 110.0, t: 3.25, d: 2.15, type: 'sine', g: 0.055 }
+        ];
+        notes.forEach((n) => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          osc.type = n.type;
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(620, now + n.t);
+          gain.gain.setValueAtTime(0.0001, now + n.t);
+          gain.gain.linearRampToValueAtTime(n.g, now + n.t + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.04);
+        });
+      }
+    }
+
+    function computeDesiredMusicMode() {
+      if (state.phase === 'end') {
+        return state.won ? 'victory_oneshot' : 'gameover_oneshot';
+      }
+      if (state.phase === 'select_class') return 'menu';
+      if (state.phase === 'boss') return 'boss';
+      if (state.enemies && state.enemies.length > 0) return 'battle';
+      return 'explore';
+    }
+
+    function ensureAudioCtx() {
+      if (headlessMode) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function unlockAudioOnFirstGesture() {
+      const unlock = () => {
+        ensureAudioCtx();
+        if (musicEnabled) {
+          syncMusicState(true);
+        }
+        window.removeEventListener('pointerdown', unlock);
+        window.removeEventListener('keydown', unlock);
+      };
+      window.addEventListener('pointerdown', unlock, { passive: true });
+      window.addEventListener('keydown', unlock, { passive: true });
+    }
+
+    function playTone(freq, duration = 0.12, type = 'sine', delay = 0, gainPeak = 0.12, endFreq = null, ignoreSoundMute = false) {
+      if (headlessMode) return;
+      if (!ignoreSoundMute && !soundEnabled) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx || ctx.state !== 'running') return;
+
+      const start = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(25, endFreq), start + duration);
+      }
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(gainPeak, start + 0.014);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    function playMusicStep() {
+      if (headlessMode) {
+        stopMusicLoop();
+        return;
+      }
+      const mode = computeDesiredMusicMode();
+      if (!musicEnabled) {
+        stopMusicLoop();
+        return;
+      }
+      if (mode === 'victory_oneshot' || mode === 'gameover_oneshot') {
+        stopMusicLoop();
+        playOneShotEnding(mode === 'victory_oneshot');
+        return;
+      }
+
+      const ctx = ensureAudioCtx();
+      if (!ctx || ctx.state !== 'running') return;
+
+      if (activeMusicMode !== mode) {
+        activeMusicMode = mode;
+        musicTick = 0;
+      }
+
+      const tier = getDiff().nightmareTier;
+      const phraseIdx = Math.floor(musicTick / 8) % 2;
+      const noteIdx = musicTick % 8;
+      musicTick += 1;
+
+      const now = ctx.currentTime;
+
+      if (mode === 'menu') {
+        const note = MENU_TRACK[phraseIdx][noteIdx];
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = noteIdx % 2 === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(note, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.042, now + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.31);
+        return;
+      }
+
+      if (mode === 'explore') {
+        const track = EXPLORE_BY_TIER[tier] || EXPLORE_BY_TIER[1];
+        const note = track[phraseIdx][noteIdx];
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = tier >= 2 ? 'sawtooth' : tier === 1 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(note, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(tier >= 2 ? 1200 : 1800, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(tier >= 2 ? 0.04 : 0.035, now + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.27);
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.28);
+        return;
+      }
+
+      const isBoss = mode === 'boss';
+      const battleTrack = BATTLE_BY_TIER[tier] || BATTLE_BY_TIER[1];
+      const baseNote = isBoss ? BOSS_TRACK[phraseIdx][noteIdx] : battleTrack[phraseIdx][noteIdx];
+      const tritoneOrFifth = isBoss || tier >= 2 ? (noteIdx % 2 === 1 ? baseNote * 1.4142 : baseNote) : baseNote;
+
+      const lead = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const leadGain = ctx.createGain();
+
+      lead.type = isBoss || tier >= 2 ? 'sawtooth' : tier === 1 ? 'square' : 'triangle';
+      lead.frequency.setValueAtTime(tritoneOrFifth, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(isBoss ? 2900 : tier === 3 ? 2500 : tier === 2 ? 1850 : 1250, now);
+
+      leadGain.gain.setValueAtTime(0.0001, now);
+      leadGain.gain.linearRampToValueAtTime(isBoss || tier === 3 ? 0.05 : 0.036, now + 0.01);
+      leadGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+      lead.connect(filter);
+      filter.connect(leadGain);
+      leadGain.connect(ctx.destination);
+      lead.start(now);
+      lead.stop(now + 0.19);
+
+      if (isBoss || tier >= 1) {
+        const kick = ctx.createOscillator();
+        const kickGain = ctx.createGain();
+        kick.type = 'sine';
+        const kickStart = isBoss || tier === 3 ? 175 : 135;
+        kick.frequency.setValueAtTime(kickStart, now);
+        kick.frequency.exponentialRampToValueAtTime(34, now + 0.09);
+        kickGain.gain.setValueAtTime(isBoss || tier === 3 ? 0.085 : 0.05, now);
+        kickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+        kick.connect(kickGain);
+        kickGain.connect(ctx.destination);
+        kick.start(now);
+        kick.stop(now + 0.11);
+      }
+    }
+
+    function getTempoForMode(mode) {
+      const tier = getDiff().nightmareTier;
+      if (mode === 'menu') return 260;
+      if (mode === 'boss') return 155;
+      if (mode === 'battle') return tier === 3 ? 168 : tier === 2 ? 195 : 225;
+      return tier === 3 ? 225 : tier === 2 ? 250 : 280;
+    }
+
+    function syncMusicState(forceReset = false) {
+      if (headlessMode) {
+        stopMusicLoop();
+        return;
+      }
+      const desired = computeDesiredMusicMode();
+      if (!musicEnabled) {
+        stopMusicLoop();
+        return;
+      }
+      if (desired === 'victory_oneshot' || desired === 'gameover_oneshot') {
+        stopMusicLoop();
+        playOneShotEnding(desired === 'victory_oneshot');
+        return;
+      }
+      ensureAudioCtx();
+      if (forceReset || activeMusicMode !== desired) {
+        stopMusicLoop();
+        activeMusicMode = desired;
+        musicTick = 0;
+      }
+      if (!musicTimer) {
+        playMusicStep();
+        musicTimer = setInterval(playMusicStep, getTempoForMode(desired));
+      }
+    }
+
+    function stopMusicLoop() {
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+      activeMusicMode = null;
+    }
+
+    function toggleMusic() {
+      musicEnabled = !musicEnabled;
+      const btn = document.getElementById('musicToggleBtn');
+      btn.textContent = musicEnabled ? '🎵 Музыка' : '🔇 Без музыки';
+      btn.classList.toggle('active-toggle', musicEnabled);
+      if (musicEnabled) {
+        oneShotPlayedKey = null;
+        ensureAudioCtx();
+        syncMusicState(true);
+        playTone(659.25, 0.11, 'triangle', 0, 0.09, null, true);
+      } else {
+        stopMusicLoop();
+      }
+    }
+
+    const SFX = {
+      click() { playTone(520, 0.06, 'triangle', 0, 0.08); },
+      diceTick() { playTone(320 + Math.random() * 220, 0.045, 'square', 0, 0.032); },
+      wallBounce() { playTone(165 + Math.random() * 55, 0.07, 'sine', 0, 0.075, 95); },
+      hit() { playTone(190, 0.14, 'sawtooth', 0, 0.12, 75); },
+      crit() {
+        playTone(523.25, 0.09, 'sawtooth', 0, 0.14);
+        playTone(783.99, 0.12, 'triangle', 0.06, 0.16);
+        playTone(1046.5, 0.24, 'triangle', 0.12, 0.18);
+      },
+      miss() { playTone(240, 0.11, 'sine', 0, 0.08, 150); },
+      hurt() { playTone(150, 0.18, 'sawtooth', 0, 0.14, 60); },
+      heal() {
+        playTone(440, 0.11, 'sine', 0, 0.1);
+        playTone(587.33, 0.14, 'sine', 0.09, 0.1);
+        playTone(783.99, 0.16, 'sine', 0.18, 0.1);
+      },
+      coin() {
+        playTone(987.77, 0.08, 'sine', 0, 0.09);
+        playTone(1318.51, 0.14, 'sine', 0.07, 0.1);
+      },
+      levelUp() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
+          playTone(n, 0.14, 'triangle', idx * 0.07, 0.12);
+        });
+      },
+      warp() {
+        playTone(260, 0.14, 'sine', 0, 0.11, 780);
+        playTone(520, 0.18, 'triangle', 0.08, 0.11, 1040);
+      },
+      curse() {
+        playTone(185, 0.22, 'sawtooth', 0, 0.12, 92);
+        playTone(138.59, 0.26, 'square', 0.1, 0.09, 69);
+      },
+      mimicAmbush() {
+        playTone(130.81, 0.12, 'sawtooth', 0, 0.15, 261.63);
+        playTone(185.0, 0.14, 'square', 0.08, 0.14, 92.5);
+        playTone(110.0, 0.22, 'sawtooth', 0.18, 0.16, 55.0);
+      }
+    };
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      btn.textContent = soundEnabled ? '🔊 Звук' : '🔇 Без звука';
+      btn.classList.toggle('active-toggle', soundEnabled);
+      if (soundEnabled) {
+        ensureAudioCtx();
+        SFX.click();
+      }
+    }
+
+    function triggerAnimClass(elId, animClass, duration = 380) {
+      if (headlessMode || !animationsEnabled) return;
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove(animClass);
+      void el.offsetWidth;
+      el.classList.add(animClass);
+      setTimeout(() => el.classList.remove(animClass), duration);
+    }
+
+    let threeRenderer = null;
+    let threeScene = null;
+    let threeCamera = null;
+    let threeD20Mesh = null;
+
+    function initThreeD20() {
+      const canvas = document.getElementById('d20Canvas3d');
+      if (!canvas || !window.THREE) return;
+      try {
+        threeRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        threeRenderer.setSize(94, 94, false);
+        threeScene = new THREE.Scene();
+        threeCamera = new THREE.PerspectiveCamera(42, 1, 0.1, 20);
+        threeCamera.position.z = 3.2;
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+        dirLight.position.set(2, 3, 4);
+        threeScene.add(dirLight);
+        threeScene.add(new THREE.AmbientLight(0x8fa8ff, 0.85));
+
+        const geo = new THREE.IcosahedronGeometry(1.12, 0);
+        const mat = new THREE.MeshPhongMaterial({
+          color: 0x3b66e8,
+          emissive: 0x121c3d,
+          shininess: 75,
+          flatShading: true
+        });
+        threeD20Mesh = new THREE.Mesh(geo, mat);
+        threeScene.add(threeD20Mesh);
+
+        const wire = new THREE.LineSegments(
+          new THREE.EdgesGeometry(geo),
+          new THREE.LineBasicMaterial({ color: 0xc5d6ff })
+        );
+        threeD20Mesh.add(wire);
+      } catch (e) {
+        threeRenderer = null;
+      }
+    }
+
+    function setThreeD20Tone(tone, side = 'player') {
+      const badge2d = document.getElementById('d20Badge2d');
+      if (badge2d) {
+        badge2d.classList.remove('enemy-tone', 'crit-tone');
+        if (tone === 'crit') badge2d.classList.add('crit-tone');
+        else if (side === 'enemy') badge2d.classList.add('enemy-tone');
+      }
+      if (!threeD20Mesh || !threeD20Mesh.material) return;
+      if (tone === 'crit') {
+        threeD20Mesh.material.color.setHex(0xe6b422);
+        threeD20Mesh.material.emissive.setHex(0x3a2a05);
+      } else if (side === 'enemy') {
+        threeD20Mesh.material.color.setHex(0xd9383a);
+        threeD20Mesh.material.emissive.setHex(0x3b0d10);
+      } else {
+        threeD20Mesh.material.color.setHex(0x3b66e8);
+        threeD20Mesh.material.emissive.setHex(0x121c3d);
+      }
+    }
+
+    function renderThreeD20(rx, ry, rz) {
+      if (!use3dDice || headlessMode || !threeRenderer || !threeScene || !threeCamera || !threeD20Mesh) return;
+      threeD20Mesh.rotation.set(rx, ry, rz);
+      threeRenderer.render(threeScene, threeCamera);
+    }
+
+    let isRollingAnim = false;
+
+    function openOverlayShell(topTitle) {
+      if (headlessMode || !animationsEnabled) return;
+      syncMusicState();
+      const overlay = document.getElementById('diceOverlay');
+      if (!overlay) return;
+      document.getElementById('diceTopTitle').textContent = topTitle;
+      document.getElementById('leftRollLine').textContent = '—';
+      document.getElementById('leftOutcomeLine').textContent = '';
+      document.getElementById('rightRollLine').textContent = '—';
+      document.getElementById('rightOutcomeLine').textContent = '';
+      document.getElementById('sqDiceStrip').innerHTML = '';
+      document.getElementById('roamingD20').style.display = 'none';
+      hideStrikeCallout();
+      overlay.classList.add('active');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeOverlayShell() {
+      hideStrikeCallout();
+      const overlay = document.getElementById('diceOverlay');
+      if (!overlay) return;
+      overlay.classList.remove('active');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+
+    function rollSingleAnimatedD20({
+      fromSide = 'left',
+      cubeSide = 'player',
+      isCritHighlight = false,
+      strikeCallout = null,
+      strikeCalloutKind = 'hit',
+      finalNumber = 12,
+      secondaryNumber = null,
+      displayText = '1d20 → 12',
+      outcomeText = '',
+      outcomeTone = 'good',
+      targetPanel = 'left',
+      durationMs = 950
+    }) {
+      if (headlessMode || !animationsEnabled) {
+        if (isCritHighlight && !headlessMode) {
+          SFX.crit();
+        }
+        return Promise.resolve();
+      }
+
+      return new Promise((resolve) => {
+        const arena = document.getElementById('rollArena');
+        const roaming = document.getElementById('roamingD20');
+        const valEl = document.getElementById('roamingD20Val');
+
+        hideStrikeCallout();
+        roaming.style.display = 'flex';
+        roaming.style.transition = '';
+        setThreeD20Tone('normal', cubeSide);
+        valEl.textContent = String(Math.floor(Math.random() * 20) + 1);
+
+        const size = 96;
+        const arenaW = Math.max(220, arena.clientWidth || 320);
+        const arenaH = Math.max(195, arena.clientHeight || 220);
+        const maxX = Math.max(10, arenaW - size);
+        const maxY = Math.max(20, arenaH - size - 82);
+
+        let x = fromSide === 'right' ? maxX : 10;
+        let y = Math.random() * maxY;
+        let vx = fromSide === 'right' ? -(250 + Math.random() * 70) : (250 + Math.random() * 70);
+        let vy = (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 75);
+        let rx = Math.random() * 6;
+        let ry = Math.random() * 6;
+        let rz = Math.random() * 6;
+
+        let lastTime = performance.now();
+        let lastTick = 0;
+        const startTime = lastTime;
+
+        if (targetPanel === 'left') {
+          document.getElementById('leftRollLine').textContent = 'Грань ищет исход...';
+          document.getElementById('leftOutcomeLine').textContent = '';
+        } else {
+          document.getElementById('rightRollLine').textContent = 'Грань ищет исход...';
+          document.getElementById('rightOutcomeLine').textContent = '';
+        }
+
+        function step(now) {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+          const elapsed = now - startTime;
+
+          if (elapsed < durationMs) {
+            x += vx * dt;
+            y += vy * dt;
+
+            if (x <= 0) { x = 0; vx = Math.abs(vx) * 0.9; SFX.wallBounce(); }
+            else if (x >= maxX) { x = maxX; vx = -Math.abs(vx) * 0.9; SFX.wallBounce(); }
+
+            if (y <= 0) { y = 0; vy = Math.abs(vy) * 0.9; SFX.wallBounce(); }
+            else if (y >= maxY) { y = maxY; vy = -Math.abs(vy) * 0.9; SFX.wallBounce(); }
+
+            rx += 8.5 * dt;
+            ry += 9.5 * dt;
+            rz += 5.5 * dt;
+
+            const rot2d = use3dDice ? '' : ` rotate(${(rx * 28).toFixed(1)}deg)`;
+            roaming.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)${rot2d}`;
+            renderThreeD20(rx, ry, rz);
+
+            if (now - lastTick > 105) {
+              lastTick = now;
+              valEl.textContent = String(Math.floor(Math.random() * 20) + 1);
+              SFX.diceTick();
+            }
+
+            requestAnimationFrame(step);
+          } else {
+            const centerX = (arenaW - size) / 2;
+            const centerY = Math.max(8, (arenaH - size - 78) / 2);
+            roaming.style.transition = 'transform 0.22s ease-out';
+            roaming.style.transform = `translate3d(${centerX.toFixed(1)}px, ${centerY.toFixed(1)}px, 0) scale(1.08)`;
+            if (isCritHighlight) {
+              setThreeD20Tone('crit', cubeSide);
+              SFX.crit();
+              playCritVisualEffect();
+            } else {
+              setThreeD20Tone('normal', cubeSide);
+              SFX.diceTick();
+            }
+            renderThreeD20(0.25, -0.35, 0);
+            valEl.textContent = secondaryNumber !== null ? `${finalNumber}/${secondaryNumber}` : String(finalNumber);
+
+            if (strikeCallout) {
+              showStrikeCallout(strikeCallout, strikeCalloutKind, 850);
+            }
+
+            if (targetPanel === 'left') {
+              document.getElementById('leftRollLine').textContent = displayText;
+              const out = document.getElementById('leftOutcomeLine');
+              out.textContent = outcomeText;
+              out.className = `duel-outcome-line ${outcomeTone}`;
+            } else {
+              document.getElementById('rightRollLine').textContent = displayText;
+              const out = document.getElementById('rightOutcomeLine');
+              out.textContent = outcomeText;
+              out.className = `duel-outcome-line ${outcomeTone}`;
+            }
+
+            setTimeout(resolve, 560);
+          }
+        }
+
+        requestAnimationFrame(step);
+      });
+    }
+
+    function rollBottomDamageDice(specs, summaryText, targetPanel = 'left', outcomeText = '', outcomeTone = 'good') {
+      if (headlessMode || !animationsEnabled) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        if (!specs || !specs.length) {
+          resolve();
+          return;
+        }
+        const strip = document.getElementById('sqDiceStrip');
+        strip.innerHTML = '';
+
+        const items = specs.map((sp) => {
+          const el = document.createElement('div');
+          el.className = `sq-die ${sp.color}`;
+          el.innerHTML = `<span class="sq-die-sub">${sp.label}</span><span class="sq-die-num">?</span>`;
+          strip.appendChild(el);
+          return { el, sp };
+        });
+
+        let ticks = 0;
+        const maxTicks = 6;
+        const timer = setInterval(() => {
+          ticks += 1;
+          SFX.diceTick();
+          items.forEach(({ el, sp }) => {
+            el.querySelector('.sq-die-num').textContent = String(Math.floor(Math.random() * sp.sides) + 1);
+          });
+
+          if (ticks >= maxTicks) {
+            clearInterval(timer);
+            items.forEach(({ el, sp }) => {
+              el.classList.add('stopped');
+              el.querySelector('.sq-die-num').textContent = String(sp.finalVal);
+            });
+            if (targetPanel === 'left') {
+              document.getElementById('leftRollLine').textContent = summaryText;
+              if (outcomeText) {
+                const o = document.getElementById('leftOutcomeLine');
+                o.textContent = outcomeText;
+                o.className = `duel-outcome-line ${outcomeTone}`;
+              }
+            } else {
+              document.getElementById('rightRollLine').textContent = summaryText;
+              if (outcomeText) {
+                const o = document.getElementById('rightOutcomeLine');
+                o.textContent = outcomeText;
+                o.className = `duel-outcome-line ${outcomeTone}`;
+              }
+            }
+            setTimeout(resolve, 640);
+          }
+        }, 85);
+      });
+    }
+
+    function getEnemySvg(enemy) {
+      if (!enemy) return '';
+      if (enemy.isMimic) {
+        return `<svg viewBox="0 0 64 64" fill="none"><rect x="11" y="18" width="42" height="32" rx="6" fill="rgba(230,180,34,0.22)" stroke="#ffd454" stroke-width="2.3"/><path d="M11 30 L53 30" stroke="#ff7b6b" stroke-width="2.5"/><polygon points="18,30 22,38 26,30" fill="#fff"/><polygon points="30,30 34,38 38,30" fill="#fff"/><polygon points="42,30 46,38 50,30" fill="#fff"/><circle cx="24" cy="24" r="2.8" fill="#ff5252"/><circle cx="40" cy="24" r="2.8" fill="#ff5252"/></svg>`;
+      }
+      if (enemy.isFinalBoss) {
+        return `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="23" stroke="#ff7b6b" stroke-width="2.5" stroke-dasharray="5 3"/><polygon points="32,8 48,22 42,48 22,48 16,22" fill="rgba(229,83,83,0.3)" stroke="#ff9c9c" stroke-width="2.2"/><polygon points="18,16 24,8 28,18" fill="#ffd454"/><polygon points="46,16 40,8 36,18" fill="#ffd454"/><circle cx="26" cy="30" r="3.4" fill="#ffe066"/><circle cx="38" cy="30" r="3.4" fill="#ffe066"/><path d="M24 39 Q32 34 40 39" stroke="#ffe066" stroke-width="2.3" stroke-linecap="round"/></svg>`;
+      }
+      if (enemy.isMiniBoss) {
+        return `<svg viewBox="0 0 64 64" fill="none"><polygon points="32,10 46,20 42,46 22,46 18,20" fill="rgba(155,109,255,0.26)" stroke="#c4a1ff" stroke-width="2.2"/><circle cx="26" cy="29" r="3.2" fill="#ff7b6b"/><circle cx="38" cy="29" r="3.2" fill="#ff7b6b"/><path d="M24 38 L40 38" stroke="#f4f3ef" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+      }
+      const n = enemy.name.toLowerCase();
+      if (n.includes('гоблин')) {
+        return `<svg viewBox="0 0 64 64" fill="none"><polygon points="8,24 20,28 16,36" fill="rgba(47,179,109,0.26)" stroke="#63e69e" stroke-width="2"/><polygon points="56,24 44,28 48,36" fill="rgba(47,179,109,0.26)" stroke="#63e69e" stroke-width="2"/><circle cx="32" cy="34" r="14" fill="rgba(47,179,109,0.22)" stroke="#63e69e" stroke-width="2.2"/><circle cx="27" cy="32" r="2.6" fill="#ffd454"/><circle cx="37" cy="32" r="2.6" fill="#ffd454"/><path d="M25 40 Q32 45 39 40" stroke="#63e69e" stroke-width="2" stroke-linecap="round"/></svg>`;
+      }
+      if (n.includes('тролль') || n.includes('огр')) {
+        return `<svg viewBox="0 0 64 64" fill="none"><rect x="15" y="15" width="34" height="34" rx="8" fill="rgba(230,180,34,0.2)" stroke="#ffd454" stroke-width="2.2"/><circle cx="25" cy="29" r="3" fill="#ff6b6b"/><circle cx="39" cy="29" r="3" fill="#ff6b6b"/><path d="M23 40 L28 36 L32 40 L36 36 L41 40" stroke="#ffd454" stroke-width="2" stroke-linecap="round"/></svg>`;
+      }
+      if (n.includes('скелет') || n.includes('упырь')) {
+        return `<svg viewBox="0 0 64 64" fill="none"><rect x="20" y="15" width="24" height="25" rx="9" fill="rgba(244,243,239,0.14)" stroke="#f4f3ef" stroke-width="2.2"/><rect x="25" y="40" width="14" height="10" rx="3" stroke="#f4f3ef" stroke-width="2"/><circle cx="27" cy="28" r="3" fill="#ff7b6b"/><circle cx="37" cy="28" r="3" fill="#ff7b6b"/></svg>`;
+      }
+      return `<svg viewBox="0 0 64 64" fill="none"><path d="M18 18 L25 28 M46 18 L39 28" stroke="#ff7b6b" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="35" r="15" fill="rgba(229,83,83,0.22)" stroke="#ff7b6b" stroke-width="2.2"/><circle cx="27" cy="33" r="2.8" fill="#ffe066"/><circle cx="37" cy="33" r="2.8" fill="#ffe066"/><path d="M25 42 Q32 37 39 42" stroke="#ff9c9c" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+    }
+
+    const CLASSES = {
+      fighter: {
+        name: 'Рыцарь Дола',
+        hp: 46,
+        ac: 15,
+        atkMod: 3,
+        dmgDice: 8,
+        dmgBonus: 1,
+        hitDice: 4,
+        hitDieSize: 10,
+        gold: 22,
+        potions: 2,
+        skillName: 'Сокрушающий взмах',
+        skillDesc: 'Выверенный удар с преимуществом и бонус-костями, ослабляет атаку и КБ цели.'
+      },
+      rogue: {
+        name: 'Тёмный следопыт',
+        hp: 38,
+        ac: 14,
+        atkMod: 5,
+        dmgDice: 6,
+        dmgBonus: 1,
+        hitDice: 4,
+        hitDieSize: 8,
+        gold: 28,
+        potions: 2,
+        skillName: 'Двойной выпад',
+        skillDesc: 'Два быстрых удара подряд из тени с повышенным шансом критического попадания.'
+      },
+      mage: {
+        name: 'Чародей пепла',
+        hp: 36,
+        ac: 12,
+        atkMod: 4,
+        dmgDice: 8,
+        dmgBonus: 2,
+        hitDice: 3,
+        hitDieSize: 8,
+        gold: 25,
+        potions: 3,
+        skillName: 'Огненный вихрь',
+        skillDesc: 'Волна пламени бьёт по всем врагам сразу и сбивает их точность на следующий ход.'
+      }
+    };
+
+    const ENEMIES_BY_ZONE = {
+      1: [
+        { name: 'Гоблин-резчик', hp: 16, ac: 12, atkMod: 2, dmgDice: 6, dmgBonus: 1, gold: 11, xp: 20, spell: 'venom_dart', canFlee: true },
+        { name: 'Болотный тролль', hp: 23, ac: 12, atkMod: 3, dmgDice: 8, dmgBonus: 2, gold: 15, xp: 26, spell: 'stone_hide', canFlee: false },
+        { name: 'Скелет-стражник', hp: 19, ac: 12, atkMod: 2, dmgDice: 6, dmgBonus: 2, gold: 13, xp: 22, spell: 'bone_ward', canFlee: false }
+      ],
+      2: [
+        { name: 'Культист Скверны', hp: 28, ac: 13, atkMod: 4, dmgDice: 8, dmgBonus: 2, gold: 19, xp: 36, spell: 'shadow_bolt', canFlee: true },
+        { name: 'Каменный горгул', hp: 33, ac: 14, atkMod: 4, dmgDice: 8, dmgBonus: 3, gold: 22, xp: 40, spell: 'stone_hide', canFlee: false },
+        { name: 'Кровавый упырь', hp: 30, ac: 13, atkMod: 4, dmgDice: 8, dmgBonus: 3, gold: 20, xp: 38, spell: 'life_siphon', canFlee: true }
+      ],
+      3: [
+        { name: 'Инквизитор Пепла', hp: 38, ac: 14, atkMod: 5, dmgDice: 10, dmgBonus: 3, gold: 26, xp: 52, spell: 'hellfire_lance', canFlee: false },
+        { name: 'Пожиратель душ', hp: 36, ac: 14, atkMod: 5, dmgDice: 8, dmgBonus: 4, gold: 28, xp: 54, spell: 'life_siphon', canFlee: true },
+        { name: 'Виверна Дола', hp: 44, ac: 15, atkMod: 6, dmgDice: 10, dmgBonus: 4, gold: 30, xp: 60, spell: 'hellfire_lance', canFlee: false }
+      ]
+    };
+
+    const MINI_BOSS_POOL = [
+      {
+        id: 'prelate',
+        name: 'Костяной Прелат',
+        title: '💀 Костяной Прелат',
+        desc: 'Из-за алтаря поднимается облачённый в почерневшие кости жрец, вытягивая жизненные силы из пепла.',
+        hp: 68,
+        ac: 14,
+        atkMod: 5,
+        dmgDice: 8,
+        dmgBonus: 3,
+        gold: 54,
+        xp: 95,
+        spell: 'life_siphon',
+        canFlee: false,
+        isMiniBoss: true,
+        turnCount: 0
+      },
+      {
+        id: 'smith',
+        name: 'Кузнец Шлака',
+        title: '🔨 Кузнец Шлака',
+        desc: 'Громадный мастер в раскалённом фартуке обрушивает молот и укрепляет костяной панцирь.',
+        hp: 76,
+        ac: 15,
+        atkMod: 5,
+        dmgDice: 10,
+        dmgBonus: 4,
+        gold: 60,
+        xp: 105,
+        spell: 'stone_hide',
+        canFlee: false,
+        isMiniBoss: true,
+        turnCount: 0
+      },
+      {
+        id: 'weaver',
+        name: 'Пряха Золы',
+        title: '🕸️ Пряха Золы',
+        desc: 'Тёмная ткачиха сплетает нити дыма и бьёт ядовитым импульсом сквозь тень.',
+        hp: 64,
+        ac: 14,
+        atkMod: 6,
+        dmgDice: 8,
+        dmgBonus: 3,
+        gold: 56,
+        xp: 98,
+        spell: 'venom_dart',
+        canFlee: false,
+        isMiniBoss: true,
+        turnCount: 0
+      },
+      {
+        id: 'warden',
+        name: 'Страж Разлома',
+        title: '👁️ Страж Разлома',
+        desc: 'Древний страж с расколотым ядром в груди источает жар и выкачивает волю из каждого удара.',
+        hp: 72,
+        ac: 14,
+        atkMod: 5,
+        dmgDice: 8,
+        dmgBonus: 4,
+        gold: 58,
+        xp: 102,
+        spell: 'life_siphon',
+        canFlee: false,
+        isMiniBoss: true,
+        turnCount: 0
+      }
+    ];
+
+    const MIMIC_TPL = {
+      name: 'Сундук-мимик',
+      hp: 30,
+      ac: 13,
+      atkMod: 4,
+      dmgDice: 8,
+      dmgBonus: 2,
+      gold: 28,
+      xp: 45,
+      spell: 'venom_dart',
+      canFlee: false,
+      isMimic: true,
+      turnCount: 0
+    };
+
+    const FINAL_BOSS_TPL = {
+      name: 'Повелитель Пепла',
+      hp: 162,
+      ac: 15,
+      atkMod: 6,
+      dmgDice: 10,
+      dmgBonus: 4,
+      gold: 130,
+      xp: 230,
+      canFlee: false,
+      isFinalBoss: true,
+      turnCount: 0
+    };
+
+    function pickRandomMiniBossTemplate() {
+      const eligible = MINI_BOSS_POOL.filter((tpl) => (state.miniBossEncounterCounts[tpl.id] || 0) < 2);
+      const sourcePool = eligible.length > 0 ? eligible : MINI_BOSS_POOL;
+      const chosen = sourcePool[Math.floor(Math.random() * sourcePool.length)];
+      state.miniBossEncounterCounts[chosen.id] = (state.miniBossEncounterCounts[chosen.id] || 0) + 1;
+      return chosen;
+    }
+
+    function pickRoomFlavor() {
+      return ROOM_FLAVORS[Math.floor(Math.random() * ROOM_FLAVORS.length)];
+    }
+
+    function setDifficulty(key) {
+      if (!DIFFICULTIES[key]) return;
+      if (!headlessMode) SFX.click();
+      state.difficultyKey = key;
+      showToast(`Сложность: ${DIFFICULTIES[key].name} (×${DIFFICULTIES[key].scoreMult})`, 'normal', 80, 1500);
+      render();
+      syncMusicState(true);
+    }
+
+    function rollDie(sides) {
+      return Math.floor(Math.random() * sides) + 1;
+    }
+
+    function getPlayerAvgRecentD20() {
+      if (!state.recentPlayerD20.length) return 10.5;
+      const sum = state.recentPlayerD20.reduce((a, b) => a + b, 0);
+      return sum / state.recentPlayerD20.length;
+    }
+
+    function rollKarmaAwarePlayerD20(mode = 'normal', allowCritBoost = true) {
+      let baseRoll;
+      if (mode === 'advantage') {
+        const a = rollDie(20);
+        const b = rollDie(20);
+        baseRoll = { raw: Math.max(a, b), other: Math.min(a, b), isTwoDice: true };
+      } else if (mode === 'disadvantage') {
+        const a = rollDie(20);
+        const b = rollDie(20);
+        baseRoll = { raw: Math.min(a, b), other: Math.max(a, b), isTwoDice: true };
+      } else {
+        baseRoll = { raw: rollDie(20), other: null, isTwoDice: false };
+      }
+
+      const avg = getPlayerAvgRecentD20();
+      const deeplyBelowAvg = state.recentPlayerD20.length >= 2 && avg <= 7.5;
+      const onStreak = state.playerMissStreak >= 2 || deeplyBelowAvg;
+      const isNovice = state.difficultyKey === 'novice';
+
+      let chosen = baseRoll.raw;
+      if (onStreak && mode !== 'disadvantage') {
+        const extra = rollDie(20);
+        const karmaWeight = isNovice
+          ? Math.min(0.9, 0.48 + state.playerMissStreak * 0.18 + (deeplyBelowAvg ? 0.2 : 0))
+          : Math.min(0.75, 0.3 + state.playerMissStreak * 0.14 + (deeplyBelowAvg ? 0.14 : 0));
+        if (Math.random() < karmaWeight) {
+          chosen = Math.max(chosen, extra);
+          if (allowCritBoost && state.playerMissStreak >= 3 && Math.random() < (isNovice ? 0.45 : 0.3)) {
+            chosen = Math.max(chosen, 19 + Math.floor(Math.random() * 2));
+          }
+        }
+      }
+
+      const detail = baseRoll.isTwoDice
+        ? `2d20(${baseRoll.raw}, ${baseRoll.other}) → ${chosen}`
+        : `1d20 → ${chosen}`;
+
+      return { raw: chosen, other: baseRoll.other, isTwoDice: baseRoll.isTwoDice, detail };
+    }
+
+    function recordPlayerAttackOutcome(d20Val, hitLanded) {
+      state.recentPlayerD20.push(d20Val);
+      if (state.recentPlayerD20.length > 5) {
+        state.recentPlayerD20.shift();
+      }
+      if (hitLanded) {
+        state.playerMissStreak = 0;
+      } else {
+        state.playerMissStreak += 1;
+      }
+    }
+
+    function isPlayerNearOneHitKO(actor) {
+      if (!actor) return false;
+      const diff = getDiff();
+      const dmgMult = actor.isFinalBoss ? diff.bossDmgMult : diff.enemyDmgMult;
+      const expectedMaxHit = Math.round((actor.dmgDice + actor.dmgBonus) * dmgMult);
+      const threshold = Math.max(6, Math.min(Math.round(state.maxHp * 0.24), expectedMaxHit + 2));
+      return state.hp <= threshold;
+    }
+
+    function rollNaturalEnemyD20(actor, forceDisadv = false) {
+      const a = rollDie(20);
+      const b = rollDie(20);
+      const nearDeath = isPlayerNearOneHitKO(actor);
+      const isNovice = state.difficultyKey === 'novice';
+
+      if (forceDisadv) {
+        const chosen = Math.min(a, b);
+        return { raw: chosen, other: Math.max(a, b), isTwoDice: true, detail: `2d20(${a}, ${b}) → мин ${chosen}` };
+      }
+
+      if (nearDeath) {
+        const rollPenaltyChance = isNovice ? 0.78 : (state.hp <= Math.max(3, Math.ceil(state.maxHp * 0.08)) ? 0.58 : 0.38);
+        if (Math.random() < rollPenaltyChance) {
+          const chosen = Math.min(a, b);
+          return { raw: chosen, other: Math.max(a, b), isTwoDice: true, detail: `2d20(${a}, ${b}) → мин ${chosen}` };
+        }
+      }
+
+      return { raw: a, other: null, isTwoDice: false, detail: `1d20 → ${a}` };
+    }
+
+    function savingThrow(dc, bonus = 0) {
+      const r = rollDie(20);
+      const sum = r + bonus;
+      return { ok: sum >= dc, raw: r, sum, dc, bonus };
+    }
+
+    function addLog(text) {
+      state.log.unshift(text);
+      if (state.log.length > 65) state.log.pop();
+    }
+
+    function recordActionEvent(type, details = {}) {
+      state.actionHistory.push({
+        t: getCurrentRunElapsedMs(),
+        room: state.room,
+        phase: state.phase,
+        hp: state.hp,
+        gold: state.gold,
+        score: getScore(),
+        type,
+        ...details
+      });
+      if (state.actionHistory.length > 500) {
+        state.actionHistory.shift();
+      }
+    }
+
+    function getZone() {
+      sanitizeRoomNumber();
+      const ratio = totalRoomsRun > 0 ? state.room / totalRoomsRun : 0;
+      if (ratio <= 0.34) return 1;
+      if (ratio <= 0.68) return 2;
+      return 3;
+    }
+
+    function buildEnemyInstance(tpl, zone, suffix = '') {
+      const diff = getDiff();
+      const isBoss = Boolean(tpl.isFinalBoss);
+      const hpMult = isBoss ? diff.bossHpMult : diff.enemyHpMult;
+      const dmgMult = isBoss ? diff.bossDmgMult : diff.enemyDmgMult;
+      const acOffset = isBoss ? diff.bossAcOffset : diff.enemyAcOffset;
+
+      const scaledHp = Math.max(10, Math.round(tpl.hp * hpMult));
+      const scaledDmgBonus = Math.max(1, Math.round(tpl.dmgBonus * dmgMult));
+      const scaledGold = Math.max(4, Math.round(tpl.gold * diff.goldMult));
+      const baseAc = Math.max(10, tpl.ac + acOffset);
+
+      return {
+        id: tpl.id || null,
+        name: suffix ? `${tpl.name} ${suffix}` : tpl.name,
+        hp: scaledHp,
+        maxHp: scaledHp,
+        baseAc,
+        ac: baseAc,
+        armorBuffStacks: 0,
+        maxArmorBuffStacks: isBoss || tpl.isMiniBoss ? 2 : 2,
+        atkMod: tpl.atkMod,
+        dmgDice: tpl.dmgDice,
+        dmgBonus: scaledDmgBonus,
+        gold: scaledGold,
+        xp: tpl.xp || 20,
+        spell: tpl.spell || 'shadow_bolt',
+        canFlee: Boolean(tpl.canFlee),
+        isMiniBoss: Boolean(tpl.isMiniBoss),
+        isFinalBoss: isBoss,
+        isMimic: Boolean(tpl.isMimic),
+        phase: 1,
+        turnCount: 0,
+        weakenTurns: 0,
+        cooldowns: {
+          armor: 0,
+          siphon: 0,
+          storm: 0,
+          brand: 0
+        }
+      };
+    }
+
+    function spawnEnemyEncounter(zone) {
+      const list = ENEMIES_BY_ZONE[zone];
+      const isPair = Math.random() < 0.42;
+      if (!isPair) {
+        const tpl = list[Math.floor(Math.random() * list.length)];
+        return [buildEnemyInstance(tpl, zone)];
+      }
+      const t1 = list[Math.floor(Math.random() * list.length)];
+      const t2 = list[Math.floor(Math.random() * list.length)];
+      const same = t1.name === t2.name;
+      return [
+        buildEnemyInstance(t1, zone, same ? 'I' : ''),
+        buildEnemyInstance(t2, zone, same ? 'II' : '')
+      ];
+    }
+
+    function getActiveEnemy() {
+      if (!state.enemies.length) return null;
+      if (state.selectedEnemyIdx < 0 || state.selectedEnemyIdx >= state.enemies.length) {
+        state.selectedEnemyIdx = 0;
+      }
+      return state.enemies[state.selectedEnemyIdx];
+    }
+
+    function selectEnemyTarget(idx) {
+      if (isRollingAnim || idx < 0 || idx >= state.enemies.length) return;
+      if (!headlessMode) SFX.click();
+      state.selectedEnemyIdx = idx;
+      render();
+    }
+
+    function startClass(key, options = {}) {
+      if (!headlessMode) SFX.click();
+      isBotRun = Boolean(options.isBot || headlessMode);
+      oneShotPlayedKey = null;
+      totalRoomsRun = rollRandomDungeonLength();
+      const firstMini = Math.max(4, Math.min(totalRoomsRun - 5, Math.round(totalRoomsRun * 0.36)));
+      const secondMini = Math.max(firstMini + 3, Math.min(totalRoomsRun - 2, Math.round(totalRoomsRun * 0.72)));
+      miniBossSlotsRun = [firstMini, secondMini];
+
+      shopCooldownRooms = 4;
+      warpCooldownRooms = 2;
+
+      const c = CLASSES[key];
+      const diff = getDiff();
+      const startHp = c.hp + diff.playerBonusHp;
+      const startGold = Math.round(c.gold * diff.goldMult);
+
+      state.classKey = key;
+      state.room = 0;
+      state.lastShopRoom = -10;
+      state.shopVisitsCount = 0;
+      state.level = 1;
+      state.xp = 0;
+      state.xpToNext = 45;
+      state.pendingLevelUps = 0;
+      state.rawScore = 0;
+      state.runStartedAt = Date.now();
+      state.runElapsedMs = 0;
+      state.hp = startHp;
+      state.maxHp = startHp;
+      state.ac = c.ac;
+      state.atkMod = c.atkMod;
+      state.dmgDice = c.dmgDice;
+      state.dmgBonus = c.dmgBonus;
+      state.spentUpgradePoints = 0;
+      state.boughtAtkCount = 0;
+      state.boughtAcCount = 0;
+      state.boughtMaxHpCount = 0;
+      state.hitDice = c.hitDice;
+      state.hitDieSize = c.hitDieSize;
+      state.gold = startGold;
+      state.potions = c.potions + (state.difficultyKey === 'novice' ? 1 : 0);
+      state.skillReady = true;
+      state.advantageNext = false;
+      state.disadvantageNext = false;
+      state.critRange = key === 'rogue' ? 19 : 20;
+      state.sneakBonusDice = 0;
+      state.dodging = false;
+      state.blockAmount = 0;
+      state.riposteReady = false;
+      state.enemyDisadvantage = false;
+      state.surprisedEnemies = false;
+      state.ashHeat = 0;
+      state.killStreak = 0;
+      state.recentPlayerD20 = [];
+      state.playerMissStreak = 0;
+      state.selectedEnemyIdx = 0;
+      state.roomFlavor = '';
+      state.pendingRoomEvent = null;
+      state.miniBossEncounterCounts = {};
+      state.shopStock = [];
+      state.won = false;
+      state.enemies = [];
+      state.actionHistory = [];
+      state.log = [
+        `Сложность «${diff.name}» (×${diff.scoreMult} к счёту). В путь выступает ${c.name}.`
+      ];
+      recordActionEvent('start_run', { classKey: key, difficultyKey: state.difficultyKey });
+      preparePathChoices();
+      render();
+      syncMusicState(true);
+    }
+
+    function buildShopStock() {
+      return [
+        {
+          id: 'whetstone',
+          label: '🗡️ Заточка клинка',
+          hint: '+1 Атака, +1 Урон',
+          cost: 26
+        },
+        {
+          id: 'armor',
+          label: '🛡️ Пластины брони',
+          hint: '+1 КБ, +5 Макс. HP',
+          cost: 28
+        },
+        {
+          id: 'potion',
+          label: '🧪 Склянка настоя',
+          hint: '+1 Склянка лечения',
+          cost: 16
+        },
+        {
+          id: 'rest_full',
+          label: '🔥 Привал у жаровни',
+          hint: 'Полное HP, +1 Кость HP, заряд приёма',
+          cost: 20
+        }
+      ];
+    }
+
+    function canOfferShopAtRoom(targetRoom) {
+      if (state.shopVisitsCount >= 2) return false;
+      if (targetRoom <= state.lastShopRoom + shopCooldownRooms) return false;
+      if (targetRoom >= totalRoomsRun) return false;
+      return true;
+    }
+
+    function preparePathChoices() {
+      sanitizeRoomNumber();
+      state.pendingRoomEvent = null;
+      if (state.room >= totalRoomsRun) {
+        enterCamp();
+        return;
+      }
+
+      const nextRoom = state.room + 1;
+
+      if (miniBossSlotsRun.includes(nextRoom)) {
+        state.choices = [
+          { type: 'mini_boss', label: '💀 Врата мини-босса', hint: 'Сквозь костяной заслон', targetRoom: nextRoom },
+          { type: 'mini_boss', label: '🕯️ Обходной путь к святилищу', hint: 'Узкая галерея в темноте', targetRoom: nextRoom }
+        ];
+        state.phase = 'choose_path';
+        return;
+      }
+
+      const pool = [
+        { type: 'ambush_path', label: '🌲 Тёмная чаща', hint: 'Тропа сквозь зольник и корни' },
+        { type: 'treasure', label: '🗝️ Старый сундук', hint: 'Окованный железом ящик в тени' },
+        { type: 'shrine', label: '⛩️ Храм Дола', hint: 'Древние плиты и курильницы' },
+        { type: 'event', label: '✨ Знамение Дола', hint: 'Шёпот камней и старых следов' }
+      ];
+
+      if (canOfferShopAtRoom(nextRoom) && Math.random() < 0.22) {
+        pool.push({ type: 'shop', label: '🛒 Лавка странника', hint: 'Редкий торговец у тлеющего костра' });
+      }
+
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const hasThreeBranches = Math.random() < 0.42;
+      const picks = [shuffled[0], shuffled[1]];
+
+      const canSpawnWarp = warpCooldownRooms <= 0 && nextRoom < totalRoomsRun - 2 && Math.random() < 0.18;
+      if (canSpawnWarp) {
+        const jumpRooms = nextRoom + 2 <= totalRoomsRun && Math.random() < 0.35 ? 2 : 1;
+        picks.push({
+          type: 'warp',
+          label: '🌀 Дрожащий разлом',
+          hint: 'Воздух скручивается в тугую воронку',
+          targetRoom: Math.min(totalRoomsRun, nextRoom + jumpRooms),
+          skippedCount: jumpRooms
+        });
+        warpCooldownRooms = 5;
+      } else if (hasThreeBranches) {
+        picks.push(shuffled[2]);
+      }
+
+      if (nextRoom === Math.max(2, miniBossSlotsRun[0] - 1) || nextRoom === Math.min(totalRoomsRun - 1, miniBossSlotsRun[1] + 1)) {
+        picks[1] = {
+          type: 'rest_shrine',
+          label: '🔥 Походный костёр',
+          hint: 'Тёплый огонь среди холодной золы',
+          targetRoom: nextRoom
+        };
+      }
+
+      state.choices = picks.map((p) => ({ ...p, targetRoom: p.targetRoom || nextRoom }));
+      state.phase = 'choose_path';
+    }
+
+    function applyNonCombatRoomEvent(eventType, afterAmbush = false) {
+      const zone = getZone();
+      const diff = getDiff();
+      state.pendingRoomEvent = null;
+
+      if (eventType === 'shop') {
+        state.lastShopRoom = state.room;
+        state.shopVisitsCount += 1;
+        state.shopStock = buildShopStock();
+        state.phase = 'shop';
+        state.currentRoom = {
+          type: 'shop',
+          title: '🛒 Лавка странника в пепле',
+          desc: 'Укрывшись за руинами, торговец раскладывает масла, пластины и целебные настои.'
+        };
+        addLog(`Этап ${state.room}: открыта лавка странника.`);
+        return;
+      }
+
+      if (eventType === 'ambush_path') {
+        const bonusGold = Math.max(5, Math.round((9 + zone * 4) * diff.goldMult));
+        state.gold += bonusGold;
+        addScorePoints(25);
+        if (!headlessMode) SFX.coin();
+        showToast(`+${bonusGold} золота среди корней`, 'good', 120, 1800);
+        addLog(`Среди обугленных корней в чаще блеснуло ${bonusGold} монет.`);
+        state.phase = 'room';
+        state.currentRoom = {
+          type: 'resolved',
+          title: '🌲 Тёмная чаща',
+          desc: afterAmbush
+            ? 'Одолев стражу чащи, ты подбираешь обронённые монеты среди корней.'
+            : 'Лишь ветер шелестит в сухих ветвях над тропой.'
+        };
+      } else if (eventType === 'treasure') {
+        state.phase = 'room';
+        state.currentRoom = {
+          type: 'chest_offer',
+          title: '🗝️ Старый сундук',
+          desc: afterAmbush
+            ? 'За павшими врагами в полумраке притаился тяжёлый сундук с потемневшей оковкой.'
+            : 'В полумраке притаился тяжёлый сундук с потемневшей оковкой.'
+        };
+        addLog(`Этап ${state.room}: в тени замечен старый сундук.`);
+      } else if (eventType === 'shrine') {
+        state.phase = 'room';
+        state.currentRoom = {
+          type: 'shrine_offer',
+          title: '⛩️ Храм Дола',
+          desc: afterAmbush
+            ? 'Путь к святилищу расчищен: перед тобой древний храм с высеченными на плитах ликами.'
+            : 'Перед тобой возвышается древний храм с высеченными на плитах ликами.'
+        };
+        addLog(`Этап ${state.room}: перед путником открылся Храм Дола.`);
+      } else if (eventType === 'event') {
+        const eventRoll = Math.floor(Math.random() * 4);
+        if (eventRoll === 0) {
+          state.hitDice = Math.min(8, state.hitDice + 1);
+          const g = Math.max(5, Math.round(10 * diff.goldMult));
+          state.gold += g;
+          addScorePoints(35);
+          if (!headlessMode) SFX.coin();
+          showToast(`Свиток предков и +${g} золота`, 'good', 120, 2000);
+          addLog(`На каменном выступе сохранён свиток предков и кошель с ${g} золотыми.`);
+          state.phase = 'room';
+          state.currentRoom = { type: 'resolved', title: '📜 Свиток предков', desc: 'Старые письмена придают уверенности в каждом шаге.' };
+        } else if (eventRoll === 1) {
+          state.advantageNext = true;
+          addScorePoints(25);
+          if (!headlessMode) SFX.heal();
+          showToast('Лунный камень отозвался', 'crit', 120, 2000);
+          addLog('Лунный камень в руке тихо загудел, направляя будущий удар в самую уязвимую точку.');
+          state.phase = 'room';
+          state.currentRoom = { type: 'resolved', title: '🔮 Лунный камень', desc: 'Холодный свет камня ложится на остриё.' };
+        } else if (eventRoll === 2) {
+          const heal = 9 + zone * 2;
+          state.hp = Math.min(state.maxHp, state.hp + heal);
+          addScorePoints(20);
+          if (!headlessMode) SFX.heal();
+          showToast(`Студёный родник (+${heal} HP)`, 'good', 120, 1900);
+          addLog(`Из расщелины пробивается чистый родник, утоляя жажду и боль.`);
+          state.phase = 'room';
+          state.currentRoom = { type: 'resolved', title: '💧 Родник среди золы', desc: 'Прозрачная вода кажется здесь настоящим чудом.' };
+        } else {
+          state.phase = 'room';
+          state.currentRoom = {
+            type: 'cursed_chest',
+            title: '⛓️ Проклятый ларец',
+            desc: 'Тёмные цепи обвивают ларец, от которого веет тяжёлым, тревожным холодом.'
+          };
+          addLog(`Этап ${state.room}: найден закованный в цепи ларец.`);
+        }
+      }
+    }
+
+    function beginEncounter(enemies, customTitle = null, customDesc = null, flavorText = '', deferredEventType = null) {
+      state.enemies = enemies;
+      state.selectedEnemyIdx = 0;
+      state.surprisedEnemies = Math.random() < (state.difficultyKey === 'novice' ? 0.42 : 0.3);
+      state.dodging = false;
+      state.blockAmount = 0;
+      state.riposteReady = false;
+      state.ashHeat = 0;
+      state.roomFlavor = flavorText || pickRoomFlavor();
+      state.pendingRoomEvent = deferredEventType;
+      state.phase = 'room';
+
+      const names = enemies.map((e) => `«${e.name}»`).join(' и ');
+      if (customTitle) {
+        state.currentRoom = { type: 'combat', title: customTitle, desc: customDesc };
+        showToast(customTitle, 'bad', 120, 2100);
+        addLog(`Этап ${state.room}: ${customTitle} — ${names}.`);
+      } else if (state.surprisedEnemies) {
+        state.currentRoom = {
+          type: 'combat',
+          title: '⚡ Тень из-за уступа',
+          desc: `Ты бесшумно вышел на ${names} прежде, чем те подняли оружие.`
+        };
+        showToast(`${names} застигнуты врасплох`, 'crit', 120, 2100);
+        addLog(`Этап ${state.room}: ты застал врасплох ${names}.`);
+      } else {
+        state.currentRoom = {
+          type: 'combat',
+          title: '⚔️ Преграды на пути',
+          desc: `Из-за обгорелых колонн выходят ${names}, преграждая дорогу дальше.`
+        };
+        showToast(`Встреча: ${names}!`, 'bad', 120, 2100);
+        addLog(`Этап ${state.room}: схватка с ${names}.`);
+      }
+      syncMusicState(true);
+    }
+
+    async function runCheckWithAnimatedDice({ title, actionLabel, dc, bonus, successText, failText, onSuccess, onFail }) {
+      if (headlessMode || !animationsEnabled) {
+        const save = savingThrow(dc, bonus);
+        if (save.ok && onSuccess) await onSuccess(save);
+        else if (!save.ok && onFail) await onFail(save);
+        return;
+      }
+
+      isRollingAnim = true;
+      openOverlayShell(title);
+      document.getElementById('leftActionName').textContent = actionLabel;
+      document.getElementById('rightActionName').textContent = `Испытание судьбы (СЛ ${dc})`;
+
+      const save = savingThrow(dc, bonus);
+      await rollSingleAnimatedD20({
+        fromSide: 'left',
+        cubeSide: 'player',
+        isCritHighlight: save.ok && save.raw === 20,
+        strikeCallout: save.ok ? 'УСПЕХ!' : 'ПРОВАЛ!',
+        strikeCalloutKind: save.ok ? 'hit' : 'miss',
+        finalNumber: save.raw,
+        displayText: `1d20(${save.raw}) + ${bonus} = ${save.sum} (СЛ ${dc})`,
+        outcomeText: save.ok ? successText : failText,
+        outcomeTone: save.ok ? 'good' : 'bad',
+        targetPanel: 'left',
+        durationMs: 1000
+      });
+
+      document.getElementById('rightRollLine').textContent = `Порог испытания: ${dc}`;
+      document.getElementById('rightOutcomeLine').textContent = save.ok ? 'Судьба склонилась к страннику' : 'Судьба нанесла удар';
+      document.getElementById('rightOutcomeLine').className = `duel-outcome-line ${save.ok ? 'good' : 'bad'}`;
+
+      if (save.ok && onSuccess) {
+        await onSuccess(save);
+      } else if (!save.ok && onFail) {
+        await onFail(save);
+      }
+
+      closeOverlayShell();
+      isRollingAnim = false;
+    }
+
+    function resolveAutomaticTemple() {
+      const zone = getZone();
+      const diff = getDiff();
+      const effAtk = getEffectiveAtkMod();
+      const expectedAtk = 3 + zone + Math.floor(state.level * 0.5);
+      const expectedAc = 13 + zone + diff.enemyAcOffset;
+
+      const overgearedScore = (effAtk - expectedAtk) + (state.ac - expectedAc) + (state.dmgBonus * 2);
+      const curseChance = state.difficultyKey === 'novice' ? 0.14 : (overgearedScore >= 3 ? 0.6 : 0.36);
+      const isCurse = Math.random() < curseChance;
+
+      if (!isCurse) {
+        if (!headlessMode) SFX.heal();
+        addScorePoints(40);
+        if (effAtk < expectedAtk || Math.random() < 0.5) {
+          state.atkMod = Math.min(10, state.atkMod + 1);
+          state.dmgBonus = Math.min(8, state.dmgBonus + 1);
+          const msg = 'Ты возложил ладонь на холодный камень храма. Золотые искры пробежали по лезвию, оттачивая сталь для грядущих схваток.';
+          showToast('Храм отозвался золотым светом', 'good', 100, 2100);
+          addLog(`⛩️ ${msg} (усиление клинка с учётом лимитов).`);
+          return msg;
+        } else {
+          state.ac = Math.min(20, state.ac + 1);
+          state.hp = Math.min(state.maxHp, state.hp + 8);
+          const msg = 'Пламя в чаше вспыхнуло ровным сиянием, окутав твои плечи невидимой кольчугой и залечив свежие ссадины.';
+          showToast('Храм укрепил твой доспех', 'good', 100, 2100);
+          addLog(`⛩️ ${msg} (+1 к КБ, +8 HP).`);
+          return msg;
+        }
+      } else {
+        if (!headlessMode) SFX.curse();
+        addScorePoints(20);
+        if (state.ac >= expectedAc + 1 && Math.random() < 0.55) {
+          state.ac = Math.max(10, state.ac - 1);
+          const msg = 'Камень храма почернел от прикосновения: глухой шёпот разъел застёжки на броне.';
+          showToast('Тёмный шёпот разъел броню', 'bad', 100, 2100);
+          addLog(`🩸 ${msg} (−1 к КБ).`);
+          return msg;
+        } else {
+          const hpLoss = Math.max(3, 4 + zone * 2);
+          state.hp = Math.max(1, state.hp - hpLoss);
+          state.disadvantageNext = true;
+          const msg = `Из трещин алтаря пахнуло могильным холодом — скверна вытянула ${hpLoss} HP и затуманила взгляд перед следующим ударом.`;
+          showToast('Храм обжёг ледяным проклятием', 'bad', 100, 2100);
+          addLog(`🩸 ${msg} (−${hpLoss} HP, следующий удар с помехой).`);
+          return msg;
+        }
+      }
+    }
+
+    async function openChestInteractive(isCursedVariant = false) {
+      if (isRollingAnim) return;
+      const diff = getDiff();
+      const zone = getZone();
+
+      if (!isCursedVariant && Math.random() < 0.3) {
+        if (!headlessMode) SFX.mimicAmbush();
+        const mimic = buildEnemyInstance(MIMIC_TPL, zone);
+        state.roomFlavor = pickRoomFlavor();
+        beginEncounter(
+          [mimic],
+          '🦷 Сундук ожил и оскалился',
+          'Окованная железом крышка распахнулась в ряд острых клыков — это вовсе не сокровище, а голодный мимик.'
+        );
+        render();
+        return;
+      }
+
+      const dc = Math.max(8, (isCursedVariant ? 11 : 10) + zone + diff.dcOffset);
+      const mod = Math.floor(getEffectiveAtkMod() / 2);
+      const goldFound = Math.max(6, Math.round(((isCursedVariant ? 16 : 11) + zone * (isCursedVariant ? 6 : 5)) * diff.goldMult));
+
+      await runCheckWithAnimatedDice({
+        title: `${isCursedVariant ? 'Тёмный ларец' : 'Окованный сундук'} (СЛ ${dc})`,
+        actionLabel: isCursedVariant ? 'Попытка взломать печать' : 'Осмотр замка и створок',
+        dc,
+        bonus: mod,
+        successText: `Среди золы нашлось ${goldFound} монет`,
+        failText: isCursedVariant ? 'Тёмная печать обожгла!' : 'Скрытый механизм сработал!',
+        onSuccess: async () => {
+          state.gold += goldFound;
+          addScorePoints(isCursedVariant ? 50 : 40);
+          if (isCursedVariant || Math.random() < 0.55) {
+            state.potions += 1;
+            if (!headlessMode) SFX.heal();
+            addLog(`Замок поддался: внутри нашлось ${goldFound} золота и склянка с целебным настоем.`);
+          } else {
+            if (!headlessMode) SFX.coin();
+            addLog(`Замок поддался: ты собрал ${goldFound} золотых монет со дна сундука.`);
+          }
+        },
+        onFail: async () => {
+          const dVal = rollDie(isCursedVariant ? 8 : 6);
+          const trapDmg = Math.max(2, Math.round((dVal + zone) * diff.enemyDmgMult));
+          await rollBottomDamageDice(
+            [{ color: 'enemy-dmg', label: isCursedVariant ? 'd8' : 'd6', sides: isCursedVariant ? 8 : 6, finalVal: dVal }],
+            `Удар ловушки: ${dVal} + ${zone} = ${trapDmg}`,
+            'right',
+            `-${trapDmg} HP`,
+            'bad'
+          );
+          state.hp = Math.max(1, state.hp - trapDmg);
+          const halfGold = Math.floor(goldFound / 2);
+          state.gold += halfGold;
+          if (!headlessMode) SFX.hurt();
+          triggerAnimClass('playerCard', 'player-hit');
+          addLog(`Ловушка ударила на ${trapDmg} урона, но ты успел выхватить ${halfGold} золота из-под обломков.`);
+        }
+      });
+
+      state.phase = 'room';
+      state.currentRoom = {
+        type: 'resolved',
+        title: isCursedVariant ? '⛓️ Ларец опустел' : '🗝️ Сундук открыт',
+        desc: 'Крышка оставлена позади, впереди — новые тропы дола.'
+      };
+      render();
+    }
+
+    async function choosePath(idx) {
+      if (isRollingAnim) return;
+      const pick = state.choices[idx];
+      if (!pick) return;
+
+      if (!headlessMode) SFX.click();
+      sanitizeRoomNumber();
+      const prevRoom = state.room;
+      state.room = Math.min(totalRoomsRun, Number(pick.targetRoom) || (state.room + 1));
+      const jumpedRooms = Math.max(1, state.room - prevRoom);
+      if (warpCooldownRooms > 0) warpCooldownRooms -= jumpedRooms;
+
+      recordActionEvent('choose_path', { index: idx, choiceType: pick.type, room: state.room });
+      addScorePoints(20 * jumpedRooms);
+      state.dodging = false;
+      state.blockAmount = 0;
+      state.riposteReady = false;
+      state.pendingRoomEvent = null;
+      const zone = getZone();
+      state.roomFlavor = pickRoomFlavor();
+
+      if (pick.type === 'warp') {
+        if (!headlessMode) SFX.warp();
+        showToast('Пространство сдвинулось!', 'crit', 100, 1900);
+        addLog('🌀 Воздух со свистом сомкнулся вокруг тебя — когда пепел осел, пейзаж вокруг уже переменился.');
+        if (state.room >= totalRoomsRun) {
+          enterCamp();
+          return;
+        }
+        state.phase = 'room';
+        state.currentRoom = {
+          type: 'resolved',
+          title: '🌀 За гранью разлома',
+          desc: 'В ушах ещё звенит от перенесённого пространства, а впереди уже виднеются иные своды.'
+        };
+        render();
+        return;
+      }
+
+      if (pick.type === 'shop') {
+        applyNonCombatRoomEvent('shop', false);
+        render();
+        return;
+      }
+
+      if (pick.type === 'mini_boss') {
+        const mbTpl = pickRandomMiniBossTemplate();
+        const mb = buildEnemyInstance(mbTpl, zone);
+        const countForThis = state.miniBossEncounterCounts[mbTpl.id] || 1;
+        beginEncounter(
+          [mb],
+          countForThis > 1 ? `${mbTpl.title} (ярость II)` : mbTpl.title,
+          mbTpl.desc
+        );
+        render();
+        return;
+      }
+
+      if (pick.type === 'rest_shrine') {
+        state.phase = 'rest';
+        rechargeSkillAfterRest('привал у огня');
+        showToast('Тепло костра вернуло силы', 'good', 100, 1700);
+        state.currentRoom = {
+          title: '🔥 Походный костёр',
+          desc: 'Сухие ветки потрескивают среди золы, позволяя перевести дух и залечить раны.'
+        };
+        addLog(`Этап ${state.room}: найден тёплый костёр.`);
+        render();
+        return;
+      }
+
+      const ambushChance = pick.type === 'ambush_path' ? 0.54 : 0.32;
+      if (Math.random() < ambushChance) {
+        beginEncounter(spawnEnemyEncounter(zone), null, null, '', pick.type);
+        render();
+        return;
+      }
+
+      applyNonCombatRoomEvent(pick.type, false);
+      render();
+    }
+
+    function activateTemple() {
+      const outcomeText = resolveAutomaticTemple();
+      state.currentRoom = {
+        type: 'resolved',
+        title: '⛩️ Голос храма',
+        desc: outcomeText
+      };
+      render();
+    }
+
+    function skipCurrentFeature(reasonText) {
+      if (!headlessMode) SFX.click();
+      addLog(reasonText);
+      preparePathChoices();
+      render();
+    }
+
+    async function spendHitDie() {
+      if (isRollingAnim || state.hitDice <= 0 || state.hp >= state.maxHp) return;
+      isRollingAnim = true;
+      openOverlayShell('Отдых у костра');
+      if (!headlessMode && animationsEnabled) {
+        document.getElementById('leftActionName').textContent = 'Передышка у огня';
+        document.getElementById('rightActionName').textContent = 'Тишина вокруг';
+        document.getElementById('rightRollLine').textContent = 'Никто не потревожит';
+      }
+
+      if (!headlessMode) SFX.heal();
+      state.hitDice -= 1;
+      rechargeSkillAfterRest('отдых у огня');
+      const rolled = rollDie(state.hitDieSize);
+      const mod = Math.max(2, getEffectiveAtkMod());
+      const totalHeal = rolled + mod;
+      state.hp = Math.min(state.maxHp, state.hp + totalHeal);
+
+      await rollBottomDamageDice(
+        [{ color: 'green', label: `d${state.hitDieSize}`, sides: state.hitDieSize, finalVal: rolled }],
+        `1d${state.hitDieSize}(${rolled}) + ${mod} = +${totalHeal} HP`,
+        'left',
+        `Здоровье: ${state.hp}/${state.maxHp}`,
+        'good'
+      );
+
+      addLog(`У костра удалось восстановить ${totalHeal} HP и вернуть бодрость.`);
+      closeOverlayShell();
+      isRollingAnim = false;
+      render();
+    }
+
+    function enterCamp() {
+      state.phase = 'camp';
+      state.pendingRoomEvent = null;
+      state.roomFlavor = 'Перед высокими вратами Тронного зала тлеют сторожевые костры последних уцелевших дозорных.';
+      rechargeSkillAfterRest('вход в лагерь');
+      addScorePoints(130);
+      addLog('Впереди — врата Тронного зала, где вершится судьба Пепельного Дола.');
+      render();
+      syncMusicState(true);
+    }
+
+    function buyUpgradeItem(itemId, customCost = null) {
+      const cost = customCost !== null ? customCost : (
+        itemId === 'whetstone' ? 28 :
+        itemId === 'armor' ? 30 :
+        itemId === 'potion' ? 18 : 22
+      );
+
+      if (state.gold < cost) return false;
+
+      if (itemId === 'whetstone') {
+        if (!canSpendUpgradePoint() || state.boughtAtkCount >= 3 || state.atkMod >= 10) {
+          showToast('Достигнут ролевой лимит заточки оружия', 'bad', 80, 1700);
+          return false;
+        }
+        state.gold -= cost;
+        state.spentUpgradePoints += 1;
+        state.boughtAtkCount += 1;
+        state.atkMod = Math.min(10, state.atkMod + 1);
+        state.dmgBonus = Math.min(8, state.dmgBonus + 1);
+        if (!headlessMode) SFX.coin();
+        showToast('Лезвие наточено (+1 Атк, +1 Урон)', 'good', 100, 1700);
+        addLog(`Заточка клинка (-${cost} зол., очки улучшений ${state.spentUpgradePoints}/${getUpgradePointBudget()}).`);
+        return true;
+      }
+      if (itemId === 'armor') {
+        if (!canSpendUpgradePoint() || state.boughtAcCount >= 3 || state.ac >= 20) {
+          showToast('Достигнут ролевой лимит укрепления брони', 'bad', 80, 1700);
+          return false;
+        }
+        state.gold -= cost;
+        state.spentUpgradePoints += 1;
+        state.boughtAcCount += 1;
+        state.ac = Math.min(20, state.ac + 1);
+        state.maxHp = Math.min(95, state.maxHp + 5);
+        state.hp = Math.min(state.maxHp, state.hp + 5);
+        if (!headlessMode) SFX.coin();
+        showToast('Доспех укреплён (+1 КБ, +5 HP)', 'good', 100, 1700);
+        addLog(`Укрепление доспеха (-${cost} зол., очки улучшений ${state.spentUpgradePoints}/${getUpgradePointBudget()}).`);
+        return true;
+      }
+      if (itemId === 'potion') {
+        state.gold -= cost;
+        state.potions += 1;
+        if (!headlessMode) SFX.coin();
+        showToast('+1 Целебная склянка', 'good', 100, 1700);
+        addLog(`Куплена склянка настоя (-${cost} зол.).`);
+        return true;
+      }
+      if (itemId === 'rest_full') {
+        state.gold -= cost;
+        state.hp = state.maxHp;
+        state.hitDice = Math.min(8, state.hitDice + 1);
+        rechargeSkillAfterRest('полный отдых');
+        if (!headlessMode) SFX.heal();
+        showToast('Силы полностью восстановлены', 'good', 100, 1700);
+        addLog(`Привал и восстановление (-${cost} зол.): здоровье восполнено, +1 кость HP.`);
+        return true;
+      }
+      return false;
+    }
+
+    function buyShopOffer(idx) {
+      const offer = state.shopStock[idx];
+      if (!offer || offer.soldOut) return;
+      if (buyUpgradeItem(offer.id, offer.cost)) {
+        if (offer.id === 'whetstone' || offer.id === 'armor') {
+          offer.soldOut = true;
+        }
+        render();
+      }
+    }
+
+    function buyCampItem(item) {
+      if (buyUpgradeItem(item)) {
+        render();
+      }
+    }
+
+    function startBossFight() {
+      const boss = buildEnemyInstance(FINAL_BOSS_TPL, 3);
+      if (!headlessMode) SFX.hit();
+      state.enemies = [boss];
+      state.selectedEnemyIdx = 0;
+      state.dodging = false;
+      state.blockAmount = 0;
+      state.riposteReady = false;
+      state.enemyDisadvantage = false;
+      state.surprisedEnemies = false;
+      state.ashHeat = 0;
+      state.pendingRoomEvent = null;
+      state.roomFlavor = 'Оплавленный камень Тронного зала раскаляется докрасна, когда владыка пепла поднимается с престола.';
+      state.phase = 'boss';
+      recordActionEvent('start_boss');
+      showToast('Повелитель Пепла выступает вперёд!', 'bad', 120, 2100);
+      addLog(`👑 Повелитель Пепла вышел навстречу в пламени и золе (Фаза I: Тлеющий трон).`);
+      render();
+      syncMusicState(true);
+    }
+
+    function syncBossPhase(boss) {
+      if (!boss || !boss.isFinalBoss || boss.hp <= 0) return;
+      const ratio = boss.hp / boss.maxHp;
+      let nextPhase = 1;
+      if (ratio <= 0.35) nextPhase = 3;
+      else if (ratio <= 0.68) nextPhase = 2;
+
+      if (nextPhase > (boss.phase || 1)) {
+        boss.phase = nextPhase;
+        if (nextPhase === 2) {
+          boss.ac = Math.min(20, boss.ac + 1);
+          boss.atkMod += 1;
+          addLog(`🔥 Повелитель Пепла переходит во II фазу («Ярость горнила»): панцирь накаляется (+1 КБ, +1 к атаке).`);
+          showToast('Босс перешёл во II фазу: Ярость горнила!', 'crit', 120, 2100);
+        } else if (nextPhase === 3) {
+          boss.dmgBonus += 2;
+          boss.cooldowns.storm = 0;
+          addLog(`🌋 Повелитель Пепла вступает в III фазу («Пепельный апокалипсис»): удары становятся смертоноснее (+2 к урону)!`);
+          showToast('Босс в III фазе: Пепельный апокалипсис!', 'bad', 120, 2200);
+        }
+      }
+    }
+
+    function applyBlockedDamage(rawDmg) {
+      if (state.blockAmount > 0) {
+        const blocked = Math.min(rawDmg, state.blockAmount);
+        state.blockAmount -= blocked;
+        return { actual: Math.max(0, rawDmg - blocked), blocked };
+      }
+      return { actual: rawDmg, blocked: 0 };
+    }
+
+    function tickEnemyCooldowns(actor) {
+      if (!actor.cooldowns) {
+        actor.cooldowns = { armor: 0, siphon: 0, storm: 0, brand: 0 };
+        return;
+      }
+      if (actor.cooldowns.armor > 0) actor.cooldowns.armor -= 1;
+      if (actor.cooldowns.siphon > 0) actor.cooldowns.siphon -= 1;
+      if (actor.cooldowns.storm > 0) actor.cooldowns.storm -= 1;
+      if (actor.cooldowns.brand > 0) actor.cooldowns.brand -= 1;
+    }
+
+    async function runEnemiesTurnSequentially() {
+      if (!state.enemies.length) return;
+
+      state.ashHeat = Math.min(5, (state.ashHeat || 0) + 1);
+
+      if (state.surprisedEnemies) {
+        state.surprisedEnemies = false;
+        if (!headlessMode && animationsEnabled) {
+          document.getElementById('rightActionName').textContent = 'Застигнуты врасплох';
+          document.getElementById('rightRollLine').textContent = 'Противники не успевают ответить';
+          document.getElementById('rightOutcomeLine').textContent = 'Урона нет';
+          document.getElementById('rightOutcomeLine').className = 'duel-outcome-line good';
+        }
+        addLog('⚡ Противники растерялись от внезапного натиска и не нанесли ответного удара.');
+        if (!headlessMode && animationsEnabled) await new Promise((r) => setTimeout(r, 550));
+        return;
+      }
+
+      const diff = getDiff();
+      const snapshot = [...state.enemies];
+      const useDisadv = state.dodging || state.enemyDisadvantage;
+      const canRiposte = state.riposteReady;
+      state.dodging = false;
+      state.enemyDisadvantage = false;
+      state.riposteReady = false;
+      let riposteDone = false;
+
+      for (const actor of snapshot) {
+        if (actor.hp <= 0 || state.hp <= 0) continue;
+        actor.turnCount = (actor.turnCount || 0) + 1;
+        tickEnemyCooldowns(actor);
+        if (actor.isFinalBoss) syncBossPhase(actor);
+
+        const heatPressureBonus = actor.isFinalBoss && state.ashHeat >= 3 ? Math.floor((state.ashHeat - 2) * 1.2) : 0;
+        const effectiveAtkMod = Math.max(0, actor.atkMod - (actor.weakenTurns > 0 ? 2 : 0));
+        if (actor.weakenTurns > 0) actor.weakenTurns -= 1;
+
+        if (!actor.isMiniBoss && !actor.isFinalBoss && !actor.isMimic && actor.canFlee && actor.hp <= Math.ceil(actor.maxHp * 0.35) && Math.random() < 0.42) {
+          if (!headlessMode && animationsEnabled) {
+            document.getElementById('rightActionName').textContent = `${actor.name}: отступление`;
+          }
+          const fleeRoll = rollDie(20);
+          const escaped = fleeRoll + 2 >= 11;
+          await rollSingleAnimatedD20({
+            fromSide: 'right',
+            cubeSide: 'enemy',
+            isCritHighlight: false,
+            finalNumber: fleeRoll,
+            displayText: `1d20(${fleeRoll}) + 2 = ${fleeRoll + 2} vs СЛ 11`,
+            outcomeText: escaped ? `${actor.name} скрылся в дыму!` : `${actor.name} не отступил`,
+            outcomeTone: escaped ? 'good' : 'bad',
+            targetPanel: 'right',
+            durationMs: 850
+          });
+          if (escaped) {
+            const idx = state.enemies.indexOf(actor);
+            if (idx !== -1) state.enemies.splice(idx, 1);
+            if (state.selectedEnemyIdx >= state.enemies.length) state.selectedEnemyIdx = Math.max(0, state.enemies.length - 1);
+            addLog(`💨 «${actor.name}» в страхе отступил в пепельный туман.`);
+          }
+          continue;
+        }
+
+        if (actor.isFinalBoss) {
+          const phase = actor.phase || 1;
+          const stormCd = phase >= 3 ? 2 : 3;
+
+          if (actor.cooldowns.storm <= 0 && actor.turnCount >= 2) {
+            actor.cooldowns.storm = stormCd;
+            if (!headlessMode && animationsEnabled) {
+              document.getElementById('rightActionName').textContent = `${actor.name}: Пепельный шторм (КД ${stormCd}х)`;
+            }
+            const dc = Math.max(11, 13 + diff.dcOffset + (phase >= 3 ? 1 : 0));
+            const mod = Math.floor(getEffectiveAtkMod() / 2);
+            const save = savingThrow(dc, mod);
+            await rollSingleAnimatedD20({
+              fromSide: 'right',
+              cubeSide: 'enemy',
+              isCritHighlight: false,
+              strikeCallout: 'ПОПАДАНИЕ!',
+              strikeCalloutKind: 'miss',
+              finalNumber: save.raw,
+              displayText: `Спасбросок 1d20(${save.raw})+${mod}=${save.sum} vs СЛ ${dc}`,
+              outcomeText: save.ok ? 'Часть жара удалось отвести' : 'Огненный вихрь обжёг в полную силу!',
+              outcomeTone: 'bad',
+              targetPanel: 'right',
+              durationMs: 900
+            });
+
+            const dVal = rollDie(actor.dmgDice);
+            const bonusAdd = (phase >= 2 ? 2 : 1) + heatPressureBonus;
+            const raw = Math.max(2, Math.round((dVal + actor.dmgBonus + bonusAdd) * diff.bossDmgMult));
+            const afterSave = save.ok ? Math.max(1, Math.floor(raw / 2)) : raw;
+            const { actual, blocked } = applyBlockedDamage(afterSave);
+
+            await rollBottomDamageDice(
+              [{ color: 'enemy-dmg', label: `d${actor.dmgDice}`, sides: actor.dmgDice, finalVal: dVal }],
+              `Шторм (Фаза ${phase}): d${actor.dmgDice}(${dVal}) + ${actor.dmgBonus + bonusAdd}${save.ok ? ' (пополам)' : ''} = ${actual} урона`,
+              'right',
+              blocked > 0 ? `-${actual} HP (блок −${blocked})` : `-${actual} HP`,
+              'bad'
+            );
+
+            state.hp -= actual;
+            if (!headlessMode) SFX.hurt();
+            triggerAnimClass('playerCard', 'player-hit');
+            addLog(`🔥 Пепельный шторм (Фаза ${phase}) обрушился на зал, причинив ${actual} урона${blocked > 0 ? ` (заслон смягчил на ${blocked})` : ''}.`);
+            continue;
+          }
+
+          if (phase >= 2 && actor.cooldowns.brand <= 0) {
+            actor.cooldowns.brand = 3;
+            state.disadvantageNext = true;
+            const dVal = rollDie(6);
+            const rawBrand = Math.max(2, Math.round((dVal + Math.floor(actor.dmgBonus / 2) + 1 + heatPressureBonus) * diff.bossDmgMult));
+            const { actual: brandDmg, blocked } = applyBlockedDamage(rawBrand);
+            if (!headlessMode && animationsEnabled) {
+              document.getElementById('rightActionName').textContent = `${actor.name}: Пепельное клеймо (КД 3х)`;
+            }
+            await rollBottomDamageDice(
+              [{ color: 'enemy-dmg', label: 'd6', sides: 6, finalVal: dVal }],
+              `Клеймо: d6(${dVal}) + ${Math.floor(actor.dmgBonus / 2) + 1} → ${brandDmg} + помеха`,
+              'right',
+              `-${brandDmg} HP${blocked > 0 ? ` (блок −${blocked})` : ''}, следующий выпад с помехой`,
+              'bad'
+            );
+            state.hp -= brandDmg;
+            if (!headlessMode) SFX.curse();
+            triggerAnimClass('playerCard', 'player-hit');
+            addLog(`🕯️ Пепельное клеймо обожгло на ${brandDmg} урона и наложило помеху на твой следующий удар.`);
+            continue;
+          }
+        }
+
+        if (!actor.isFinalBoss && Math.random() < 0.34) {
+          if ((actor.spell === 'stone_hide' || actor.spell === 'bone_ward') && actor.cooldowns.armor <= 0) {
+            actor.cooldowns.armor = 3;
+            if (!headlessMode && animationsEnabled) {
+              document.getElementById('rightActionName').textContent = `${actor.name}: Каменный покров (КД 3х)`;
+            }
+            if (actor.armorBuffStacks < actor.maxArmorBuffStacks) {
+              actor.armorBuffStacks += 1;
+              actor.ac = actor.baseAc + actor.armorBuffStacks;
+              if (!headlessMode && animationsEnabled) {
+                document.getElementById('rightRollLine').textContent = `Панцирь твердеет (${actor.armorBuffStacks}/${actor.maxArmorBuffStacks})`;
+                document.getElementById('rightOutcomeLine').textContent = `${actor.name}: КБ ${actor.ac} (КД 3х)`;
+                document.getElementById('rightOutcomeLine').className = 'duel-outcome-line bad';
+              }
+              if (!headlessMode) SFX.hit();
+              addLog(`🛡️ На коже «${actor.name}» уплотнился панцирь (КБ ${actor.ac}, перезарядка 3 хода).`);
+            } else {
+              const wardHeal = 3;
+              actor.hp = Math.min(actor.maxHp, actor.hp + wardHeal);
+              if (!headlessMode && animationsEnabled) {
+                document.getElementById('rightRollLine').textContent = `Панцирь на пределе (${actor.armorBuffStacks}/${actor.maxArmorBuffStacks})`;
+                document.getElementById('rightOutcomeLine').textContent = `${actor.name} восстановил ${wardHeal} HP (КД 3х)`;
+                document.getElementById('rightOutcomeLine').className = 'duel-outcome-line bad';
+              }
+              if (!headlessMode) SFX.hit();
+              addLog(`🛡️ Панцирь «${actor.name}» уже на пределе (КБ ${actor.ac}) — камень залечил ${wardHeal} HP (КД 3 хода).`);
+            }
+            if (!headlessMode && animationsEnabled) await new Promise((r) => setTimeout(r, 550));
+            continue;
+          }
+
+          if (actor.spell === 'life_siphon' && actor.cooldowns.siphon <= 0) {
+            actor.cooldowns.siphon = 3;
+            if (!headlessMode && animationsEnabled) {
+              document.getElementById('rightActionName').textContent = `${actor.name}: Вытягивание жизни (КД 3х)`;
+            }
+            const dVal = rollDie(6);
+            const rawDrain = Math.max(2, Math.round((dVal + Math.floor(actor.dmgBonus / 2) + 1) * diff.enemyDmgMult));
+            const { actual: drain, blocked } = applyBlockedDamage(rawDrain);
+            const healAmt = Math.max(2, Math.floor(rawDrain / 2));
+
+            await rollBottomDamageDice(
+              [{ color: 'enemy-dmg', label: 'd6', sides: 6, finalVal: dVal }],
+              `Жнец: d6(${dVal}) + ${Math.floor(actor.dmgBonus / 2) + 1} → ${drain} урона`,
+              'right',
+              `-${drain} HP${blocked > 0 ? ` (блок −${blocked})` : ''}, враг восстановил ${healAmt} HP`,
+              'bad'
+            );
+
+            state.hp -= drain;
+            actor.hp = Math.min(actor.maxHp, actor.hp + healAmt);
+            if (!headlessMode) SFX.hurt();
+            triggerAnimClass('playerCard', 'player-hit');
+            addLog(`🧛 «${actor.name}» вытянул ${drain} сил и залечил раны на ${healAmt} HP (перезарядка 3 хода).`);
+            continue;
+          }
+        }
+
+        if (!headlessMode && animationsEnabled) {
+          document.getElementById('rightActionName').textContent = `${actor.name}: Выпад`;
+        }
+        const r = rollNaturalEnemyD20(actor, useDisadv);
+        const totalHit = r.raw + effectiveAtkMod;
+        const isCrit = r.raw === 20;
+        const isMiss = r.raw === 1 || (!isCrit && totalHit < state.ac);
+
+        await rollSingleAnimatedD20({
+          fromSide: 'right',
+          cubeSide: 'enemy',
+          isCritHighlight: isCrit,
+          strikeCallout: isMiss ? 'ПРОМАХ!' : isCrit ? 'КРИТИЧЕСКОЕ ПОПАДАНИЕ!' : 'ПОПАДАНИЕ!',
+          strikeCalloutKind: isMiss ? 'miss' : isCrit ? 'crit' : 'hit',
+          finalNumber: r.raw,
+          secondaryNumber: r.isTwoDice ? r.other : null,
+          displayText: `${r.detail} + ${effectiveAtkMod} = ${totalHit} vs КБ ${state.ac}`,
+          outcomeText: isMiss ? 'Удар прошёл мимо!' : isCrit ? 'Сокрушительный удар врага!' : 'Враг задел тебя!',
+          outcomeTone: isMiss ? 'good' : 'bad',
+          targetPanel: 'right',
+          durationMs: 900
+        });
+
+        if (isMiss) {
+          if (canRiposte && !riposteDone && actor.hp > 0) {
+            riposteDone = true;
+            const ripDie = rollDie(6);
+            const ripDmg = ripDie + Math.max(2, getDamageBonus());
+            await rollBottomDamageDice(
+              [{ color: 'dmg', label: 'd6', sides: 6, finalVal: ripDie }],
+              `Контрудар: d6(${ripDie}) + ${Math.max(2, getDamageBonus())} = ${ripDmg}`,
+              'left',
+              `Ответный выпад нанёс ${ripDmg} урона`,
+              'good'
+            );
+            actor.hp -= ripDmg;
+            if (actor.isFinalBoss) syncBossPhase(actor);
+            addLog(`⚡ Ты ушёл от выпада «${actor.name}» и тут же нанёс контрудар на ${ripDmg} урона.`);
+          } else {
+            addLog(`«${actor.name}» промахнулся, не сумев пробить оборону.`);
+          }
+        } else {
+          const mult = isCrit ? 2 : 1;
+          const diceSpecs = [];
+          let sumDice = 0;
+          for (let i = 0; i < mult; i++) {
+            const dVal = rollDie(actor.dmgDice);
+            sumDice += dVal;
+            diceSpecs.push({ color: 'enemy-dmg', label: `d${actor.dmgDice}`, sides: actor.dmgDice, finalVal: dVal });
+          }
+          const dmgMult = actor.isFinalBoss ? diff.bossDmgMult : diff.enemyDmgMult;
+          const rawDmg = Math.max(1, Math.round((sumDice + actor.dmgBonus + heatPressureBonus) * dmgMult));
+          const { actual: dmg, blocked } = applyBlockedDamage(rawDmg);
+
+          await rollBottomDamageDice(
+            diceSpecs,
+            `Урон врага: ${sumDice} + ${actor.dmgBonus + heatPressureBonus} = ${rawDmg}${blocked > 0 ? ` (блок −${blocked} → ${dmg})` : ''}`,
+            'right',
+            `-${dmg} HP`,
+            'bad'
+          );
+
+          state.hp -= dmg;
+          if (!headlessMode) SFX.hurt();
+          triggerAnimClass('playerCard', 'player-hit');
+          addLog(`${isCrit ? '💀 Тяжёлый удар врага! ' : ''}«${actor.name}» наносит ${dmg} урона${blocked > 0 ? ` (заслон погасил ${blocked})` : ''}.`);
+        }
+      }
+    }
+
+    function cleanupDefeatedEnemies() {
+      const survivors = [];
+      let defeatedAny = false;
+      for (const e of state.enemies) {
+        if (e.hp <= 0) {
+          defeatedAny = true;
+          state.killStreak = (state.killStreak || 0) + 1;
+          state.gold += e.gold;
+          addScorePoints(e.gold * 2 + (e.isFinalBoss ? 500 : e.isMiniBoss ? 220 : 35));
+          addLog(`🏆 «${e.name}» повержен в прах (+${e.gold} золота).`);
+          grantXp(e.xp || 20);
+          if (e.isFinalBoss) {
+            state.won = true;
+            state.phase = 'end';
+            finalizeRunTimer();
+            recordActionEvent('victory');
+            showToast(`Повелитель Пепла пал! Счёт: ${getScore()}`, 'crit', 120, 2500);
+            return true;
+          }
+          if (!headlessMode) SFX.coin();
+        } else {
+          if (e.isFinalBoss) syncBossPhase(e);
+          survivors.push(e);
+        }
+      }
+      if (!defeatedAny && state.enemies.length > 0) {
+        state.killStreak = 0;
+      }
+      state.enemies = survivors;
+      if (state.selectedEnemyIdx >= state.enemies.length) {
+        state.selectedEnemyIdx = Math.max(0, state.enemies.length - 1);
+      }
+
+      if (state.enemies.length === 0) {
+        sanitizeRoomNumber();
+        if (state.pendingRoomEvent) {
+          applyNonCombatRoomEvent(state.pendingRoomEvent, true);
+          return true;
+        }
+        if (state.room >= totalRoomsRun) enterCamp();
+        else preparePathChoices();
+        return true;
+      }
+      return false;
+    }
+
+    function checkPlayerDeath() {
+      if (state.hp <= 0) {
+        state.hp = 0;
+        state.enemies = [];
+        state.pendingRoomEvent = null;
+        state.won = false;
+        state.phase = 'end';
+        finalizeRunTimer();
+        recordActionEvent('defeat');
+        addLog(`💀 Пламя жизни угасло на пепельном камне. Итоговый счёт: ${getScore()}.`);
+        return true;
+      }
+      return false;
+    }
+
+    async function useClassSkill() {
+      const target = getActiveEnemy();
+      if (isRollingAnim || !state.skillReady || !target) return;
+      state.skillReady = false;
+      recordActionEvent('use_skill', { classKey: state.classKey, target: target.name });
+      const effAtk = getEffectiveAtkMod();
+
+      if (state.classKey === 'fighter') {
+        state.advantageNext = true;
+        state.sneakBonusDice = 1;
+        target.weakenTurns = Math.max(target.weakenTurns || 0, 1);
+        target.ac = Math.max(9, target.ac - 1);
+        if (!headlessMode) SFX.heal();
+        showToast('Клинок налит тяжестью, броня врага треснула', 'good', 100, 1800);
+        addLog(`Сокрушающий взмах: удар выверен, «${target.name}» сбит с ритма, а его защита просела (КБ ${target.ac}).`);
+        render();
+        return;
+      }
+
+      if (state.classKey === 'rogue') {
+        isRollingAnim = true;
+        openOverlayShell(`Двойной выпад по «${target.name}»`);
+        if (!headlessMode && animationsEnabled) {
+          document.getElementById('leftActionName').textContent = `Первый выпад по «${target.name}»`;
+          document.getElementById('rightActionName').textContent = `«${target.name}» (КБ ${target.ac})`;
+        }
+
+        for (let strike = 1; strike <= 2; strike++) {
+          if (target.hp <= 0) break;
+          if (!headlessMode && animationsEnabled) {
+            document.getElementById('leftActionName').textContent = `Выпад ${strike}/2 по «${target.name}»`;
+          }
+          const hit = rollKarmaAwarePlayerD20('advantage', true);
+          const crit = hit.raw === 20 || (hit.raw >= state.critRange && hit.raw !== 1);
+          const miss = hit.raw === 1 || (!crit && hit.raw + effAtk < target.ac);
+          recordPlayerAttackOutcome(hit.raw, !miss);
+
+          await rollSingleAnimatedD20({
+            fromSide: 'left',
+            cubeSide: 'player',
+            isCritHighlight: crit && !miss,
+            strikeCallout: miss ? 'ПРОМАХ!' : crit ? 'КРИТИЧЕСКОЕ ПОПАДАНИЕ!' : 'ПОПАДАНИЕ!',
+            strikeCalloutKind: miss ? 'miss' : crit ? 'crit' : 'hit',
+            finalNumber: hit.raw,
+            secondaryNumber: hit.isTwoDice ? hit.other : null,
+            displayText: `${hit.detail} + ${effAtk} = ${hit.raw + effAtk} vs КБ ${target.ac}`,
+            outcomeText: miss ? 'Клинок скользнул мимо' : crit ? 'Точный удар в уязвимое место!' : 'Удар достиг цели!',
+            outcomeTone: miss ? 'bad' : 'good',
+            targetPanel: 'left',
+            durationMs: 850
+          });
+
+          if (!miss) {
+            const mult = crit ? 2 : 1;
+            const specs = [];
+            let sum = 0;
+            for (let i = 0; i < mult; i++) {
+              const dA = rollDie(state.dmgDice);
+              const dS = rollDie(6);
+              sum += dA + dS;
+              specs.push({ color: crit ? 'crit-die' : 'dmg', label: `d${state.dmgDice}`, sides: state.dmgDice, finalVal: dA });
+              specs.push({ color: crit ? 'crit-die' : 'dmg', label: 'd6', sides: 6, finalVal: dS });
+            }
+            const flat = getDamageBonus();
+            const dmg = sum + flat;
+            await rollBottomDamageDice(
+              specs,
+              `Выпад ${strike}: ${sum} + ${flat} = ${dmg} урона`,
+              'left',
+              `-${dmg} HP «${target.name}»`,
+              'good'
+            );
+            target.hp -= dmg;
+            if (target.isFinalBoss) syncBossPhase(target);
+            triggerAnimClass(`enemyAvatar_${state.selectedEnemyIdx}`, 'enemy-hit');
+            addLog(`🗡️ Выпад ${strike}/2 по «${target.name}» причинил ${dmg} урона.`);
+          } else {
+            addLog(`🗡️ Выпад ${strike}/2 по «${target.name}» пришёлся впустую.`);
+          }
+        }
+
+        if (cleanupDefeatedEnemies()) {
+          closeOverlayShell();
+          isRollingAnim = false;
+          render();
+          return;
+        }
+
+        await runEnemiesTurnSequentially();
+        checkPlayerDeath();
+        closeOverlayShell();
+        isRollingAnim = false;
+        render();
+        return;
+      }
+
+      if (state.classKey === 'mage') {
+        isRollingAnim = true;
+        openOverlayShell('🔥 Огненный вихрь');
+        if (!headlessMode && animationsEnabled) {
+          document.getElementById('leftActionName').textContent = 'Волна пламени по врагам';
+          document.getElementById('rightActionName').textContent = 'Жар и искры';
+        }
+        showStrikeCallout('ПОПАДАНИЕ!', 'hit', 850);
+
+        const bonus = getDamageBonus();
+        state.enemyDisadvantage = true;
+        const allFireDice = [];
+        const logs = [];
+
+        for (let i = 0; i < state.enemies.length; i++) {
+          const enemy = state.enemies[i];
+          const d1 = rollDie(6);
+          const d2 = rollDie(6);
+          const dmg = d1 + d2 + bonus;
+          enemy.hp -= dmg;
+          if (enemy.isFinalBoss) syncBossPhase(enemy);
+          allFireDice.push({ color: 'dmg', label: 'd6', sides: 6, finalVal: d1 });
+          allFireDice.push({ color: 'dmg', label: 'd6', sides: 6, finalVal: d2 });
+          logs.push(`${enemy.name}: ${dmg}`);
+          triggerAnimClass(`enemyAvatar_${i}`, 'enemy-hit');
+        }
+
+        await rollBottomDamageDice(
+          allFireDice,
+          `Пламя (2d6+${bonus} каждому): ${logs.join(', ')}`,
+          'left',
+          'Враги ослеплены дымом',
+          'good'
+        );
+
+        addLog(`🔥 Волна пламени охватила противников (${logs.join(', ')}) и сбила их натиск.`);
+
+        if (cleanupDefeatedEnemies()) {
+          closeOverlayShell();
+          isRollingAnim = false;
+          render();
+          return;
+        }
+
+        await runEnemiesTurnSequentially();
+        checkPlayerDeath();
+        closeOverlayShell();
+        isRollingAnim = false;
+        render();
+      }
+    }
+
+    async function useDodge() {
+      if (isRollingAnim || !state.enemies.length) return;
+      isRollingAnim = true;
+      if (!headlessMode) SFX.click();
+      recordActionEvent('dodge');
+      state.dodging = true;
+      state.blockAmount = getBlockPower();
+      state.riposteReady = true;
+      const blk = state.blockAmount;
+
+      openOverlayShell('Глухая оборона и ответный выпад');
+      if (!headlessMode && animationsEnabled) {
+        document.getElementById('leftActionName').textContent = `Заслон −${blk} + Уклон + Ответ`;
+        document.getElementById('leftRollLine').textContent = `Стойка готова встретить натиск`;
+        document.getElementById('leftOutcomeLine').textContent = `Стойка примет на себя до ${blk} урона`;
+        document.getElementById('leftOutcomeLine').className = 'duel-outcome-line good';
+      }
+      addLog(`🛡️ Ты встал в глухую оборону, готовясь отразить удар и ответить.`);
+
+      if (!headlessMode && animationsEnabled) await new Promise((r) => setTimeout(r, 550));
+      await runEnemiesTurnSequentially();
+      cleanupDefeatedEnemies();
+      checkPlayerDeath();
+      closeOverlayShell();
+      isRollingAnim = false;
+      render();
+    }
+
+    async function usePotionInCombat() {
+      if (isRollingAnim || state.potions <= 0 || state.hp >= state.maxHp || !state.enemies.length) return;
+      isRollingAnim = true;
+      recordActionEvent('use_potion');
+      state.potions -= 1;
+      const h1 = rollDie(6);
+      const h2 = rollDie(6);
+      const healMod = Math.max(3, getDamageBonus());
+      const heal = h1 + h2 + healMod;
+      state.hp = Math.min(state.maxHp, state.hp + heal);
+      if (!headlessMode) SFX.heal();
+
+      openOverlayShell('Целебный настой');
+      if (!headlessMode && animationsEnabled) {
+        document.getElementById('leftActionName').textContent = 'Глоток из склянки';
+        document.getElementById('rightActionName').textContent = 'Натиск врагов';
+      }
+
+      await rollBottomDamageDice(
+        [
+          { color: 'green', label: 'd6', sides: 6, finalVal: h1 },
+          { color: 'green', label: 'd6', sides: 6, finalVal: h2 }
+        ],
+        `2d6(${h1} + ${h2}) + ${healMod} = +${heal} HP`,
+        'left',
+        `Здоровье: ${state.hp}/${state.maxHp}`,
+        'good'
+      );
+
+      addLog(`🧪 Тепло настоя разлилось по жилам, вернув ${heal} HP.`);
+      await runEnemiesTurnSequentially();
+      checkPlayerDeath();
+      closeOverlayShell();
+      isRollingAnim = false;
+      render();
+    }
+
+    async function handleAttack() {
+      const target = getActiveEnemy();
+      if (isRollingAnim || !target) return;
+      isRollingAnim = true;
+      recordActionEvent('attack', { target: target.name });
+
+      let mode = 'normal';
+      if (state.advantageNext) mode = 'advantage';
+      else if (state.disadvantageNext) mode = 'disadvantage';
+      state.advantageNext = false;
+      state.disadvantageNext = false;
+
+      const effAtk = getEffectiveAtkMod();
+      const roll = rollKarmaAwarePlayerD20(mode, true);
+      const isNat20 = roll.raw === 20;
+      const isNat1 = roll.raw === 1;
+      const isCrit = isNat20 || (roll.raw >= state.critRange && !isNat1);
+      const totalToHit = roll.raw + effAtk;
+      const bonusDiceCount = state.sneakBonusDice;
+      state.sneakBonusDice = 0;
+      const missed = isNat1 || (!isCrit && totalToHit < target.ac);
+      recordPlayerAttackOutcome(roll.raw, !missed);
+
+      openOverlayShell(`Выпад по «${target.name}»`);
+      if (!headlessMode && animationsEnabled) {
+        document.getElementById('leftActionName').textContent = `Удар по «${target.name}»`;
+        document.getElementById('rightActionName').textContent = `Защита «${target.name}» (КБ ${target.ac})`;
+      }
+
+      await rollSingleAnimatedD20({
+        fromSide: 'left',
+        cubeSide: 'player',
+        isCritHighlight: isCrit && !missed,
+        strikeCallout: missed ? 'ПРОМАХ!' : isCrit ? 'КРИТИЧЕСКОЕ ПОПАДАНИЕ!' : 'ПОПАДАНИЕ!',
+        strikeCalloutKind: missed ? 'miss' : isCrit ? 'crit' : 'hit',
+        finalNumber: roll.raw,
+        secondaryNumber: roll.isTwoDice ? roll.other : null,
+        displayText: `${roll.detail} + ${effAtk} = ${totalToHit} vs КБ ${target.ac}`,
+        outcomeText: missed ? 'Удар не нашёл бреши!' : isCrit ? '💥 Сокрушительный удар!' : 'Клинок вошёл в цель!',
+        outcomeTone: missed ? 'bad' : 'good',
+        targetPanel: 'left',
+        durationMs: 950
+      });
+
+      if (missed) {
+        addLog(`Удар по «${target.name}» пришёлся мимо цели.`);
+      } else {
+        const mult = isCrit ? 2 : 1;
+        const dmgDiceSpecs = [];
+        let sumDice = 0;
+        const parts = [];
+
+        for (let i = 0; i < mult; i++) {
+          const d = rollDie(state.dmgDice);
+          sumDice += d;
+          parts.push(`d${state.dmgDice}(${d})`);
+          dmgDiceSpecs.push({
+            color: isCrit ? 'crit-die' : 'dmg',
+            label: `d${state.dmgDice}`,
+            sides: state.dmgDice,
+            finalVal: d
+          });
+        }
+        for (let i = 0; i < bonusDiceCount * mult; i++) {
+          const sd = rollDie(6);
+          sumDice += sd;
+          parts.push(`d6(${sd})`);
+          dmgDiceSpecs.push({
+            color: isCrit ? 'crit-die' : 'dmg',
+            label: 'd6',
+            sides: 6,
+            finalVal: sd
+          });
+        }
+        const flatBonus = getDamageBonus();
+        const dmg = sumDice + flatBonus;
+
+        await rollBottomDamageDice(
+          dmgDiceSpecs,
+          `${parts.join(' + ')} + ${flatBonus} = ${dmg} урона`,
+          'left',
+          `${isCrit ? '💥 КРИТ! ' : ''}Нанесено ${dmg} урона «${target.name}»`,
+          'good'
+        );
+
+        target.hp -= dmg;
+        if (target.isFinalBoss) syncBossPhase(target);
+        addScorePoints(dmg * 3 + (isCrit ? 35 : 10));
+        triggerAnimClass(`enemyAvatar_${state.selectedEnemyIdx}`, 'enemy-hit');
+        addLog(`${isCrit ? '💥 Сокрушительный удар! ' : '⚔️ Удар по «' + target.name + '» '}причинил ${dmg} урона.`);
+      }
+
+      if (cleanupDefeatedEnemies()) {
+        closeOverlayShell();
+        isRollingAnim = false;
+        render();
+        return;
+      }
+
+      await runEnemiesTurnSequentially();
+      checkPlayerDeath();
+      closeOverlayShell();
+      isRollingAnim = false;
+      render();
+    }
+
+    function buildRunReportPayload() {
+      const elapsedMs = getCurrentRunElapsedMs();
+      return {
+        exportedAt: new Date().toISOString(),
+        game: 'Пепельный Дол',
+        summary: {
+          difficultyKey: state.difficultyKey,
+          difficultyName: getDiff().name,
+          classKey: state.classKey,
+          className: state.classKey && CLASSES[state.classKey] ? CLASSES[state.classKey].name : null,
+          won: Boolean(state.won),
+          phase: state.phase,
+          roomReached: state.room,
+          totalRoomsRun,
+          level: state.level,
+          hp: state.hp,
+          maxHp: state.maxHp,
+          ac: state.ac,
+          atkMod: getEffectiveAtkMod(),
+          dmgBonus: getDamageBonus(),
+          gold: state.gold,
+          potions: state.potions,
+          hitDice: state.hitDice,
+          score: getScore(),
+          rawScore: state.rawScore,
+          durationMs: elapsedMs,
+          durationFormatted: formatDuration(elapsedMs),
+          isBotRun: Boolean(isBotRun)
+        },
+        actionHistory: state.actionHistory,
+        log: [...state.log].reverse()
+      };
+    }
+
+    function downloadRunReport() {
+      if (headlessMode) return;
+      const payload = buildRunReportPayload();
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      a.href = url;
+      a.download = `ash-valley-run-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Отчёт о прохождении сохранён', 'good', 60, 1600);
+    }
+
+    function restartToClassSelect() {
+      if (!headlessMode) SFX.click();
+      isBotRun = false;
+      oneShotPlayedKey = null;
+      logExpanded = false;
+      totalRoomsRun = rollRandomDungeonLength();
+      const firstMini = Math.max(4, Math.min(totalRoomsRun - 5, Math.round(totalRoomsRun * 0.36)));
+      const secondMini = Math.max(firstMini + 3, Math.min(totalRoomsRun - 2, Math.round(totalRoomsRun * 0.72)));
+      miniBossSlotsRun = [firstMini, secondMini];
+      shopCooldownRooms = 4;
+      warpCooldownRooms = 2;
+      state.phase = 'select_class';
+      state.classKey = null;
+      state.room = 0;
+      state.lastShopRoom = -10;
+      state.shopVisitsCount = 0;
+      state.level = 1;
+      state.xp = 0;
+      state.xpToNext = 45;
+      state.pendingLevelUps = 0;
+      state.rawScore = 0;
+      state.runStartedAt = null;
+      state.runElapsedMs = 0;
+      state.ashHeat = 0;
+      state.killStreak = 0;
+      state.recentPlayerD20 = [];
+      state.playerMissStreak = 0;
+      state.roomFlavor = '';
+      state.pendingRoomEvent = null;
+      state.miniBossEncounterCounts = {};
+      state.shopStock = [];
+      state.actionHistory = [];
+      state.enemies = [];
+      state.won = false;
+      state.log = ['Выбери сложность и героя, чтобы ступить за черту Пепельного Дола.'];
+      render();
+      syncMusicState(true);
+    }
+
+    // --- ЧИСТОЕ API СОСТОЯНИЯ И ДЕЙСТВИЙ ДЛЯ ВНЕШНЕГО БОТА ---
+    function getBotSnapshot() {
+      const activeEnemy = getActiveEnemy();
+      const boss = state.enemies && state.enemies.find((e) => e.isFinalBoss);
+      const turnSource = activeEnemy || boss;
+      return {
+        difficultyKey: state.difficultyKey,
+        classKey: state.classKey,
+        phase: state.phase,
+        room: state.room,
+        totalRoomsRun,
+        level: state.level,
+        pendingLevelUps: state.pendingLevelUps,
+        hp: state.hp,
+        maxHp: state.maxHp,
+        ac: state.ac,
+        atkMod: getEffectiveAtkMod(),
+        dmgBonus: getDamageBonus(),
+        gold: state.gold,
+        potions: state.potions,
+        hitDice: state.hitDice,
+        skillReady: state.skillReady,
+        dodging: Boolean(state.dodging),
+        enemyDisadvantage: Boolean(state.enemyDisadvantage),
+        inCombat: Boolean(state.enemies && state.enemies.length > 0),
+        enemyCount: state.enemies ? state.enemies.length : 0,
+        enemyHp: activeEnemy ? Math.max(0, Number(activeEnemy.hp) || 0) : 0,
+        enemyMaxHp: activeEnemy ? Math.max(0, Number(activeEnemy.maxHp) || 0) : 0,
+        enemyAc: activeEnemy ? Number(activeEnemy.ac) || 0 : 0,
+        enemyIsBoss: Boolean(activeEnemy && activeEnemy.isFinalBoss),
+        enemyIsMiniBoss: Boolean(activeEnemy && activeEnemy.isMiniBoss),
+        enemyIsMimic: Boolean(activeEnemy && activeEnemy.isMimic),
+        combatTurn: turnSource ? (Number(turnSource.turnCount) || 0) : 0,
+        roomType: state.currentRoom ? state.currentRoom.type : null,
+        choices: (state.choices || []).map((c) => ({ type: c.type, label: c.label })),
+        shopStock: (state.shopStock || []).map((s, idx) => ({ idx, id: s.id, cost: s.cost, soldOut: Boolean(s.soldOut) })),
+        bossPhase: boss ? (boss.phase || 1) : 0,
+        bossTurnCount: boss ? (boss.turnCount || 0) : 0,
+        durationMs: getCurrentRunElapsedMs(),
+        score: getScore(),
+        ashHeat: state.ashHeat,
+        won: state.won
+      };
+    }
+
+    async function performAction(action) {
+      if (!action || typeof action !== 'object') {
+        return getBotSnapshot();
+      }
+
+      switch (action.type) {
+        case 'start_game':
+          state.difficultyKey = DIFFICULTIES[action.difficultyKey] ? action.difficultyKey : 'adventurer';
+          startClass(CLASSES[action.classKey] ? action.classKey : 'fighter', { isBot: action.isBot !== false });
+          break;
+        case 'level_up':
+          if (state.pendingLevelUps > 0) {
+            applyLevelUpPerk(action.perk || 'might', true);
+          }
+          break;
+        case 'choose_path':
+          await choosePath(Number(action.index) || 0);
+          break;
+        case 'spend_hit_die':
+          await spendHitDie();
+          break;
+        case 'leave_rest':
+          rechargeSkillAfterRest('отдых у костра');
+          preparePathChoices();
+          break;
+        case 'next_room':
+          rechargeSkillAfterRest('переход');
+          preparePathChoices();
+          break;
+        case 'activate_temple':
+          activateTemple();
+          break;
+        case 'open_chest':
+          await openChestInteractive(Boolean(action.cursed));
+          break;
+        case 'skip_room':
+          skipCurrentFeature(action.reason || 'Игрок прошёл мимо.');
+          break;
+        case 'buy_shop':
+          buyShopOffer(Number(action.index) || 0);
+          break;
+        case 'buy_camp':
+          buyCampItem(action.item);
+          break;
+        case 'start_boss':
+          startBossFight();
+          break;
+        case 'attack':
+          await handleAttack();
+          break;
+        case 'use_skill':
+          await useClassSkill();
+          break;
+        case 'dodge':
+          await useDodge();
+          break;
+        case 'use_potion':
+          await usePotionInCombat();
+          break;
+        case 'restart':
+          restartToClassSelect();
+          break;
+        default:
+          break;
+      }
+
+      return getBotSnapshot();
+    }
+
+    window.TAS = {
+      getState: getBotSnapshot,
+      getReport: buildRunReportPayload,
+      startGame: ({ classKey = 'fighter', difficultyKey = 'adventurer', isBot = true } = {}) => {
+        state.difficultyKey = DIFFICULTIES[difficultyKey] ? difficultyKey : 'adventurer';
+        startClass(CLASSES[classKey] ? classKey : 'fighter', { isBot });
+        return getBotSnapshot();
+      },
+      act: performAction,
+      setHeadless: (enabled) => {
+        headlessMode = Boolean(enabled);
+        if (headlessMode) stopMusicLoop();
+      },
+      setAnimations: (enabled) => {
+        animationsEnabled = Boolean(enabled);
+        const btn = document.getElementById('animToggleBtn');
+        if (btn) {
+          btn.textContent = animationsEnabled ? '⚡ Анимация' : '⏩ Без аним.';
+          btn.classList.toggle('active-toggle', animationsEnabled);
+        }
+      },
+      setDice3D: (is3d) => {
+        use3dDice = Boolean(is3d);
+        document.body.classList.toggle('dice-2d', !use3dDice);
+        const btn = document.getElementById('diceModeBtn');
+        if (btn) {
+          btn.textContent = use3dDice ? '🎲 3D куб' : '⬜ 2D куб';
+          btn.classList.toggle('active-toggle', use3dDice);
+        }
+      }
+    };
+
+    function updatePlayerHpBar() {
+      const ratio = state.maxHp > 0 ? Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100)) : 0;
+      const fill = document.getElementById('hpBarFill');
+      fill.style.width = `${ratio}%`;
+      fill.classList.remove('healthy', 'medium', 'low');
+      if (ratio > 55) fill.classList.add('healthy');
+      else if (ratio > 25) fill.classList.add('medium');
+      else fill.classList.add('low');
+      document.getElementById('hpVal').textContent = `${state.hp}/${state.maxHp}`;
+
+      const xpPct = state.xpToNext > 0 ? Math.max(0, Math.min(100, (state.xp / state.xpToNext) * 100)) : 0;
+      document.getElementById('xpBarFill').style.width = `${xpPct}%`;
+      document.getElementById('lvlXpLabel').textContent = `Ур. ${state.level} • Опыт: ${state.xp}/${state.xpToNext} XP`;
+    }
+
+    function getEnemyCooldownLabel(enemy) {
+      if (!enemy.cooldowns) return '';
+      const cdParts = [];
+      if (enemy.cooldowns.armor > 0) cdParts.push(`покров КД ${enemy.cooldowns.armor}х`);
+      if (enemy.cooldowns.siphon > 0) cdParts.push(`жнец КД ${enemy.cooldowns.siphon}х`);
+      if (enemy.cooldowns.storm > 0) cdParts.push(`шторм КД ${enemy.cooldowns.storm}х`);
+      if (enemy.cooldowns.brand > 0) cdParts.push(`клеймо КД ${enemy.cooldowns.brand}х`);
+      return cdParts.length ? ` • ${cdParts.join(', ')}` : '';
+    }
+
+    function renderEnemiesList(container) {
+      if (!state.enemies.length) {
+        container.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+
+      container.style.display = 'flex';
+      container.innerHTML = state.enemies.map((enemy, idx) => {
+        const curHp = Math.max(0, enemy.hp);
+        const ratio = enemy.maxHp > 0 ? Math.max(0, Math.min(100, (curHp / enemy.maxHp) * 100)) : 0;
+        const selected = idx === state.selectedEnemyIdx;
+        const tags = [];
+        if (enemy.armorBuffStacks > 0) tags.push(`броня +${enemy.armorBuffStacks}/${enemy.maxArmorBuffStacks}`);
+        if (enemy.weakenTurns > 0) tags.push('ослаблен');
+        if (enemy.isMimic) tags.push('мимик');
+        if (enemy.isMiniBoss) tags.push('мини-босс');
+        if (enemy.isFinalBoss) tags.push(`Фаза ${enemy.phase || 1}/3 • ход ${enemy.turnCount || 0}`);
+        if (enemy.canFlee) tags.push('бежит');
+        const cdText = getEnemyCooldownLabel(enemy);
+        return `
+          <div class="enemy-box ${selected ? 'target-selected' : ''}" onclick="selectEnemyTarget(${idx})">
+            <div class="enemy-avatar-wrap" id="enemyAvatar_${idx}">${getEnemySvg(enemy)}</div>
+            <div class="enemy-info">
+              <div class="enemy-top-row">
+                <span class="enemy-name">${enemy.name}</span>
+                <span class="enemy-hp-text">${curHp}/${enemy.maxHp} HP</span>
+              </div>
+              <div class="enemy-hp-track">
+                <div class="enemy-hp-fill" style="width:${ratio}%"></div>
+              </div>
+              <div class="enemy-stats-line">КБ ${enemy.ac} • Атк +${enemy.atkMod} (d${enemy.dmgDice}+${enemy.dmgBonus}) • ${enemy.xp} XP${tags.length ? ` • ${tags.join(', ')}` : ''}${cdText}</div>
+            </div>
+            <span class="target-pill">${selected ? '🎯 Цель' : 'Цель'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function render() {
+      if (headlessMode) return;
+      sanitizeRoomNumber();
+      syncMusicState();
+
+      const combat = isInCombat();
+      document.body.classList.toggle('combat-mode', combat);
+
+      const zone = getZone();
+      const diff = getDiff();
+      const effAtk = getEffectiveAtkMod();
+
+      document.getElementById('diffBadge').textContent = `${diff.short} ×${diff.scoreMult}`;
+      document.getElementById('zoneBadge').textContent = `Акт ${zone}/3`;
+      document.getElementById('roomBadge').textContent = state.phase === 'end' || state.phase === 'camp'
+        ? `${state.room}/${totalRoomsRun}`
+        : state.room > 0 ? `Этап ${state.room}` : 'Порог';
+      document.getElementById('timerBadge').textContent = `⏱️ ${formatDuration(getCurrentRunElapsedMs())}`;
+      document.getElementById('scoreBadge').textContent = `Очки: ${getScore()}`;
+      document.getElementById('loreBox').textContent = STORY_ACTS[zone];
+
+      updatePlayerHpBar();
+
+      document.getElementById('acVal').textContent = state.ac;
+      const totalDmgBonus = getDamageBonus();
+      document.getElementById('atkVal').textContent = `+${effAtk} (+${totalDmgBonus})`;
+      document.getElementById('goldVal').textContent = state.gold;
+      document.getElementById('potVal').textContent = state.potions;
+      document.getElementById('hdVal').textContent = `${state.hitDice}d${state.hitDieSize}`;
+
+      const c = state.classKey ? CLASSES[state.classKey] : null;
+      const budgetLabel = c ? ` • Очки улучшений: ${state.spentUpgradePoints}/${getUpgradePointBudget()}` : '';
+      document.getElementById('classLabel').textContent = c ? `${c.name} • Ур. ${state.level}${budgetLabel}` : 'Странник не избран';
+
+      const effects = [];
+      if (combat && state.ashHeat > 0) {
+        effects.push(`<span class="pill-effect heat">🔥 Жар ${state.ashHeat}/5</span>`);
+      }
+      if (state.killStreak >= 2) {
+        effects.push(`<span class="pill-effect">⚡ Серия ×${state.killStreak}</span>`);
+      }
+      if (state.surprisedEnemies && combat) effects.push(`<span class="pill-effect">⚡ Врасплох</span>`);
+      if (state.skillReady && c) effects.push(`<span class="pill-effect">✨ Приём готов</span>`);
+      if (state.advantageNext) effects.push(`<span class="pill-effect">🎲 Преимущество</span>`);
+      if (state.disadvantageNext) effects.push(`<span class="pill-effect warn">🎲 Помеха</span>`);
+      if (state.dodging || state.blockAmount > 0) effects.push(`<span class="pill-effect">🛡️ Заслон −${state.blockAmount}</span>`);
+      if (state.enemyDisadvantage) effects.push(`<span class="pill-effect warn">💫 Враг ослаблен</span>`);
+      document.getElementById('effectsBox').innerHTML = effects.join(' ');
+
+      const titleEl = document.getElementById('sceneTitle');
+      const flavorEl = document.getElementById('roomFlavorBox');
+      const descEl = document.getElementById('sceneDesc');
+      const enemiesListEl = document.getElementById('enemiesList');
+      const extraBox = document.getElementById('extraBox');
+      const actionsBox = document.getElementById('actionsBox');
+
+      if (!combat && state.phase !== 'select_class' && state.roomFlavor) {
+        flavorEl.style.display = 'block';
+        flavorEl.textContent = state.roomFlavor;
+      } else {
+        flavorEl.style.display = 'none';
+        flavorEl.textContent = '';
+      }
+
+      enemiesListEl.style.display = 'none';
+      enemiesListEl.innerHTML = '';
+      extraBox.innerHTML = '';
+      actionsBox.innerHTML = '';
+
+      if (state.phase === 'select_class') {
+        titleEl.textContent = 'Выбор сложности и героя';
+        descEl.textContent = 'Над долиной сгущается зола. Выбери тяжесть пути и того, кто пойдёт сквозь пепел.';
+
+        const diffTitle = document.createElement('div');
+        diffTitle.className = 'section-sub';
+        diffTitle.textContent = '1. Тяжесть пути';
+        extraBox.appendChild(diffTitle);
+
+        const diffGrid = document.createElement('div');
+        diffGrid.className = 'diff-grid';
+        Object.entries(DIFFICULTIES).forEach(([key, info]) => {
+          const btn = document.createElement('button');
+          btn.className = `diff-btn ${state.difficultyKey === key ? 'active' : ''}`;
+          btn.innerHTML = `<strong>${info.name} (×${info.scoreMult})</strong><span>${info.desc}</span>`;
+          btn.onclick = () => setDifficulty(key);
+          diffGrid.appendChild(btn);
+        });
+        extraBox.appendChild(diffGrid);
+
+        const classTitle = document.createElement('div');
+        classTitle.className = 'section-sub';
+        classTitle.textContent = '2. Странник';
+        extraBox.appendChild(classTitle);
+
+        const grid = document.createElement('div');
+        grid.className = 'class-grid';
+        Object.entries(CLASSES).forEach(([key, info]) => {
+          const hpPreview = info.hp + diff.playerBonusHp;
+          const baseDmgMod = Math.max(2, Math.floor(info.atkMod * 0.6) + info.dmgBonus);
+          const btn = document.createElement('button');
+          btn.className = 'class-card';
+          btn.innerHTML = `<strong>${info.name} — HP ${hpPreview} | КБ ${info.ac} | Атака +${info.atkMod} (1d${info.dmgDice}+${baseDmgMod})</strong><span>${info.skillName}: ${info.skillDesc}</span>`;
+          btn.onclick = () => startClass(key, { isBot: false });
+          grid.appendChild(btn);
+        });
+        extraBox.appendChild(grid);
+      } else if (state.phase === 'choose_path') {
+        titleEl.textContent = 'Развилка в пепле';
+        descEl.textContent = 'Тропы расходятся в густом тумане — куда направить шаги дальше?';
+
+        state.choices.forEach((ch, idx) => {
+          const btn = document.createElement('button');
+          if (ch.type === 'warp') btn.className = 'warp-btn';
+          else if (ch.type === 'shop') btn.className = 'gold-btn';
+          else if (idx === 0) btn.className = 'primary';
+          btn.innerHTML = `${ch.label}<br><span style="font-size:11px;opacity:0.84">${ch.hint}</span>`;
+          btn.onclick = () => choosePath(idx);
+          actionsBox.appendChild(btn);
+        });
+      } else if (state.phase === 'shop') {
+        titleEl.textContent = state.currentRoom.title;
+        descEl.textContent = state.currentRoom.desc;
+
+        state.shopStock.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.className = item.id === 'rest_full' ? 'ok' : 'gold-btn';
+          const isStatUpgrade = item.id === 'whetstone' || item.id === 'armor';
+          const lockedByBudget = isStatUpgrade && !canSpendUpgradePoint();
+          btn.innerHTML = `${item.label} (${item.cost} зол.)<br><span style="font-size:11px;opacity:0.85">${item.soldOut ? 'Продано' : lockedByBudget ? 'Лимит очков улучшений' : item.hint}</span>`;
+          btn.disabled = Boolean(item.soldOut) || state.gold < item.cost || lockedByBudget;
+          btn.onclick = () => buyShopOffer(idx);
+          actionsBox.appendChild(btn);
+        });
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'primary';
+        nextBtn.style.gridColumn = '1 / -1';
+        nextBtn.textContent = '➡️ Продолжить поход';
+        nextBtn.onclick = () => {
+          if (!headlessMode) SFX.click();
+          preparePathChoices();
+          render();
+        };
+        actionsBox.appendChild(nextBtn);
+      } else if (state.phase === 'rest') {
+        titleEl.textContent = state.currentRoom.title;
+        descEl.textContent = state.currentRoom.desc;
+
+        const restBtn = document.createElement('button');
+        restBtn.className = 'ok';
+        restBtn.textContent = `🎲 Передохнуть (${state.hitDice})`;
+        restBtn.disabled = state.hitDice <= 0 || state.hp >= state.maxHp;
+        restBtn.onclick = spendHitDie;
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'primary';
+        nextBtn.textContent = '➡️ Выступить дальше';
+        nextBtn.onclick = () => {
+          if (!headlessMode) SFX.click();
+          rechargeSkillAfterRest('отдых у костра');
+          preparePathChoices();
+          render();
+        };
+
+        actionsBox.append(restBtn, nextBtn);
+      } else if (state.phase === 'room') {
+        titleEl.textContent = state.currentRoom.title;
+        descEl.textContent = state.currentRoom.desc;
+
+        if (state.enemies.length) {
+          renderEnemiesList(enemiesListEl);
+          renderCombatButtons(actionsBox);
+        } else if (state.currentRoom.type === 'shrine_offer') {
+          const enterTempleBtn = document.createElement('button');
+          enterTempleBtn.className = 'primary';
+          enterTempleBtn.textContent = '⛩️ Ступить к алтарю';
+          enterTempleBtn.onclick = activateTemple;
+
+          const skipTempleBtn = document.createElement('button');
+          skipTempleBtn.textContent = '➡️ Пройти мимо';
+          skipTempleBtn.onclick = () => skipCurrentFeature('Ты прошёл мимо храма, не тревожа его древних камней.');
+
+          actionsBox.append(enterTempleBtn, skipTempleBtn);
+        } else if (state.currentRoom.type === 'chest_offer') {
+          const openBtn = document.createElement('button');
+          openBtn.className = 'gold-btn';
+          openBtn.textContent = '🗝️ Приподнять крышку';
+          openBtn.onclick = () => openChestInteractive(false);
+
+          const skipBtn = document.createElement('button');
+          skipBtn.textContent = '➡️ Оставить в тени';
+          skipBtn.onclick = () => skipCurrentFeature('Ты оставил сундук нетронутым и пошёл своей дорогой.');
+
+          actionsBox.append(openBtn, skipBtn);
+        } else if (state.currentRoom.type === 'cursed_chest') {
+          const openBtn = document.createElement('button');
+          openBtn.className = 'gold-btn';
+          openBtn.textContent = '⛓️ Разорвать цепи';
+          openBtn.onclick = () => openChestInteractive(true);
+
+          const skipBtn = document.createElement('button');
+          skipBtn.textContent = '➡️ Не касаться';
+          skipBtn.onclick = () => skipCurrentFeature('Ты обошёл закованный ларец стороной, не притрагиваясь к цепям.');
+
+          actionsBox.append(openBtn, skipBtn);
+        } else {
+          const nextBtn = document.createElement('button');
+          nextBtn.className = 'primary';
+          nextBtn.textContent = '➡️ Идти дальше';
+          nextBtn.onclick = () => {
+            if (!headlessMode) SFX.click();
+            preparePathChoices();
+            render();
+          };
+          actionsBox.appendChild(nextBtn);
+        }
+      } else if (state.phase === 'camp') {
+        titleEl.textContent = '🏕️ Стоянка у Тронного зала';
+        descEl.textContent = 'За спиной остался долгий путь сквозь пепел, а впереди — тяжёлые двери, за которыми ждёт Повелитель Пепла.';
+
+        const bAtk = document.createElement('button');
+        bAtk.className = 'gold-btn';
+        bAtk.textContent = '🗡️ Точильное масло (28 зол.)';
+        bAtk.disabled = state.gold < 28 || !canSpendUpgradePoint() || state.boughtAtkCount >= 3;
+        bAtk.onclick = () => buyCampItem('whetstone');
+
+        const bArm = document.createElement('button');
+        bArm.className = 'gold-btn';
+        bArm.textContent = '🛡️ Подтянуть доспех (30 зол.)';
+        bArm.disabled = state.gold < 30 || !canSpendUpgradePoint() || state.boughtAcCount >= 3;
+        bArm.onclick = () => buyCampItem('armor');
+
+        const bPot = document.createElement('button');
+        bPot.className = 'gold-btn';
+        bPot.textContent = '🧪 Целебный настой (18 зол.)';
+        bPot.disabled = state.gold < 18;
+        bPot.onclick = () => buyCampItem('potion');
+
+        const bRest = document.createElement('button');
+        bRest.className = 'ok';
+        bRest.textContent = '🛌 Долгий сон (22 зол.)';
+        bRest.disabled = state.gold < 22;
+        bRest.onclick = () => buyCampItem('rest_full');
+
+        const bBoss = document.createElement('button');
+        bBoss.className = 'danger';
+        bBoss.style.gridColumn = '1 / -1';
+        bBoss.textContent = '👑 Распахнуть врата Тронного зала';
+        bBoss.onclick = startBossFight;
+
+        actionsBox.append(bAtk, bArm, bPot, bRest, bBoss);
+      } else if (state.phase === 'boss') {
+        const activeBoss = getActiveEnemy();
+        const ph = activeBoss ? (activeBoss.phase || 1) : 1;
+        titleEl.textContent = `👑 Повелитель Пепла • Фаза ${ph}/3`;
+        descEl.textContent = 'Владыка выжженных земель дышит раскалённой гарью, и каждое его движение отзывается дрожью камня.';
+
+        renderEnemiesList(enemiesListEl);
+        renderCombatButtons(actionsBox);
+      } else if (state.phase === 'end') {
+        const durStr = formatDuration(getCurrentRunElapsedMs());
+        titleEl.textContent = state.won ? '🏆 Пепел рассеялся над долом' : '💀 Пепельный Дол забрал ещё одного странника';
+        descEl.textContent = state.won
+          ? `Повелитель Пепла повержен за ${durStr}. Счёт: ${getScore()} • Уровень ${state.level} • Золото: ${state.gold}.`
+          : `Силы иссякли среди горящей золы на этапе ${state.room} из ${totalRoomsRun} (${diff.name}) за ${durStr}. Счёт: ${getScore()} • Уровень ${state.level} • Золото: ${state.gold}.`;
+
+        const reportBtn = document.createElement('button');
+        reportBtn.className = 'gold-btn';
+        reportBtn.textContent = '💾 Сохранить отчёт';
+        reportBtn.onclick = downloadRunReport;
+
+        const restartBtn = document.createElement('button');
+        restartBtn.className = state.won ? 'primary' : 'danger';
+        restartBtn.textContent = '🔄 Начать новый поход';
+        restartBtn.onclick = restartToClassSelect;
+        actionsBox.append(reportBtn, restartBtn);
+      }
+
+      const logEl = document.getElementById('logBox');
+      logEl.innerHTML = state.log
+        .map((entry) => `<div class="log-entry">${entry}</div>`)
+        .join('');
+      logEl.classList.toggle('expanded', logExpanded);
+      document.getElementById('logExpandBtn').textContent = logExpanded ? 'Свернуть' : 'Развернуть';
+
+      openLevelUpModalIfNeeded();
+    }
+
+    function renderCombatButtons(container) {
+      const c = CLASSES[state.classKey];
+      const target = getActiveEnemy();
+      const blk = getBlockPower();
+
+      const atkBtn = document.createElement('button');
+      atkBtn.className = 'primary';
+      atkBtn.textContent = target ? `⚔️ Атака (${target.name})` : '⚔️ Атака';
+      atkBtn.onclick = handleAttack;
+
+      const skillBtn = document.createElement('button');
+      skillBtn.className = 'ok';
+      skillBtn.textContent = state.skillReady ? `✨ ${c.skillName}` : '✨ Нет заряда';
+      skillBtn.disabled = !state.skillReady;
+      skillBtn.onclick = useClassSkill;
+
+      const dodgeBtn = document.createElement('button');
+      dodgeBtn.textContent = `🛡️ Заслон −${blk} и ответ`;
+      dodgeBtn.onclick = useDodge;
+
+      const potBtn = document.createElement('button');
+      potBtn.textContent = `🧪 Склянка • ${state.potions}`;
+      potBtn.disabled = state.potions <= 0 || state.hp >= state.maxHp;
+      potBtn.onclick = usePotionInCombat;
+
+      container.append(atkBtn, skillBtn, dodgeBtn, potBtn);
+    }
+
+    setInterval(() => {
+      if (!headlessMode && state.phase !== 'select_class' && state.phase !== 'end' && state.runStartedAt) {
+        const el = document.getElementById('timerBadge');
+        if (el) el.textContent = `⏱️ ${formatDuration(getCurrentRunElapsedMs())}`;
+      }
+    }, 1000);
+
+    initThreeD20();
+    unlockAudioOnFirstGesture();
+    render();
+    syncMusicState(true);
+  </script>
+</body>
+</html>
